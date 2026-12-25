@@ -1,12 +1,13 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { Lang } from "../../lib/types";
 import { messages, type Messages } from "../../messages";
 
 const FRIDAY = new Date("2026-12-25T06:00:00Z");
 const MONDAY = new Date("2026-12-28T06:00:00Z");
 
-async function setUp(page: Page, lang: Lang = "en") {
+async function setUp(page: Page, lang: Lang = "en", time = FRIDAY) {
   const t = messages[lang];
+  await page.clock.install({ time });
   await page.goto("/");
   await page.locator("#language").selectOption(lang);
   await page.getByLabel(t.nameTitle).fill("Savitri");
@@ -14,15 +15,23 @@ async function setUp(page: Page, lang: Lang = "en") {
   await page.getByRole("button", { name: t.activity.yoga }).tap();
   await page.getByRole("button", { name: t.start }).tap();
   await expect(page.getByRole("heading", { name: t.greeting("Savitri") })).toBeVisible();
+  await settle(page);
   return t;
 }
 
-/** Taps an activity, then a number of minutes. */
+/** Times an activity by moving the page's clock forward. */
 async function add(page: Page, t: Messages, name: string, minutes: number) {
+  await settle(page);
   await activity(page, name).tap();
-  await page.getByRole("dialog").getByRole("button", { name: t.minutes(minutes), exact: true }).tap();
-  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.getByRole("timer")).toBeVisible();
+  await page.clock.fastForward(minutes * 60_000);
+  await page.getByRole("button", { name: t.finish }).tap();
+  await expect(page.getByRole("timer")).toBeHidden();
+  await settle(page);
 }
+
+/** Moves past the double-tap guard. */
+const settle = (page: Page) => page.clock.fastForward(1000);
 
 const activity = (page: Page, name: string) => page.locator(".activity > button:first-child", { hasText: name });
 
@@ -36,6 +45,7 @@ for (const lang of ["en", "hi", "kn"] as const) {
     await expect(page.getByText(t.ring(5))).toBeVisible();
     await page.reload();
     await expect(page.getByText(t.streak(1))).toBeVisible();
+    await settle(page);
     await page.getByRole("button", { name: t.undo }).tap();
     await expect(page.getByText(t.noStreak)).toBeVisible();
     await expect(activity(page, t.activity.walk)).toBeFocused();
@@ -69,35 +79,51 @@ test("short activities add up to complete the ring, and Undo removes the latest"
   await expect(page.getByText(t.ringDone(30))).toBeVisible();
   await expect(activity(page, t.activity.walk)).toContainText(t.minutes(10));
   await expect(page.getByText(t.streak(1))).toBeVisible();
-  await page.waitForTimeout(900); // past the double-tap guard
   await page.getByRole("button", { name: `${t.undo}, ${t.activity.walk}` }).tap();
   await expect(activity(page, t.activity.walk)).toContainText(t.minutes(5));
   await expect(page.getByText(t.ringDone(25))).toBeVisible();
 });
 
-test("double taps add once and undo once", async ({ page }) => {
+test("the timer counts up, fills the ring and survives a reload", async ({ page }) => {
   const t = await setUp(page);
-  const twice = async (name: string) => {
-    const box = (await page.getByRole("button", { name, exact: true }).boundingBox())!;
-    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-    await page.touchscreen.tap(x, y);
-    await page.touchscreen.tap(x, y);
-  };
   await activity(page, t.activity.walk).tap();
-  await twice(t.minutes(5));
-  await expect(page.getByText(t.ring(5))).toBeVisible();
-  await page.keyboard.press("Escape"); // in case the second tap opened another activity
-  await add(page, t, t.activity.walk, 20);
-  await page.waitForTimeout(900);
-  await twice(`${t.undo}, ${t.activity.walk}`);
-  await expect(page.getByText(t.ring(5))).toBeVisible();
+  await page.clock.fastForward(125_000);
+  await expect(page.getByRole("timer")).toHaveText(/^2:0\d$/);
+  await expect(page.getByText(t.ring(2))).toBeVisible();
+  await expect(page.getByRole("button", { name: t.cancel })).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("timer")).toHaveText(/^2:\d\d$/);
+  await page.clock.fastForward(8 * 60_000);
+  await expect(page.getByText(t.ringDone(10))).toBeVisible();
+  await page.getByRole("button", { name: t.finish }).tap();
+  await expect(activity(page, t.activity.walk)).toContainText(t.minutes(10));
+  await expect(page.getByText(t.streak(1))).toBeVisible();
 });
 
-test("cancelling the minutes adds nothing", async ({ page }) => {
+test("a wrong tap can be cancelled and adds nothing", async ({ page }) => {
   const t = await setUp(page);
   await activity(page, t.activity.walk).tap();
   await page.getByRole("button", { name: t.cancel }).tap();
   await expect(page.getByText(t.noStreak)).toBeVisible();
+});
+
+test("double taps start, finish and undo only once", async ({ page }) => {
+  const t = await setUp(page);
+  const twice = async (button: Locator) => {
+    const box = (await button.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.touchscreen.tap(x, y);
+    await page.touchscreen.tap(x, y);
+  };
+  await twice(activity(page, t.activity.walk));
+  await expect(page.getByRole("timer")).toBeVisible();
+  await page.clock.fastForward(5 * 60_000);
+  await twice(page.getByRole("button", { name: t.finish }));
+  await expect(page.getByText(t.ring(5))).toBeVisible();
+  await expect(page.getByRole("timer")).toBeHidden();
+  await add(page, t, t.activity.walk, 20);
+  await twice(page.getByRole("button", { name: `${t.undo}, ${t.activity.walk}` }));
+  await expect(page.getByText(t.ring(5))).toBeVisible();
 });
 
 test("the phone's Back button returns to Home", async ({ page }) => {
@@ -110,19 +136,23 @@ test("the phone's Back button returns to Home", async ({ page }) => {
   }
 });
 
-test("yesterday can be added, and says when it belongs to last week", async ({ page }) => {
-  await page.clock.setFixedTime(FRIDAY);
+test("one tap marks yesterday as done, without minutes", async ({ page }) => {
   const t = await setUp(page);
   await page.getByRole("button", { name: t.forgot }).tap();
-  await add(page, t, t.activity.yoga, 10);
+  await settle(page);
+  await activity(page, t.activity.yoga).tap();
+  await expect(activity(page, t.activity.yoga)).toContainText(t.done);
   await expect(page.getByText(t.lastWeek)).toBeHidden();
   await page.getByRole("button", { name: t.save }).tap();
   await expect(page.getByText(t.streak(1))).toBeVisible();
+  await expect(page.getByText(t.ring(0))).toBeVisible();
+});
 
-  await page.clock.setFixedTime(MONDAY);
-  await page.reload();
+test("adding Sunday on Monday says it belongs to last week", async ({ page }) => {
+  const t = await setUp(page, "en", MONDAY);
   await page.getByRole("button", { name: t.forgot }).tap();
-  await add(page, t, t.activity.yoga, 10);
+  await settle(page);
+  await activity(page, t.activity.yoga).tap();
   await expect(page.getByText(t.lastWeek)).toBeVisible();
 });
 
@@ -147,7 +177,7 @@ test("the last activity can't be removed, and a removed one can still be undone 
   await expect(page.getByText(t.activitiesError)).toBeVisible();
   await page.getByRole("button", { name: t.save }).tap();
   await expect(activity(page, t.activity.yoga)).toBeVisible();
-  await page.waitForTimeout(900); // past the double-tap guard
+  await settle(page);
   await page.getByRole("button", { name: t.undo }).tap();
   await expect(activity(page, t.activity.walk)).toHaveCount(0);
   await expect(page.getByText(t.noStreak)).toBeVisible();
@@ -162,7 +192,8 @@ test("something else can be named, or left blank", async ({ page }) => {
   await expect(activity(page, t.activity.other)).toContainText(t.minutes(5));
   await activity(page, t.activity.other).tap();
   await page.getByLabel(t.otherNote).fill("Farm work");
-  await page.getByRole("button", { name: t.minutes(30) }).tap();
+  await page.clock.fastForward(30 * 60_000);
+  await page.getByRole("button", { name: t.finish }).tap();
   await expect(activity(page, "Farm work")).toContainText(t.minutes(35));
 });
 
@@ -178,9 +209,8 @@ test("nothing overflows at 320px with 200% text", async ({ page }) => {
   await big();
   expect(await width()).toBeLessThanOrEqual(320);
   await activity(page, t.activity.walk).tap();
-  const sheet = page.getByRole("dialog");
-  expect(await sheet.evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
-  await page.getByRole("button", { name: t.cancel }).tap(); // reachable by scrolling
+  await expect(page.getByRole("timer")).toBeVisible();
+  expect(await width()).toBeLessThanOrEqual(320);
 });
 
 test("the main layout is applied: side margins, wide buttons, two columns", async ({ page }) => {

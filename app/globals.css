@@ -275,34 +275,33 @@ select {
   stroke-linecap: round;
 }
 
-/* Choosing minutes */
+/* Running timer */
 
-.sheet {
-  width: min(100%, 520px);
-  max-width: none;
-  max-height: 100dvh;
-  margin: auto auto 0;
-  padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
-  border: 0;
-  border-radius: 20px 20px 0 0;
-  background: var(--bg);
-  color: var(--ink);
-  overscroll-behavior: contain;
-}
-
-.sheet::backdrop {
-  background: rgb(31 42 36 / 0.6);
-}
-
-.sheet-body {
+.timer {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  gap: 8px;
+  margin: auto 0;
+  color: var(--main);
+  text-align: center;
 }
 
-.sheet .quiet {
-  align-self: stretch;
-  justify-content: center;
+.clock {
+  font-size: 3.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.timer .ring {
+  flex-direction: column;
+  color: var(--ink);
+}
+
+.timer .ring p {
+  flex: none;
+  max-width: 100%;
 }
 
 /* The week's path */

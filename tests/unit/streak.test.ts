@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { activeDays, addDays, addLog, dayStreak, minutesOn, removeLatest, todayInIndia, weekStart } from "@/lib/streak";
+import {
+  activeDays, addDays, addLog, clock, dayStreak, minutesOn, removeLatest, timerLog, todayInIndia, weekStart,
+} from "@/lib/streak";
 import type { Activity, Log } from "@/lib/types";
 
 // 2026-12-21 is a Monday.
@@ -76,5 +78,26 @@ describe("streak", () => {
     expect(dayStreak([...days("2026-11-30", 5), log(saturday), ...days(MON, 2)], FRI)).toBe(3);
     // Starting on Monday and stopping after 2 days is still a break.
     expect(dayStreak([...days("2026-12-14", 2), ...days(MON, 2)], FRI)).toBe(2);
+  });
+});
+
+describe("timer", () => {
+  const startedAt = Date.parse("2026-12-25T06:00:00Z");
+  const timer = { activity: "walk" as const, startedAt, note: "" };
+  const after = (seconds: number) => timerLog(timer, startedAt + seconds * 1000).minutes;
+
+  it("rounds to the nearest minute, with at least 1 and at most 3 hours", () => {
+    expect([5, 89, 90, 600, 5 * 3600].map(after)).toEqual([1, 1, 2, 10, 180]);
+    expect(after(-60)).toBe(1); // the phone's clock was moved back
+  });
+
+  it("belongs to the day it was started, even past midnight or finished days later", () => {
+    const late = { ...timer, startedAt: Date.parse("2026-12-25T18:20:00Z") }; // 11:50 pm in India
+    expect(timerLog(late, late.startedAt + 20 * 60_000)).toMatchObject({ date: FRI, minutes: 20 });
+    expect(timerLog(late, late.startedAt + 72 * 3600_000).date).toBe(FRI);
+  });
+
+  it("shows minutes and seconds, and hours when needed", () => {
+    expect([-5000, 0, 65_000, 3_600_000].map(clock)).toEqual(["0:00", "0:00", "1:05", "1:00:00"]);
   });
 });

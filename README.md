@@ -6,11 +6,11 @@ Kadam is a free activity diary for moms and pops in India's villages and small t
 
 Built for the Sarvam Year-End Hackathon, December 2026.
 
-> **Status:** Day 1 is built: one-screen setup in English, Hindi or Kannada, quick logging in minutes, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Data stays on the phone. Voice, groups and videos are planned.
+> **Status:** Day 1 is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Data stays on the phone. Voice, groups and videos are planned.
 
 ## What it does, and will do
 
-- **Two taps** record a usual activity: what, and how many minutes.
+- **Tap to start a timer** for a usual activity, and tap Finish to add the minutes.
 - **A Move Ring** adds up short walks through the day. Ten minutes completes it.
 - **A streak of active days** leaves room for 3 rest days a week. Any movement counts.
 - **A mic** takes everything else, in Hindi or Kannada: "I walked 30 minutes and played badminton."

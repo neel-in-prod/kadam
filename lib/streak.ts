@@ -1,9 +1,11 @@
-import type { Activity, Log } from "./types";
+import type { Activity, Log, Timer } from "./types";
 
 /** Active days that keep a streak going, which leaves 3 rest days a week. */
 export const DAYS_PER_WEEK = 4;
 /** Minutes that complete the day's Move Ring. */
 export const RING_MINUTES = 10;
+/** Most a single timer can add, in case someone forgets to finish it. */
+export const MAX_TIMER_MINUTES = 180;
 
 const indianDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Kolkata",
@@ -74,4 +76,19 @@ export function latestLog(logs: Log[], activity: Activity, date: string): Log | 
 export function removeLatest(logs: Log[], activity: Activity, date: string): Log[] {
   const latest = latestLog(logs, activity, date);
   return logs.filter((l) => l !== latest);
+}
+
+/** The entry a finished timer adds, on the day it was started. Any activity earns at least a minute. */
+export function timerLog({ activity, startedAt, note }: Timer, now: number): Log {
+  const minutes = Math.min(MAX_TIMER_MINUTES, Math.max(1, Math.round((now - startedAt) / 60_000)));
+  const date = todayInIndia(new Date(startedAt));
+  return { at: now, activity, date, minutes, ...(note.trim() && { note: note.trim() }) };
+}
+
+/** 65 seconds is "1:05", an hour is "1:00:00". */
+export function clock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const [h, m, s] = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60];
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }
