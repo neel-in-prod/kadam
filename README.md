@@ -6,7 +6,7 @@ Kadam is a free activity diary for moms and pops in India's villages and small t
 
 Built for the Sarvam Year-End Hackathon, December 2026.
 
-> **Status:** Day 1 is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Data stays on the phone. Voice, groups and videos are planned.
+> **Status:** Day 1 is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Data stays on the phone. Voice, groups and guided moves are planned.
 
 ## What it does, and will do
 
@@ -16,7 +16,7 @@ Built for the Sarvam Year-End Hackathon, December 2026.
 - **A mic** takes everything else, in Hindi or Kannada: "I walked 30 minutes and played badminton."
 - **A speaker button** reads the screen aloud.
 - **Groups are optional.** Find one nearby or join through an organiser's link.
-- **Videos** come from local creators in local languages.
+- **Learn** guides people through 5 gentle moves, with drawings and a voice in English, Hindi or Kannada.
 
 ## How it will use Sarvam
 
@@ -24,8 +24,8 @@ Built for the Sarvam Year-End Hackathon, December 2026.
 | --- | --- |
 | Saaras (speech to text) | Understands spoken Hindi and Kannada |
 | Sarvam-105B (chat) | Turns a sentence into activity entries, which the person confirms |
-| Bulbul (text to speech) | Reads screens and confirmations aloud |
-| Mayura (translation) | Translates group announcements |
+| Bulbul (text to speech) | Reads screens and confirmations aloud, and speaks the guided moves |
+| Mayura (translation) | Translates group announcements, and gives a first draft of the guide scripts |
 
 Tapping, streaks and groups are designed to work even when voice is unavailable.
 
@@ -33,10 +33,10 @@ Tapping, streaks and groups are designed to work even when voice is unavailable.
 
 | Day | Focus |
 | --- | --- |
-| 25 Dec | Setup, one-tap logging, weekly streak |
+| 25 Dec | Setup, activity timer, Move Ring, streak |
 | 26 Dec | Voice and speaker button |
 | 27 Dec | Groups and first user tests |
-| 28 Dec | Videos, safety, production checks |
+| 28 Dec | Guided moves, safety, production checks |
 | 29 Dec | Full testing, launch, submission |
 
 ## Run it
