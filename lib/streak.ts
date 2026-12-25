@@ -42,20 +42,30 @@ export function activeDays(logs: Log[], start: string): number {
 /**
  * Counts active days. A finished week with too few of them ends the streak.
  * The current week never ends it, and a week in which the streak began only counts from its first active day.
+ *
+ * `best` is the longest streak so far. `needed` is how many more active days this week the streak depends on,
+ * given only when at most one more rest day is left and the streak can still be kept. Otherwise it is 0.
  */
-export function dayStreak(logs: Log[], today: string): number {
-  if (!logs.length) return 0;
+export function streakStatus(logs: Log[], today: string): { streak: number; best: number; needed: number } {
+  if (!logs.length) return { streak: 0, best: 0, needed: 0 };
   const active = new Set(logs.map((l) => l.date));
   const first = logs.reduce((min, l) => (l.date < min ? l.date : min), today);
   const current = weekStart(today);
   let streak = 0;
-  for (let week = weekStart(first); week < current; week = addDays(week, 7)) {
+  let best = 0;
+  let missing = 0;
+  for (let week = weekStart(first); week <= current; week = addDays(week, 7)) {
     const days = weekDates(week).map((d) => active.has(d));
     const count = days.filter(Boolean).length;
-    const missedBeforeStart = streak ? 0 : days.indexOf(true);
-    streak = count > 0 && count >= DAYS_PER_WEEK - missedBeforeStart ? streak + count : 0;
+    const missedBeforeStart = streak ? 0 : Math.max(0, days.indexOf(true));
+    missing = DAYS_PER_WEEK - missedBeforeStart - count;
+    streak += count;
+    best = Math.max(best, streak);
+    if (week < current && (count === 0 || missing > 0)) streak = 0;
   }
-  return streak + activeDays(logs, current);
+  const daysLeft = weekDates(current).filter((d) => d >= today && !active.has(d)).length;
+  const atRisk = streak > 0 && missing > 0 && missing <= daysLeft && daysLeft - missing <= 1;
+  return { streak, best, needed: atRisk ? missing : 0 };
 }
 
 export function minutesOn(logs: Log[], date: string, activity?: Activity): number {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  activeDays, addDays, addLog, clock, dayStreak, minutesOn, removeLatest, timerLog, todayInIndia, weekStart,
+  activeDays, addDays, addLog, clock, minutesOn, removeLatest, streakStatus, timerLog, todayInIndia, weekStart,
 } from "@/lib/streak";
 import type { Activity, Log } from "@/lib/types";
 
@@ -10,6 +10,8 @@ const FRI = "2026-12-25";
 let at = 0;
 const log = (date: string, minutes = 10, activity: Activity = "walk"): Log => ({ at: ++at, activity, date, minutes });
 const days = (start: string, count: number) => Array.from({ length: count }, (_, i) => log(addDays(start, i)));
+
+const dayStreak = (logs: Log[], today: string) => streakStatus(logs, today).streak;
 
 describe("dates", () => {
   it("changes day at midnight in India, not UTC", () => {
@@ -78,6 +80,40 @@ describe("streak", () => {
     expect(dayStreak([...days("2026-11-30", 5), log(saturday), ...days(MON, 2)], FRI)).toBe(3);
     // Starting on Monday and stopping after 2 days is still a break.
     expect(dayStreak([...days("2026-12-14", 2), ...days(MON, 2)], FRI)).toBe(2);
+  });
+});
+
+describe("streak messages", () => {
+  const lastWeek = days("2026-12-14", 5);
+  const [SAT, SUN] = ["2026-12-26", "2026-12-27"];
+  const needed = (thisWeek: Log[], today: string) => streakStatus([...lastWeek, ...thisWeek], today).needed;
+
+  it("warns when at most one more rest day is left", () => {
+    expect(needed(days(MON, 3), "2026-12-24")).toBe(0); // 4 days left for 1
+    expect(needed(days(MON, 3), SAT)).toBe(1);
+    expect(needed(days(MON, 3), SUN)).toBe(1);
+    expect(needed([], "2026-12-23")).toBe(4); // 5 days left for 4
+  });
+
+  it("stays quiet when the week is safe, already lost, or there is no streak", () => {
+    expect(needed(days(MON, 4), SUN)).toBe(0);
+    expect(needed(days(MON, 1), SUN)).toBe(0);
+    expect(streakStatus([], SUN).needed).toBe(0);
+  });
+
+  it("does not count today twice once it is logged", () => {
+    expect(needed([...days(MON, 2), log(SAT)], SAT)).toBe(1);
+    expect(needed([...days(MON, 2), log(SAT), log(SUN)], SUN)).toBe(0);
+  });
+
+  it("does not warn someone who started midweek and is safe", () => {
+    expect(streakStatus([log(FRI)], SUN).needed).toBe(0);
+  });
+
+  it("remembers the best streak after a break", () => {
+    expect(streakStatus([...lastWeek, ...days(MON, 3)], "2026-12-28")).toEqual({ streak: 0, best: 8, needed: 0 });
+    const status = streakStatus([...lastWeek, ...days(MON, 4)], FRI);
+    expect(status.best).toBe(status.streak);
   });
 });
 

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { closeScreen, openScreen } from "@/lib/navigation";
 import { update } from "@/lib/store";
 import {
-  activeDays, addDays, addLog, dayStreak, latestLog, minutesOn, removeLatest, weekDates, weekStart,
+  activeDays, addDays, addLog, latestLog, minutesOn, removeLatest, streakStatus, weekDates, weekStart,
 } from "@/lib/streak";
 import { ACTIVITIES, type Activity, type State } from "@/lib/types";
 import { messages, type Messages } from "@/messages";
@@ -71,7 +71,7 @@ export function Yesterday({ state, today }: Props) {
 
 function Streak({ state, today, t }: Props & { t: Messages }) {
   const start = weekStart(today);
-  const streak = dayStreak(state.logs, today);
+  const { streak, best, needed } = streakStatus(state.logs, today);
 
   return (
     <section className="week">
@@ -88,7 +88,8 @@ function Streak({ state, today, t }: Props & { t: Messages }) {
           </li>
         ))}
       </ol>
-      <p>{t.streakRule(activeDays(state.logs, start))}</p>
+      <p>{needed ? t.streakNeeds(needed) : t.streakRule(activeDays(state.logs, start))}</p>
+      {best > streak && <p>{t.best(best)}</p>}
     </section>
   );
 }

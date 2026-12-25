@@ -197,6 +197,28 @@ test("something else can be named, or left blank", async ({ page }) => {
   await expect(activity(page, "Farm work")).toContainText(t.minutes(35));
 });
 
+test("Home warns when the streak is at risk, then shows the best streak after a break", async ({ page }) => {
+  const saved = (dates: number[]) =>
+    JSON.stringify({
+      lang: "hi",
+      name: "Savitri",
+      activities: ["walk"],
+      logs: dates.map((d) => ({ at: d, activity: "walk", date: `2026-12-${d}`, minutes: 10 })),
+    });
+  const t = messages.hi;
+  await page.clock.install({ time: new Date("2026-12-27T06:00:00Z") }); // Sunday
+  await page.goto("/");
+  await page.evaluate((s) => localStorage.setItem("kadam.v2", s), saved([14, 15, 16, 17, 21, 22, 23]));
+  await page.reload();
+  await expect(page.getByText(t.streak(7))).toBeVisible();
+  await expect(page.getByText(t.streakNeeds(1))).toBeVisible();
+  await expect(page.getByText(t.best(7))).toHaveCount(0);
+  await page.clock.fastForward(24 * 3600_000);
+  await page.reload();
+  await expect(page.getByText(t.noStreak)).toBeVisible();
+  await expect(page.getByText(t.best(7))).toBeVisible();
+});
+
 test("nothing overflows at 320px with 200% text", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   const big = () => page.addStyleTag({ content: "html { font-size: 250% !important; }" });
