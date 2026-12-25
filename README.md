@@ -23,9 +23,9 @@ Built for the Sarvam Year-End Hackathon, December 2026.
 | Product | Job |
 | --- | --- |
 | Saaras (speech to text) | Understands spoken Hindi and Kannada |
-| Sarvam-105B (chat) | Turns a sentence into activity entries, which the person confirms |
+| Sarvam-105B (chat) | Turns a sentence into activity entries, which the person confirms. Writes the guided-move scripts in Hindi and Kannada from our English steps |
 | Bulbul (text to speech) | Reads screens and confirmations aloud, and speaks the guided moves |
-| Mayura (translation) | Translates group announcements, and gives a first draft of the guide scripts |
+| Mayura (translation) | Translates group announcements |
 
 Tapping, streaks and groups are designed to work even when voice is unavailable.
 
