@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { clearDraft, readDraft, save, saveDraft, type Draft } from "@/lib/store";
-import { DEFAULT_GOAL, weekStart } from "@/lib/streak";
 import type { Lang } from "@/lib/types";
 import { languageNames, messages } from "@/messages";
 import { ActivityPicker } from "./ActivityPicker";
 
-export function Setup({ today }: { today: string }) {
+export function Setup() {
   const [draft, setDraft] = useState<Draft>(readDraft);
   const [submitted, setSubmitted] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -34,7 +33,6 @@ export function Setup({ today }: { today: string }) {
       lang,
       name: name.trim(),
       activities,
-      goals: [{ weekStart: weekStart(today), days: DEFAULT_GOAL }],
       logs: [],
     });
     clearDraft();

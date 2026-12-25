@@ -190,10 +190,6 @@ select {
   padding-bottom: 0;
 }
 
-.activity [aria-disabled="true"]:active {
-  transform: none;
-}
-
 .done-mark {
   display: inline-flex;
   align-items: center;
@@ -243,6 +239,70 @@ select {
 
 .choice {
   min-height: 72px;
+}
+
+/* Today's Move Ring */
+
+.ring {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* Beside the ring when there is room, below it when text is enlarged */
+.ring p {
+  flex: 1 1 7em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ring svg {
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke: #ded6c5;
+  stroke-width: 12;
+}
+
+.ring .ring-fill {
+  stroke: var(--main);
+  stroke-linecap: round;
+}
+
+/* Choosing minutes */
+
+.sheet {
+  width: min(100%, 520px);
+  max-width: none;
+  max-height: 100dvh;
+  margin: auto auto 0;
+  padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--bg);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.sheet::backdrop {
+  background: rgb(31 42 36 / 0.6);
+}
+
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sheet .quiet {
+  align-self: stretch;
+  justify-content: center;
 }
 
 /* The week's path */
@@ -311,22 +371,11 @@ select {
   text-underline-offset: 6px;
 }
 
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.stepper button {
-  width: 72px;
-  height: 72px;
-  border: 2px solid var(--main);
-  color: var(--main);
-}
-
 @media (prefers-reduced-motion: no-preference) {
+  .ring-fill {
+    transition: stroke-dashoffset 400ms ease-out;
+  }
+
   .step svg {
     animation: press 320ms ease-out;
   }

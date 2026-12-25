@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { todayInIndia } from "./streak";
 import type { State } from "./types";
 
-const KEY = "kadam.v1";
+const KEY = "kadam.v2";
 const listeners = new Set<() => void>();
 let cachedText: string | null = null;
 let cachedState: State | null = null;

@@ -18,8 +18,8 @@ export default function Page() {
   }, [lang]);
 
   if (state === undefined || !today) return <main />;
-  if (state === null) return <Setup today={today} />;
-  if (screen === "settings") return <Settings state={state} today={today} />;
+  if (state === null) return <Setup />;
+  if (screen === "settings") return <Settings state={state} />;
   if (screen === "yesterday") return <Yesterday state={state} today={today} />;
   return <Today state={state} today={today} />;
 }
