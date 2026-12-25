@@ -6,9 +6,9 @@ Kadam is a free activity diary for moms and pops in India's villages and small t
 
 Built for the Sarvam Year-End Hackathon, December 2026.
 
-> **Status:** planning finished, build starting. The features below are planned, not yet available.
+> **Status:** Day 1 is built: setup in Hindi or Kannada, one-tap logging, Undo, adding yesterday, and the weekly streak. Data stays on the phone. Voice, groups and videos are planned.
 
-## What it will do
+## What it does, and will do
 
 - **One tap** records a usual activity.
 - **A weekly streak** leaves room for rest days.
@@ -38,4 +38,23 @@ Tapping, streaks and groups are designed to work even when voice is unavailable.
 | 28 Dec | Videos, safety, production checks |
 | 29 Dec | Full testing, launch, submission |
 
-Setup steps will be added with the first version of the app.
+## Run it
+
+Needs Node 22 or later.
+
+```
+npm install
+npm run dev
+```
+
+Open http://localhost:3000.
+
+| Check | Command |
+| --- | --- |
+| Streak and date rules | `npm test` |
+| Types | `npm run typecheck` |
+| Full journeys, using installed Chrome | `npm run test:e2e` |
+
+Hindi and Kannada wording is a draft until native speakers review it.
+
+Icons are from Google's Material Symbols (Apache License 2.0).
