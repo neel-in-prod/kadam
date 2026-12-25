@@ -156,11 +156,11 @@ test("adding Sunday on Monday says it belongs to last week", async ({ page }) =>
   await expect(page.getByText(t.lastWeek)).toBeVisible();
 });
 
-test("settings save at once", async ({ page }) => {
-  await setUp(page);
-  await page.getByRole("button", { name: messages.en.settings }).tap();
-  await page.getByRole("button", { name: "ಕನ್ನಡ" }).tap();
-  const t = messages.kn;
+test("settings save at once and offer no language choice", async ({ page }) => {
+  const t = await setUp(page, "kn");
+  await page.getByRole("button", { name: t.settings }).tap();
+  await expect(page.getByRole("heading", { name: t.settings })).toBeVisible();
+  await expect(page.getByText("English")).toHaveCount(0);
   await page.getByLabel(t.name).fill("Meena");
   await page.getByRole("button", { name: t.activity.cycling }).tap();
   await page.goBack();

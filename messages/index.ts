@@ -30,7 +30,6 @@ const hi = {
   undo: "वापस लें",
   settings: "बदलें",
   name: "नाम",
-  language: "भाषा",
   save: "ठीक है",
   weekdays: ["सो", "मं", "बु", "गु", "शु", "श", "र"],
   activity: {
@@ -71,7 +70,6 @@ const kn: typeof hi = {
   undo: "ರದ್ದು ಮಾಡಿ",
   settings: "ಬದಲಿಸಿ",
   name: "ಹೆಸರು",
-  language: "ಭಾಷೆ",
   save: "ಸರಿ",
   weekdays: ["ಸೋ", "ಮಂ", "ಬು", "ಗು", "ಶು", "ಶ", "ಭಾ"],
   activity: {
@@ -112,7 +110,6 @@ const en: typeof hi = {
   undo: "Undo",
   settings: "Change",
   name: "Name",
-  language: "Language",
   save: "OK",
   weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
   activity: {

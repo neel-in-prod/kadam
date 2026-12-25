@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { closeScreen } from "@/lib/navigation";
 import { update } from "@/lib/store";
-import type { Activity, Lang, State } from "@/lib/types";
-import { languageNames, messages } from "@/messages";
+import type { Activity, State } from "@/lib/types";
+import { messages } from "@/messages";
 import { ActivityPicker } from "./ActivityPicker";
 import { Heading } from "./Heading";
 
@@ -27,15 +27,6 @@ export function Settings({ state }: { state: State }) {
   return (
     <main className="screen">
       <Heading>{t.settings}</Heading>
-
-      <h2 id="language">{t.language}</h2>
-      <div className="grid" role="group" aria-labelledby="language">
-        {(Object.keys(languageNames) as Lang[]).map((l) => (
-          <button key={l} lang={l} className="choice" aria-pressed={state.lang === l} onClick={() => update(() => ({ lang: l }))}>
-            {languageNames[l]}
-          </button>
-        ))}
-      </div>
 
       <h2>
         <label htmlFor="name">{t.name}</label>
