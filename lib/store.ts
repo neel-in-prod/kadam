@@ -38,6 +38,23 @@ export function update(change: (state: State) => Partial<State>) {
   if (state) save({ ...state, ...change(state) });
 }
 
+/** Unfinished setup answers, kept so a reload doesn't lose them. */
+export type Draft = Pick<State, "lang" | "name" | "activities">;
+const DRAFT_KEY = "kadam.draft";
+
+export function readDraft(): Draft {
+  const text = localStorage.getItem(DRAFT_KEY);
+  return text ? (JSON.parse(text) as Draft) : { lang: "en", name: "", activities: [] };
+}
+
+export function saveDraft(draft: Draft) {
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+}
+
+export function clearDraft() {
+  localStorage.removeItem(DRAFT_KEY);
+}
+
 /** undefined while loading, null before setup. */
 export function useKadam(): State | null | undefined {
   return useSyncExternalStore<State | null | undefined>(subscribe, read, () => undefined);

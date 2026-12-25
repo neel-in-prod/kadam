@@ -6,7 +6,7 @@ Kadam is a free activity diary for moms and pops in India's villages and small t
 
 Built for the Sarvam Year-End Hackathon, December 2026.
 
-> **Status:** Day 1 is built: setup in Hindi or Kannada, one-tap logging, Undo, adding yesterday, and the weekly streak. Data stays on the phone. Voice, groups and videos are planned.
+> **Status:** Day 1 is built: one-screen setup in English, Hindi or Kannada, one-tap logging, Undo, adding yesterday, and the weekly streak. Data stays on the phone. Voice, groups and videos are planned.
 
 ## What it does, and will do
 

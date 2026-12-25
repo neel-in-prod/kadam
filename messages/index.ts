@@ -1,19 +1,15 @@
 import type { Activity, Lang } from "@/lib/types";
 
-// Drafts. A native speaker of each language must review these before launch.
+// Drafts. A native speaker of Hindi and of Kannada must review these before launch.
 const hi = {
-  next: "आगे",
-  back: "पीछे",
   nameTitle: "आपका नाम क्या है?",
   nameError: "अपना नाम लिखिए",
   activitiesTitle: "आप क्या करते हैं?",
   activitiesHint: "एक या ज़्यादा चुनिए",
   activitiesError: "कम से कम एक चुनिए",
-  safetyTitle: "शुरू करने से पहले",
   safety: "सीने में दर्द, चक्कर या साँस की तकलीफ़ हो तो तुरंत रुकिए और डॉक्टर की मदद लीजिए।",
   privacy: "आपकी जानकारी इसी फ़ोन में रहती है। फ़ोन बदलने या ब्राउज़र का डेटा मिटाने पर यह मिट जाएगी।",
-  adult: "मेरी उम्र 18 साल या उससे ज़्यादा है",
-  adultError: "आगे बढ़ने के लिए इस पर निशान लगाइए",
+  adult: "शुरू करके आप मानते हैं कि आपकी उम्र 18 साल या उससे ज़्यादा है।",
   start: "शुरू करें",
   greeting: (name: string) => `नमस्ते, ${name}`,
   thisWeek: "इस हफ़्ते",
@@ -24,7 +20,8 @@ const hi = {
   todayTitle: "आज क्या किया?",
   yesterdayTitle: "कल क्या किया था?",
   forgot: "कल का लिखना भूल गए?",
-  today: "आज",
+  lastWeek: "पिछले हफ़्ते में जुड़ गया",
+  otherNote: "आपने क्या किया? (चाहें तो लिखें)",
   done: "हो गया",
   undo: "वापस लें",
   settings: "बदलें",
@@ -47,18 +44,14 @@ const hi = {
 };
 
 const kn: typeof hi = {
-  next: "ಮುಂದೆ",
-  back: "ಹಿಂದೆ",
   nameTitle: "ನಿಮ್ಮ ಹೆಸರೇನು?",
   nameError: "ನಿಮ್ಮ ಹೆಸರು ಬರೆಯಿರಿ",
   activitiesTitle: "ನೀವು ಏನು ಮಾಡುತ್ತೀರಿ?",
   activitiesHint: "ಒಂದು ಅಥವಾ ಹೆಚ್ಚು ಆರಿಸಿ",
   activitiesError: "ಕನಿಷ್ಠ ಒಂದನ್ನು ಆರಿಸಿ",
-  safetyTitle: "ಶುರು ಮಾಡುವ ಮೊದಲು",
   safety: "ಎದೆ ನೋವು, ತಲೆಸುತ್ತು ಅಥವಾ ಉಸಿರಾಟದ ತೊಂದರೆ ಆದರೆ ತಕ್ಷಣ ನಿಲ್ಲಿಸಿ, ವೈದ್ಯರ ಸಹಾಯ ಪಡೆಯಿರಿ.",
   privacy: "ನಿಮ್ಮ ಮಾಹಿತಿ ಈ ಫೋನ್‌ನಲ್ಲೇ ಇರುತ್ತದೆ. ಫೋನ್ ಬದಲಿಸಿದರೆ ಅಥವಾ ಬ್ರೌಸರ್ ಡೇಟಾ ಅಳಿಸಿದರೆ ಅದು ಅಳಿಸಿಹೋಗುತ್ತದೆ.",
-  adult: "ನನ್ನ ವಯಸ್ಸು 18 ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚು",
-  adultError: "ಮುಂದೆ ಹೋಗಲು ಇಲ್ಲಿ ಗುರುತು ಹಾಕಿ",
+  adult: "ಶುರು ಮಾಡುವ ಮೂಲಕ ನಿಮ್ಮ ವಯಸ್ಸು 18 ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚು ಎಂದು ಒಪ್ಪುತ್ತೀರಿ.",
   start: "ಶುರು ಮಾಡಿ",
   greeting: (name) => `ನಮಸ್ಕಾರ, ${name}`,
   thisWeek: "ಈ ವಾರ",
@@ -69,7 +62,8 @@ const kn: typeof hi = {
   todayTitle: "ಇಂದು ಏನು ಮಾಡಿದಿರಿ?",
   yesterdayTitle: "ನಿನ್ನೆ ಏನು ಮಾಡಿದಿರಿ?",
   forgot: "ನಿನ್ನೆಯದು ಬರೆಯಲು ಮರೆತಿರಾ?",
-  today: "ಇಂದು",
+  lastWeek: "ಕಳೆದ ವಾರಕ್ಕೆ ಸೇರಿಸಲಾಗಿದೆ",
+  otherNote: "ನೀವು ಏನು ಮಾಡಿದಿರಿ? (ಬೇಕಿದ್ದರೆ ಬರೆಯಿರಿ)",
   done: "ಆಯಿತು",
   undo: "ರದ್ದು ಮಾಡಿ",
   settings: "ಬದಲಿಸಿ",
@@ -91,6 +85,48 @@ const kn: typeof hi = {
   },
 };
 
-export const messages: Record<Lang, typeof hi> = { hi, kn };
+const en: typeof hi = {
+  nameTitle: "What is your name?",
+  nameError: "Please enter your name",
+  activitiesTitle: "What do you do?",
+  activitiesHint: "Choose one or more",
+  activitiesError: "Choose at least one",
+  safety: "If you feel chest pain, dizziness or trouble breathing, stop at once and get medical help.",
+  privacy: "Your information stays on this phone. It is lost if you change phones or clear your browser data.",
+  adult: "By starting, you confirm that you are 18 or older.",
+  start: "Start",
+  greeting: (name) => `Hello, ${name}`,
+  thisWeek: "This week",
+  progress: (days, goal) => `${days} of ${goal} days`,
+  goalMet: (days) => `${days} days. Goal met!`,
+  streak: (weeks) => (weeks === 1 ? "1 week in a row" : `${weeks} weeks in a row`),
+  noStreak: "Every step counts",
+  todayTitle: "What did you do today?",
+  yesterdayTitle: "What did you do yesterday?",
+  forgot: "Forgot to add yesterday?",
+  lastWeek: "Added to last week",
+  otherNote: "What did you do? (optional)",
+  done: "Done",
+  undo: "Undo",
+  settings: "Change",
+  name: "Name",
+  language: "Language",
+  goal: "How many days a week?",
+  goalNote: "A new goal starts next Monday",
+  fewer: "One day less",
+  more: "One day more",
+  save: "OK",
+  weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+  activity: {
+    walk: "Walk",
+    yoga: "Yoga",
+    badminton: "Badminton",
+    table_tennis: "Table tennis",
+    cycling: "Cycling",
+    other: "Something else",
+  },
+};
+
+export const messages: Record<Lang, typeof hi> = { en, hi, kn };
 export type Messages = typeof hi;
-export const languageNames: Record<Lang, string> = { hi: "हिन्दी", kn: "ಕನ್ನಡ" };
+export const languageNames: Record<Lang, string> = { en: "English", hi: "हिन्दी", kn: "ಕನ್ನಡ" };

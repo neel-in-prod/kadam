@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
+import { closeScreen, openScreen } from "@/lib/navigation";
 import { update } from "@/lib/store";
-import { activeDays, addDays, addLog, goalFor, removeLog, weekDates, weekStart, weekStreak } from "@/lib/streak";
-import type { Activity, State } from "@/lib/types";
+import { activeDays, addDays, addLog, goalFor, removeLog, setNote, weekDates, weekStart, weekStreak } from "@/lib/streak";
+import { ACTIVITIES, type Activity, type State } from "@/lib/types";
 import { messages, type Messages } from "@/messages";
 import { Heading } from "./Heading";
 import { Icon } from "./Icon";
@@ -11,32 +12,16 @@ import { Icon } from "./Icon";
 /** Undo appears under the finger that just tapped, so a double tap must not trigger it. */
 const DOUBLE_TAP_MS = 800;
 
-type Props = { state: State; today: string; onSettings: () => void };
+type Props = { state: State; today: string };
 
-export function Today({ state, today, onSettings }: Props) {
-  const [showYesterday, setShowYesterday] = useState(false);
+export function Today({ state, today }: Props) {
   const t = messages[state.lang];
-
-  if (showYesterday) {
-    return (
-      <main className="screen">
-        <button className="quiet" onClick={() => setShowYesterday(false)}>
-          {t.back}
-        </button>
-        <Heading>{t.yesterdayTitle}</Heading>
-        <ActivityButtons state={state} date={addDays(today, -1)} today={today} t={t} />
-        <button className="primary bottom" onClick={() => setShowYesterday(false)}>
-          {t.save}
-        </button>
-      </main>
-    );
-  }
 
   return (
     <main className="screen">
       <header className="top">
         <h1>{t.greeting(state.name)}</h1>
-        <button className="quiet" onClick={onSettings}>
+        <button className="quiet" onClick={() => openScreen("settings")}>
           <Icon name="settings" size={28} />
           {t.settings}
         </button>
@@ -44,8 +29,26 @@ export function Today({ state, today, onSettings }: Props) {
       <Week state={state} today={today} t={t} />
       <h2>{t.todayTitle}</h2>
       <ActivityButtons state={state} date={today} today={today} t={t} />
-      <button className="link" onClick={() => setShowYesterday(true)}>
+      <button className="link" onClick={() => openScreen("yesterday")}>
         {t.forgot}
+      </button>
+    </main>
+  );
+}
+
+export function Yesterday({ state, today }: Props) {
+  const t = messages[state.lang];
+  const date = addDays(today, -1);
+  const inLastWeek = weekStart(date) !== weekStart(today);
+  const added = state.logs.some((l) => l.date === date);
+
+  return (
+    <main className="screen">
+      <Heading>{t.yesterdayTitle}</Heading>
+      <ActivityButtons state={state} date={date} today={today} t={t} />
+      <p role="status">{inLastWeek && added ? t.lastWeek : ""}</p>
+      <button className="primary bottom" onClick={closeScreen}>
+        {t.save}
       </button>
     </main>
   );
@@ -84,42 +87,63 @@ function ActivityButtons({ state, date, today, t }: ButtonsProps) {
   const loggedAt = useRef<Partial<Record<Activity, number>>>({});
 
   function log(activity: Activity) {
+    if (logged(activity)) return;
     loggedAt.current[activity] = Date.now();
     update((s) => ({ logs: addLog(s.logs, activity, date, today) }));
   }
 
-  function undo(activity: Activity) {
+  function undo(activity: Activity, button: HTMLElement) {
     if (Date.now() - (loggedAt.current[activity] ?? 0) < DOUBLE_TAP_MS) return;
+    button.parentElement?.querySelector("button")?.focus(); // this button is about to disappear
     update((s) => ({ logs: removeLog(s.logs, activity, date) }));
   }
 
+  const logged = (a: Activity) => state.logs.find((l) => l.activity === a && l.date === date);
+  // Keeps an activity that was logged and then removed in Settings, so it can still be undone.
+  const shown = ACTIVITIES.filter((a) => state.activities.includes(a) || logged(a));
+  const other = logged("other");
+
   return (
-    <div className="grid">
-      {state.activities.map((a) => {
-        const done = state.logs.some((l) => l.activity === a && l.date === date);
-        const name = t.activity[a];
-        // One button in both states, so keyboard focus stays put.
-        return (
-          <button
-            key={a}
-            className={done ? "activity done" : "activity"}
-            aria-label={done ? `${name}, ${t.done}. ${t.undo}` : name}
-            onClick={() => (done ? undo(a) : log(a))}
-          >
-            <Icon name={a} size={done ? 36 : 64} />
-            <span>{name}</span>
-            {done && (
-              <>
-                <span className="done-mark">
-                  <Icon name="check" size={28} />
-                  {t.done}
-                </span>
-                <span className="undo">{t.undo}</span>
-              </>
-            )}
-          </button>
-        );
-      })}
-    </div>
+    <>
+      <div className="grid">
+        {shown.map((a) => {
+          const entry = logged(a);
+          const name = entry?.note || t.activity[a];
+          return (
+            <div key={a} className={entry ? "activity done" : "activity"}>
+              <button aria-disabled={!!entry} onClick={() => log(a)}>
+                <Icon name={a} size={entry ? 36 : 64} />
+                <span>{name}</span>
+                {entry && (
+                  <span className="done-mark">
+                    <Icon name="check" size={28} />
+                    {t.done}
+                  </span>
+                )}
+              </button>
+              {entry && (
+                <button className="undo" aria-label={`${t.undo}, ${name}`} onClick={(e) => undo(a, e.currentTarget)}>
+                  {t.undo}
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {other && (
+        <>
+          <label htmlFor="note">{t.otherNote}</label>
+          <input
+            id="note"
+            maxLength={40}
+            value={other.note ?? ""}
+            onChange={(e) => {
+              const note = e.target.value;
+              update((s) => ({ logs: setNote(s.logs, "other", date, note) }));
+            }}
+          />
+        </>
+      )}
+    </>
   );
 }

@@ -1,64 +1,43 @@
 "use client";
 
-import { useState } from "react";
-import { save } from "@/lib/store";
+import { useEffect, useRef, useState } from "react";
+import { clearDraft, readDraft, save, saveDraft, type Draft } from "@/lib/store";
 import { DEFAULT_GOAL, weekStart } from "@/lib/streak";
-import type { Activity, Lang } from "@/lib/types";
+import type { Lang } from "@/lib/types";
 import { languageNames, messages } from "@/messages";
 import { ActivityPicker } from "./ActivityPicker";
-import { Heading } from "./Heading";
-import { Icon } from "./Icon";
 
 export function Setup({ today }: { today: string }) {
-  const [lang, setLang] = useState<Lang | null>(null);
-  const [step, setStep] = useState(0);
-  const [name, setName] = useState("");
-  const [activities, setActivities] = useState<Activity[]>([]);
-  const [adult, setAdult] = useState(false);
-  const [error, setError] = useState("");
+  const [draft, setDraft] = useState<Draft>(readDraft);
+  const [submitted, setSubmitted] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const activitiesRef = useRef<HTMLHeadingElement>(null);
+  const { lang, name, activities } = draft;
+  const t = messages[lang];
+  const nameMissing = !name.trim();
 
-  if (!lang) {
-    return (
-      <main className="welcome">
-        <Icon name="footprint" size={96} />
-        <h1>Kadam</h1>
-        {(["hi", "kn"] as const).map((l) => (
-          <button
-            key={l}
-            lang={l}
-            className="primary"
-            onClick={() => {
-              document.documentElement.lang = l;
-              setLang(l);
-            }}
-          >
-            {languageNames[l]}
-          </button>
-        ))}
-      </main>
-    );
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  function change(part: Partial<Draft>) {
+    const next = { ...draft, ...part };
+    setDraft(next);
+    saveDraft(next);
   }
 
-  const t = messages[lang];
-  const problem = [!name.trim() && t.nameError, !activities.length && t.activitiesError, !adult && t.adultError][step];
-
-  function next() {
-    if (problem) return setError(problem);
-    setError("");
-    if (step < 2) return setStep(step + 1);
+  function start() {
+    setSubmitted(true);
+    if (nameMissing) return nameRef.current?.focus();
+    if (!activities.length) return activitiesRef.current?.focus();
     save({
-      lang: lang!,
+      lang,
       name: name.trim(),
       activities,
       goals: [{ weekStart: weekStart(today), days: DEFAULT_GOAL }],
       logs: [],
     });
-  }
-
-  function back() {
-    setError("");
-    if (step === 0) setLang(null);
-    else setStep(step - 1);
+    clearDraft();
   }
 
   return (
@@ -68,61 +47,56 @@ export function Setup({ today }: { today: string }) {
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          next();
+          start();
         }}
       >
-        <button type="button" className="quiet" onClick={back}>
-          {t.back}
-        </button>
+        <h1>Kadam</h1>
 
-        {step === 0 && (
-          <>
-            <Heading key="name">
-              <label htmlFor="name">{t.nameTitle}</label>
-            </Heading>
-            <input
-              id="name"
-              name="name"
-              autoComplete="given-name"
-              enterKeyHint="next"
-              maxLength={30}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              aria-invalid={!!error}
-              aria-describedby="error"
-            />
-          </>
-        )}
+        {/* Shown in every language, so it can be found before choosing one. */}
+        <label htmlFor="language">Language · भाषा · ಭಾಷೆ</label>
+        <select id="language" value={lang} onChange={(e) => change({ lang: e.target.value as Lang })}>
+          {Object.entries(languageNames).map(([code, label]) => (
+            <option key={code} value={code} lang={code}>
+              {label}
+            </option>
+          ))}
+        </select>
 
-        {step === 1 && (
-          <>
-            <Heading key="activities">{t.activitiesTitle}</Heading>
-            <p>{t.activitiesHint}</p>
-            <ActivityPicker t={t} selected={activities} onChange={setActivities} />
-          </>
-        )}
-
-        {step === 2 && (
-          <>
-            <Heading key="safety">{t.safetyTitle}</Heading>
-            <p className="note">{t.safety}</p>
-            <p className="note">{t.privacy}</p>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={adult}
-                onChange={(e) => setAdult(e.target.checked)}
-                aria-describedby="error"
-              />
-              {t.adult}
-            </label>
-          </>
-        )}
-
-        <p id="error" className="error" role="status">
-          {error && problem ? error : ""}
+        <h2>
+          <label htmlFor="name">{t.nameTitle}</label>
+        </h2>
+        <input
+          ref={nameRef}
+          id="name"
+          name="name"
+          autoComplete="given-name"
+          enterKeyHint="done"
+          maxLength={30}
+          value={name}
+          onChange={(e) => change({ name: e.target.value })}
+          aria-invalid={submitted && nameMissing}
+          aria-describedby="name-error"
+        />
+        <p id="name-error" className="error" role="status">
+          {submitted && nameMissing ? t.nameError : ""}
         </p>
-        <button className="primary bottom">{step === 2 ? t.start : t.next}</button>
+
+        <h2 ref={activitiesRef} tabIndex={-1}>
+          {t.activitiesTitle}
+        </h2>
+        <p>{t.activitiesHint}</p>
+        <ActivityPicker t={t} selected={activities} onChange={(a) => change({ activities: a })} />
+        <p className="error" role="status">
+          {submitted && !activities.length ? t.activitiesError : ""}
+        </p>
+
+        <button className="primary">{t.start}</button>
+
+        <footer className="terms">
+          <p>{t.adult}</p>
+          <p>{t.safety}</p>
+          <p>{t.privacy}</p>
+        </footer>
       </form>
     </main>
   );

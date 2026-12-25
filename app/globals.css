@@ -30,7 +30,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
   color: inherit;
 }
@@ -56,8 +57,9 @@ button:active {
   outline-offset: 3px;
 }
 
-h1:focus {
-  outline: none; /* focused by script for screen readers, not a control */
+h1:focus,
+h2:focus {
+  outline: none; /* focused by script for screen readers, not controls */
 }
 
 h1 {
@@ -72,7 +74,7 @@ h2 {
 }
 
 .screen,
-.welcome {
+.screen {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -80,16 +82,6 @@ h2 {
   min-height: 100dvh;
   margin: 0 auto;
   padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
-}
-
-.welcome {
-  justify-content: center;
-  text-align: center;
-}
-
-.welcome > svg {
-  align-self: center;
-  color: var(--main);
 }
 
 .top {
@@ -128,7 +120,8 @@ h2 {
   text-underline-offset: 6px;
 }
 
-input:not([type="checkbox"]) {
+input,
+select {
   width: 100%;
   min-height: 72px;
   padding: 12px 16px;
@@ -138,29 +131,17 @@ input:not([type="checkbox"]) {
   font-size: 1.2rem;
 }
 
-.note {
-  padding: 16px;
-  border-radius: 16px;
-  background: var(--card);
+.terms {
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
 }
 
-.check {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 72px;
-  font-weight: 600;
-}
-
-.check input {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  accent-color: var(--main);
+.error:empty {
+  display: none;
 }
 
 .error {
-  min-height: 1.6em;
   font-weight: 600;
 }
 
@@ -172,7 +153,7 @@ input:not([type="checkbox"]) {
   gap: 12px;
 }
 
-.activity,
+.activity > button:first-child,
 .pick {
   position: relative;
   display: flex;
@@ -186,15 +167,31 @@ input:not([type="checkbox"]) {
 }
 
 .activity {
+  display: flex;
+  flex-direction: column;
   min-height: 168px;
   border: 3px solid var(--main);
+  border-radius: 16px;
   background: var(--main);
   color: #fff;
+}
+
+.activity > button:first-child {
+  flex: 1;
+  overflow-wrap: anywhere;
 }
 
 .activity.done {
   background: var(--card);
   color: var(--main);
+}
+
+.activity.done > button:first-child {
+  padding-bottom: 0;
+}
+
+.activity [aria-disabled="true"]:active {
+  transform: none;
 }
 
 .done-mark {

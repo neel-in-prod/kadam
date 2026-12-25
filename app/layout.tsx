@@ -20,7 +20,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="hi" className={`${devanagari.variable} ${kannada.variable}`}>
+    <html lang="en" className={`${devanagari.variable} ${kannada.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -1,93 +1,87 @@
 "use client";
 
 import { useState } from "react";
+import { closeScreen } from "@/lib/navigation";
 import { update } from "@/lib/store";
-import { changeGoal, goalFor, MAX_GOAL, MIN_GOAL, weekStart, addDays } from "@/lib/streak";
-import type { Lang, State } from "@/lib/types";
+import { addDays, changeGoal, goalFor, MAX_GOAL, MIN_GOAL, weekStart } from "@/lib/streak";
+import type { Activity, Lang, State } from "@/lib/types";
 import { languageNames, messages } from "@/messages";
 import { ActivityPicker } from "./ActivityPicker";
 import { Heading } from "./Heading";
 
-type Props = { state: State; today: string; onClose: () => void };
-
-export function Settings({ state, today, onClose }: Props) {
-  const savedGoal = goalFor(state.goals, addDays(weekStart(today), 7));
-  const [lang, setLang] = useState<Lang>(state.lang);
+/** Every change is saved as it is made. */
+export function Settings({ state, today }: { state: State; today: string }) {
   const [name, setName] = useState(state.name);
-  const [activities, setActivities] = useState(state.activities);
-  const [goal, setGoal] = useState(savedGoal);
-  const [error, setError] = useState("");
-  const t = messages[lang];
+  const [noActivity, setNoActivity] = useState(false);
+  const t = messages[state.lang];
+  const goal = goalFor(state.goals, addDays(weekStart(today), 7));
 
-  function submit() {
-    if (!name.trim()) return setError(t.nameError);
-    if (!activities.length) return setError(t.activitiesError);
-    update((s) => ({
-      lang,
-      name: name.trim(),
-      activities,
-      goals: goal === savedGoal ? s.goals : changeGoal(s.goals, today, goal),
-    }));
-    onClose();
+  function changeName(value: string) {
+    setName(value);
+    if (value.trim()) update(() => ({ name: value.trim() }));
+  }
+
+  function changeActivities(activities: Activity[]) {
+    setNoActivity(!activities.length);
+    if (activities.length) update(() => ({ activities }));
+  }
+
+  function moveGoal(by: number) {
+    const days = Math.min(MAX_GOAL, Math.max(MIN_GOAL, goal + by));
+    if (days !== goal) update((s) => ({ goals: changeGoal(s.goals, today, days) }));
   }
 
   return (
-    <main>
-      <form
-        className="screen"
-        lang={lang}
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          submit();
-        }}
-      >
-        <button type="button" className="quiet" onClick={onClose}>
-          {t.back}
+    <main className="screen">
+      <Heading>{t.settings}</Heading>
+
+      <h2 id="language">{t.language}</h2>
+      <div className="grid" role="group" aria-labelledby="language">
+        {(Object.keys(languageNames) as Lang[]).map((l) => (
+          <button key={l} lang={l} className="choice" aria-pressed={state.lang === l} onClick={() => update(() => ({ lang: l }))}>
+            {languageNames[l]}
+          </button>
+        ))}
+      </div>
+
+      <h2>
+        <label htmlFor="name">{t.name}</label>
+      </h2>
+      <input
+        id="name"
+        name="name"
+        autoComplete="given-name"
+        maxLength={30}
+        value={name}
+        onChange={(e) => changeName(e.target.value)}
+        aria-invalid={!name.trim()}
+        aria-describedby="name-error"
+      />
+      <p id="name-error" className="error" role="status">
+        {name.trim() ? "" : t.nameError}
+      </p>
+
+      <h2>{t.activitiesTitle}</h2>
+      <ActivityPicker t={t} selected={state.activities} onChange={changeActivities} />
+      <p className="error" role="status">
+        {noActivity ? t.activitiesError : ""}
+      </p>
+
+      <h2>{t.goal}</h2>
+      <div className="stepper">
+        <button aria-label={t.fewer} onClick={() => moveGoal(-1)}>
+          −
         </button>
-        <Heading>{t.settings}</Heading>
+        <output aria-live="polite">{goal}</output>
+        <button aria-label={t.more} onClick={() => moveGoal(1)}>
+          +
+        </button>
+      </div>
+      <p>{t.goalNote}</p>
 
-        <h2 id="language">{t.language}</h2>
-        <div className="grid" role="group" aria-labelledby="language">
-          {(["hi", "kn"] as const).map((l) => (
-            <button key={l} type="button" lang={l} className="choice" aria-pressed={lang === l} onClick={() => setLang(l)}>
-              {languageNames[l]}
-            </button>
-          ))}
-        </div>
-
-        <h2>
-          <label htmlFor="name">{t.name}</label>
-        </h2>
-        <input
-          id="name"
-          name="name"
-          autoComplete="given-name"
-          maxLength={30}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-
-        <h2>{t.activitiesTitle}</h2>
-        <ActivityPicker t={t} selected={activities} onChange={setActivities} />
-
-        <h2>{t.goal}</h2>
-        <div className="stepper">
-          <button type="button" aria-label={t.fewer} onClick={() => setGoal(Math.max(MIN_GOAL, goal - 1))}>
-            −
-          </button>
-          <output aria-live="polite">{goal}</output>
-          <button type="button" aria-label={t.more} onClick={() => setGoal(Math.min(MAX_GOAL, goal + 1))}>
-            +
-          </button>
-        </div>
-        <p>{t.goalNote}</p>
-
-        <p className="error" role="status">
-          {error}
-        </p>
-        <button className="primary">{t.save}</button>
-      </form>
+      <button className="primary" onClick={closeScreen}>
+        {t.save}
+      </button>
     </main>
   );
 }

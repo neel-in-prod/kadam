@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  activeDays, addDays, addLog, changeGoal, goalFor, removeLog, todayInIndia, weekStart, weekStreak,
+  activeDays, addDays, addLog, changeGoal, goalFor, removeLog, setNote, todayInIndia, weekStart, weekStreak,
 } from "@/lib/streak";
 import type { Log } from "@/lib/types";
 
@@ -39,6 +39,11 @@ describe("logging", () => {
   it("undoes only the chosen activity", () => {
     const logs = addLog(addLog([], "walk", FRI, FRI), "yoga", FRI, FRI);
     expect(removeLog(logs, "walk", FRI)).toEqual([{ activity: "yoga", date: FRI }]);
+  });
+
+  it("notes what 'something else' was, on that day only", () => {
+    const logs: Log[] = [{ activity: "other", date: MON }, { activity: "other", date: FRI }];
+    expect(setNote(logs, "other", FRI, "Farm work")).toEqual([logs[0], { ...logs[1], note: "Farm work" }]);
   });
 
   it("counts several activities on one day as one active day", () => {

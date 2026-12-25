@@ -67,3 +67,8 @@ export function addLog(logs: Log[], activity: Activity, date: string, today: str
 export function removeLog(logs: Log[], activity: Activity, date: string): Log[] {
   return logs.filter((l) => l.activity !== activity || l.date !== date);
 }
+
+/** What "something else" was. Optional. */
+export function setNote(logs: Log[], activity: Activity, date: string, note: string): Log[] {
+  return logs.map((l) => (l.activity === activity && l.date === date ? { ...l, note } : l));
+}
