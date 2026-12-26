@@ -53,7 +53,7 @@ Choose Yoga or Exercise in Explore, then follow along. A voice explains each ste
 
 ### Three languages
 
-The whole app, its voice and its videos work in Hindi, English and Kannada. You choose one at setup.
+The whole app, its voice and its videos work in Hindi, English and Kannada. You choose one at setup and can switch later from **Change**.
 
 ![The same home screen in Hindi, English and Kannada](docs/screenshots/languages.png)
 

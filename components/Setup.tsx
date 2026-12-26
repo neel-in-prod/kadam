@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { speakAloud, wakeSound } from "@/lib/sound";
 import { clearDraft, greetOnce, readDraft, save, saveDraft, type Draft } from "@/lib/store";
 import { todayInIndia } from "@/lib/streak";
-import type { Lang } from "@/lib/types";
-import { languageNames, messages } from "@/messages";
+import { messages } from "@/messages";
 import { ActivityPicker } from "./ActivityPicker";
 import { GoalPicker } from "./GoalPicker";
+import { LanguagePicker } from "./LanguagePicker";
 
 export function Setup() {
   const [draft, setDraft] = useState<Draft>(readDraft);
@@ -59,15 +59,7 @@ export function Setup() {
       >
         <h1>Kadam</h1>
 
-        {/* Shown in every language, so it can be found before choosing one. */}
-        <label htmlFor="language">Language · भाषा · ಭಾಷೆ</label>
-        <select id="language" value={lang} onChange={(e) => change({ lang: e.target.value as Lang })}>
-          {Object.entries(languageNames).map(([code, label]) => (
-            <option key={code} value={code} lang={code}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <LanguagePicker lang={lang} onChange={(lang) => change({ lang })} />
 
         <h2>
           <label htmlFor="name">{t.nameTitle}</label>

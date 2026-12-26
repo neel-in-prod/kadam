@@ -8,6 +8,7 @@ import { messages } from "@/messages";
 import { ActivityPicker } from "./ActivityPicker";
 import { GoalPicker } from "./GoalPicker";
 import { Heading } from "./Heading";
+import { LanguagePicker } from "./LanguagePicker";
 
 /** Every change is saved as it is made. */
 export function Settings({ state }: { state: State }) {
@@ -28,6 +29,8 @@ export function Settings({ state }: { state: State }) {
   return (
     <main className="screen">
       <Heading>{t.settings}</Heading>
+
+      <LanguagePicker lang={state.lang} onChange={(lang) => update(() => ({ lang }))} />
 
       <h2>
         <label htmlFor="name">{t.name}</label>

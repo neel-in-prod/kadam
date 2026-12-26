@@ -178,16 +178,30 @@ test("adding Sunday on Monday says it belongs to last week", async ({ page }) =>
   await expect(page.getByText(t.lastWeek)).toBeVisible();
 });
 
-test("settings save at once and offer no language choice", async ({ page }) => {
+test("settings save at once", async ({ page }) => {
   const t = await setUp(page, "kn");
   await page.getByRole("button", { name: t.settings }).tap();
   await expect(page.getByRole("heading", { name: t.settings })).toBeVisible();
-  await expect(page.getByText("English")).toHaveCount(0);
   await page.getByLabel(t.name).fill("Meena");
   await page.getByRole("button", { name: t.activity.cycling }).tap();
   await page.goBack();
   await expect(page.getByRole("heading", { name: t.greeting("Meena") })).toBeVisible();
   await expect(activity(page, t.activity.cycling)).toBeVisible();
+});
+
+test("the language can be changed later, and entries are kept", async ({ page }) => {
+  const t = await setUp(page, "kn");
+  await add(page, t, t.activity.walk, 5);
+  await page.getByRole("button", { name: t.settings }).tap();
+  await page.getByLabel("Language").selectOption("hi");
+  const { hi } = messages;
+  await expect(page.getByRole("heading", { name: hi.settings })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await page.getByRole("button", { name: hi.save }).tap();
+  await expect(page.getByRole("heading", { name: hi.greeting("Savitri") })).toBeVisible();
+  await expect(page.getByText(hi.ring(5, 10))).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: hi.greeting("Savitri") })).toBeVisible();
 });
 
 test("the ring fills to the goal chosen at setup, which can be changed", async ({ page }) => {
