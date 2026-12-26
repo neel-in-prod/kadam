@@ -1,5 +1,7 @@
 # Kadam
 
+![Three Kadam screens side by side: guided yoga videos, the home screen with a 5-day streak, and an exercise in progress](docs/screenshots/cover.png)
+
 **Move a little, your way, every week.**
 
 Kadam is a free activity diary for moms and pops in India's villages and small towns. It is for people who walk, do yoga or play badminton, and find gyms unfamiliar.
@@ -7,6 +9,53 @@ Kadam is a free activity diary for moms and pops in India's villages and small t
 Built for the Sarvam Year-End Hackathon, December 2026.
 
 > **Status:** The personal app is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all three languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. Groups are planned.
+
+## See the app
+
+[Your first day](#your-first-day) · [The home screen](#the-home-screen) · [Talking to Kadam](#talking-to-kadam) · [Guided videos](#guided-videos) · [Three languages](#three-languages)
+
+These are real screens from the app. Savitri is a made-up user with sample entries.
+
+### Your first day
+
+Setup is one screen, with no account or password. After that, one tap starts an activity.
+
+![Three steps. 1, set up once: language, name and activities. 2, tap and go: a walk timer at 12:34 with Pause and Finish. 3, see it count: the home screen shows 20 of 30 minutes](docs/screenshots/first-day.png)
+
+### The home screen
+
+Everything for the day is here. Large text and large buttons make it easier to read and tap.
+
+![The home screen with eight numbered labels, explained in the table below](docs/screenshots/home-tour.png)
+
+| | Part | What it's for |
+| --- | --- | --- |
+| 1 | **Streak** | Counts your active days. Up to 3 rest days a week don't break it |
+| 2 | **Move Ring** | Shows today's minutes against the daily minutes you chose |
+| 3 | **Your week** | A pair of footprints marks each day you moved |
+| 4 | **Speak** | Tap it and say what you did, or ask for something |
+| 5 | **Added today** | Shows what you've done, with Undo for mistakes |
+| 6 | **Tap to start** | Starts a timer for that activity |
+| 7 | **Forgot to add yesterday?** | Adds something you did the day before |
+| 8 | **Explore** | Opens the guided yoga and exercise videos |
+
+### Talking to Kadam
+
+Tap the yellow button, speak, and tap again when you're done. Kadam shows what it heard, says what it did, and offers Undo.
+
+![Three screens. 1, tap and speak: the button says Listening. 2, it writes it down: "I've added 20 minutes of walking. 10 minutes more will complete today's ring." 3, or ask for help: asking for a knee exercise opens Seated Knee Extensions](docs/screenshots/voice.png)
+
+### Guided videos
+
+Choose Yoga or Exercise in Explore, then follow along. A voice explains each step and counts with you.
+
+![Three steps. 1, pick one from the Exercise list. 2, do it along: the video counts 4, with Pause, Start again and Finish. 3, done: 1 minute of exercise is added, making 21 of 30](docs/screenshots/guided.png)
+
+### Three languages
+
+The whole app, its voice and its videos work in Hindi, English and Kannada. You choose one at setup.
+
+![The same home screen in Hindi, English and Kannada](docs/screenshots/languages.png)
 
 ## What it does, and will do
 
