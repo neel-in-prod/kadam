@@ -146,6 +146,14 @@ test("asking for a guided video opens its page, and it plays only after Start", 
   await expect(mic(page)).toBeVisible();
 });
 
+test("asking for a knee exercise opens the suggested video", async ({ page }) => {
+  const { t, spoken } = await open(page, [{ ...nothing, text: "Tell me an exercise for my knees", intent: "suggest", part: "knees" }]);
+  await speak(page);
+  await expect(page.getByRole("heading", { name: "Seated Knee Extensions" })).toBeVisible();
+  await expect(page.getByRole("button", { name: t.start, exact: true })).toBeVisible();
+  await expect.poll(() => spoken).toEqual(["try"]);
+});
+
 test("greets on the first tap of the day only", async ({ page }) => {
   const { spoken } = await open(page, [{ ...nothing, text: "How many days?", intent: "days" }, { ...nothing, text: "Bye", intent: "no" }], { greeted: false });
   await speak(page);

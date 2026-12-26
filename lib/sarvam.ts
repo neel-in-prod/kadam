@@ -1,5 +1,5 @@
 import { SarvamAIClient, SarvamAIError } from "sarvamai";
-import { INTENTS, PERIODS, type Entry, type Heard } from "./conversation";
+import { INTENTS, PARTS, PERIODS, type Entry, type Heard, type Part } from "./conversation";
 import { GUIDES } from "./guides";
 import { ACTIVITIES, type Activity, type Lang } from "./types";
 
@@ -52,7 +52,7 @@ intent, choose one:
 - time: ask how much or how long they have done. Set period, and activity if they name one.
 - days: ask how many days, or about their streak.
 - steps: a question about how many steps they have walked. If they tell you a number of steps they did, that is log with activity walk and minutes null.
-- suggest: ask what they should do or which exercise to do.
+- suggest: ask what they should do or which exercise to do, also for a part of the body.
 - yesterday_screen: want the page for adding yesterday's activity, without saying what they did.
 - settings_screen: want to change their name, list of activities or daily goal, also when they say how many minutes the goal should be.
 - videos: want to see a video or learn how to do yoga or an exercise.
@@ -68,9 +68,11 @@ entries: one per activity, only for log, correct and start, else [].
 - minutes: a number only if a time was spoken, else null. An hour is 60, half an hour 30, one and a half hours 90. Steps and kilometres are not minutes.
 - day: yesterday only if they say so, else today.
 - note: for other, two or three words for the activity in their own language, else "".
-activity: for time, the activity only if this sentence names it, else null.
+activity: for time and suggest, the activity only if this sentence names it, else null.
 period: for time, today, yesterday, week or all. Use today if they don't say.
-guide: the id of the one guided video below that this sentence names or describes, in any language or by its Sanskrit name, else null. "Let us do Surya Namaskar now" is start with guide sun-salutation. "Show me", "open" or "how to do" a video below, or only its name, is videos with its guide. Marching on the spot in any words is marching-in-place, and lifting the arms or dumbbells is arm-raises. Never guess: null for only yoga, exercise or walking, for a pose or exercise not below, and for "yes".
+guide: the id of the one guided video below that this sentence names or describes, in any language or by its Sanskrit name, else null. "Let us do Surya Namaskar now" is start with guide sun-salutation. "Show me", "open" or "how to do" a video below, or only its name, is videos with its guide. Marching on the spot in any words is marching-in-place, and lifting the arms or dumbbells is arm-raises. Never guess: null for only yoga, exercise or walking, for a pose or exercise not below, and for "yes". Also null when they only name a part of the body.
+part: what they want a yoga pose or exercise for, else null. One of knees (घुटने, ಮಂಡಿ, ಮೊಣಕಾಲು), legs (पैर, टाँग, ಕಾಲು), hips (कूल्हे, ಸೊಂಟ), back (पीठ, कमर, ಬೆನ್ನು), shoulders (कंधे, ಭುಜ, ಹೆಗಲು), arms (हाथ, बाँह, ಕೈ, ತೋಳು), stomach (पेट, ಹೊಟ್ಟೆ), balance (संतुलन, ಸಮತೋಲನ), relaxing (आराम, नींद, ನಿದ್ದೆ, ನೆಮ್ಮದಿ). "Tell me an exercise for my knees" is suggest with part knees, and unwell is false because they mention no pain. relaxing is also for sleep, stress or a calm mind. stomach is also for gas or digestion. null for any other part of the body.
+Guided videos:
 ${GUIDES.map((g) => `- ${g.id}: ${Object.values(g.name).join(", ")}`).join("\n")}`;
 
 /** What the model returns. `unwell` is asked separately, because "I walked, and now my chest hurts" is also a log. */
@@ -89,6 +91,7 @@ const EXAMPLES: [string, Raw, Turn?][] = [
   ["मैं 15 मिनट टहलने जा रही हूँ", { unwell: false, intent: "start", entries: [{ activity: "walk", minutes: 15, day: "today", note: "" }], activity: null, period: "today" }],
   ["ಈ ವಾರ ಎಷ್ಟು ಹೊತ್ತು ಯೋಗ ಮಾಡಿದ್ದೀನಿ?", { unwell: false, intent: "time", entries: [], activity: "yoga", period: "week" }],
   ["ಈಗ ತ್ರಿಕೋಣಾಸನ ಮಾಡೋಣ", { unwell: false, intent: "start", entries: [{ activity: "yoga", minutes: null, day: "today", note: "" }], activity: null, period: "today", guide: "triangle-pose" }],
+  ["कमर के लिए कोई योग बताइए", { unwell: false, intent: "suggest", entries: [], activity: "yoga", period: "today", part: "back" }],
   ["आज कितने मिनट हुए?", { unwell: false, intent: "time", entries: [], activity: null, period: "today" }],
 ];
 
@@ -113,6 +116,7 @@ const SCHEMA = object({
   activity: { type: ["string", "null"], enum: [...ACTIVITIES, null] },
   period: { type: "string", enum: PERIODS },
   guide: { type: ["string", "null"], enum: [...GUIDES.map((g) => g.id), null] },
+  part: { type: ["string", "null"], enum: [...Object.keys(PARTS), null] },
 });
 
 function ask(text: string, history: Turn[]): string {
@@ -136,7 +140,7 @@ export async function understand(text: string, history: Turn[]): Promise<Heard> 
         { role: "system", content: SYSTEM },
         ...EXAMPLES.flatMap(([said, meant, after]) => [
           { role: "user" as const, content: ask(said, after ? [after] : []) },
-          { role: "assistant" as const, content: JSON.stringify({ ...meant, guide: meant.guide ?? null }) },
+          { role: "assistant" as const, content: JSON.stringify({ ...meant, guide: meant.guide ?? null, part: meant.part ?? null }) },
         ]),
         { role: "user", content: ask(englishNames(text), history) },
       ],
@@ -173,6 +177,7 @@ function check(text: string, raw: Raw): Heard {
     activity: known(raw.activity) && raw.activity !== "other" ? raw.activity : null,
     period: PERIODS.includes(raw.period) ? raw.period : "today",
     guide: GUIDES.find((g) => g.id === raw.guide)?.id ?? null,
+    part: raw.part && Object.hasOwn(PARTS, raw.part) ? (raw.part as Part) : null,
   };
 }
 

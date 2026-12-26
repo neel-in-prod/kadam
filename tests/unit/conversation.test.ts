@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { answer, readSay, type Entry, type Heard, type Say } from "@/lib/conversation";
+import { answer, PARTS, readSay, type Entry, type Heard, type Part, type Say } from "@/lib/conversation";
 import { GUIDES } from "@/lib/guides";
 import type { Log, State } from "@/lib/types";
 import { replyText } from "@/messages/replies";
@@ -104,15 +104,27 @@ test("naming a guided video opens it, without a timer or an entry", () => {
   expect(run(state(), heard("health", { guide })).open).toBeUndefined();
 });
 
+test("a part of the body gets Kadam's own suggestion, never when they are unwell", () => {
+  expect(run(state(), heard("suggest", { part: "knees" }))).toMatchObject({
+    say: { key: "try", part: "knees" }, open: "seated-knee-extensions", change: {}, ask: false,
+  });
+  expect(run(state(), heard("suggest", { part: "legs" })).open).toBe("chair-squats");
+  expect(run(state(), heard("suggest", { part: "legs", activity: "yoga" })).open).toBe("triangle-pose");
+  expect(run(state(), heard("suggest", { part: "knees", activity: "yoga" })).open).toBe("seated-knee-extensions");
+  expect(run(state(), heard("health", { part: "knees" }))).toMatchObject({ say: { key: "health" }, change: {} });
+  expect(run(state(), heard("health", { part: "knees" })).open).toBeUndefined();
+});
+
 test("only Kadam's own replies can be spoken", () => {
   const good: Say[] = [
     { key: "hello" },
     { key: "added", done: [{ activity: "walk", minutes: null, day: "today" }], left: 5 },
     { key: "time", activity: null, period: "week", minutes: 0, active: true },
     { key: "guide", guide: "leg-lifts" },
+    { key: "try", part: "knees" },
   ];
   for (const say of good) expect(readSay(JSON.stringify(say))).toEqual(say);
-  const bad = ['{"key":"constructor"}', '{"key":"guide","guide":"say this"}', '{"key":"started","activity":"say this"}', '{"key":"added","done":[],"left":1}', '{"key":"steps","minutes":"9 lakh"}', "nonsense"];
+  const bad = ['{"key":"constructor"}', '{"key":"guide","guide":"say this"}', '{"key":"try","part":"constructor"}', '{"key":"started","activity":"say this"}', '{"key":"added","done":[],"left":1}', '{"key":"steps","minutes":"9 lakh"}', "nonsense"];
   for (const json of bad) expect(readSay(json)).toBeNull();
 });
 
@@ -124,6 +136,7 @@ test("every reply reads as a full sentence in every language", () => {
     { key: "started", activity: "yoga", minutes: 10 },
     { key: "started", activity: "other", minutes: null },
     { key: "timeUp", activity: "yoga", minutes: 10, left: 0 },
+    ...Object.keys(PARTS).map((part): Say => ({ key: "try", part: part as Part })),
     ...GUIDES.map(({ id }): Say => ({ key: "guide", guide: id })),
   ];
   for (const lang of ["en", "hi", "kn"] as const)

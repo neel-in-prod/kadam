@@ -1,4 +1,4 @@
-import type { Entry, Say } from "@/lib/conversation";
+import type { Entry, Part, Say } from "@/lib/conversation";
 import { GUIDES, type Guide } from "@/lib/guides";
 import type { Activity, Lang } from "@/lib/types";
 
@@ -10,6 +10,21 @@ type Done = Omit<Entry, "note">;
 
 /** The first activity today whose minutes are missing. */
 const unknown = (done: Done[]) => done.find((d) => d.day === "today" && d.minutes === null)?.activity;
+
+const PART: Record<Lang, Record<Part, string>> = {
+  en: {
+    knees: "your knees", legs: "your legs", hips: "your hips", back: "your back", shoulders: "your shoulders",
+    arms: "your arms", stomach: "your stomach", balance: "balance", relaxing: "relaxing",
+  },
+  hi: {
+    knees: "घुटनों", legs: "पैरों", hips: "कूल्हों", back: "कमर", shoulders: "कंधों",
+    arms: "बाँहों", stomach: "पेट", balance: "संतुलन", relaxing: "आराम",
+  },
+  kn: {
+    knees: "ಮಂಡಿಗೆ", legs: "ಕಾಲಿಗೆ", hips: "ಸೊಂಟಕ್ಕೆ", back: "ಬೆನ್ನಿಗೆ", shoulders: "ಭುಜಕ್ಕೆ",
+    arms: "ತೋಳಿಗೆ", stomach: "ಹೊಟ್ಟೆಗೆ", balance: "ಬ್ಯಾಲೆನ್ಸ್‌ಗೆ", relaxing: "ರಿಲ್ಯಾಕ್ಸ್ ಆಗೋಕೆ",
+  },
+};
 
 const guideName = (id: Guide["id"], lang: Lang) => GUIDES.find((g) => g.id === id)!.name[lang];
 
@@ -58,6 +73,7 @@ const en: Sayer = {
   yesterdayScreen: () => "Tap what you did yesterday.",
   settingsScreen: () => "Here you can change your name, activities and daily goal.",
   guide: ({ guide }) => `Here is ${guideName(guide, "en")}. Tap Start when you are ready.`,
+  try: ({ part }) => `For ${PART.en[part]}, try this. Tap Start when you are ready.`,
   videos: () => "Here are the videos. Tap one and do it along.",
   groups: () => "Groups are not ready yet. They are coming soon.",
   rest: () => "No problem. Rest is good too. See you tomorrow.",
@@ -109,6 +125,7 @@ const hi: Sayer = {
   yesterdayScreen: () => "कल जो किया था, उस तस्वीर को दबाइए।",
   settingsScreen: () => "यहाँ आप अपना नाम, काम और रोज़ का लक्ष्य बदल सकते हैं।",
   guide: ({ guide }) => `${guideName(guide, "hi")} खुल गया है। तैयार हों, तो शुरू करें दबाइए।`,
+  try: ({ part }) => `${PART.hi[part]} के लिए यह कीजिए। तैयार हों, तो शुरू करें दबाइए।`,
   videos: () => "वीडियो यहाँ हैं। एक दबाइए और साथ-साथ कीजिए।",
   groups: () => "ग्रुप अभी तैयार नहीं हैं। जल्दी ही आएँगे।",
   rest: () => "कोई बात नहीं, आराम भी ज़रूरी है। कल मिलेंगे।",
@@ -160,6 +177,7 @@ const kn: Sayer = {
   yesterdayScreen: () => "ನಿನ್ನೆ ಏನ್ ಮಾಡಿದ್ರೋ, ಆ ಚಿತ್ರ ಒತ್ತಿ.",
   settingsScreen: () => "ಇಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರು, ಚಟುವಟಿಕೆ, ದಿನದ ಗುರಿ ಬದಲಾಯಿಸಬಹುದು.",
   guide: ({ guide }) => `${guideName(guide, "kn")} ಇಲ್ಲಿದೆ. ರೆಡಿ ಆದ್ಮೇಲೆ, ಶುರು ಮಾಡಿ ಅನ್ನೋದನ್ನ ಒತ್ತಿ.`,
+  try: ({ part }) => `${PART.kn[part]} ಇದನ್ನ ಮಾಡಿ ನೋಡಿ. ರೆಡಿ ಆದ್ಮೇಲೆ, ಶುರು ಮಾಡಿ ಅನ್ನೋದನ್ನ ಒತ್ತಿ.`,
   videos: () => "ವಿಡಿಯೋಗಳು ಇಲ್ಲಿವೆ. ಒಂದನ್ನ ಒತ್ತಿ, ಜೊತೆಗೇ ಮಾಡಿ.",
   groups: () => "ಗ್ರೂಪ್ ಇನ್ನೂ ರೆಡಿ ಆಗಿಲ್ಲ. ಬೇಗ ಬರುತ್ತೆ.",
   rest: () => "ಪರ್ವಾಗಿಲ್ಲ, ರೆಸ್ಟ್ ಕೂಡ ಬೇಕು. ನಾಳೆ ಸಿಗೋಣ.",

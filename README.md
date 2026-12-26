@@ -17,7 +17,7 @@ Built for the Sarvam Year-End Hackathon, December 2026.
 - **Kadam replies aloud,** says exactly what it added, and takes "no, 20 minutes" as a correction.
 - **Groups are optional** (planned). Find one nearby or join through an organiser's link.
 - **Explore** has 15 yoga poses and 6 gentle exercises for older people, each an animated video with a voice in English, Hindi or Kannada. Finishing one adds its minutes to your day.
-- **Ask for a guided video.** "Let us do Surya Namaskar now" opens it, and it plays when you tap Start.
+- **Ask for a guided video.** "Let us do Surya Namaskar now" opens it, and it plays when you tap Start. "Tell me an exercise for my knees" opens a suggestion from a fixed list. If you mention pain, Kadam tells you to rest and see a doctor instead.
 
 ## How it uses Sarvam
 
@@ -70,7 +70,7 @@ Open http://localhost:3000. To use the mic, put your [Sarvam](https://dashboard.
 | Check | Command |
 | --- | --- |
 | Streak and date rules | `npm test` |
-| Understanding 97 sentences (uses Sarvam credits) | `npm run test:voice` |
+| Understanding 109 sentences (uses Sarvam credits) | `npm run test:voice` |
 | Types | `npm run typecheck` |
 | Full journeys, using installed Chrome | `npm run test:e2e` |
 

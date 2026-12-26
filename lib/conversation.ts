@@ -8,6 +8,19 @@ export const INTENTS = [
   "log", "correct", "undo", "start", "time", "days", "steps", "suggest", "yesterday_screen", "settings_screen",
   "videos", "groups", "rest", "health", "hello", "no", "help",
 ] as const;
+/** What someone wants a guided video for, and the one Kadam suggests. Kept here so the AI can't choose or invent advice. */
+export const PARTS = {
+  knees: { exercise: "seated-knee-extensions" },
+  legs: { exercise: "chair-squats", yoga: "triangle-pose" },
+  hips: { exercise: "leg-lifts" },
+  back: { yoga: "child-pose" },
+  shoulders: { exercise: "gentle-stretching" },
+  arms: { exercise: "arm-raises" },
+  stomach: { yoga: "wind-releasing-pose" },
+  balance: { exercise: "marching-in-place", yoga: "mountain-pose" },
+  relaxing: { yoga: "corpse-pose" },
+} satisfies Record<string, { exercise?: Guide["id"]; yoga?: Guide["id"] }>;
+export type Part = keyof typeof PARTS;
 export const PERIODS = ["today", "yesterday", "week", "all"] as const;
 
 /** One activity the person spoke of. `minutes` is null when they didn't say. */
@@ -22,6 +35,8 @@ export type Heard = {
   period: (typeof PERIODS)[number];
   /** The guided video they named. */
   guide?: Guide["id"] | null;
+  /** What they want a yoga pose or exercise for. */
+  part?: Part | null;
 };
 
 type Plain =
@@ -38,7 +53,8 @@ export type Say =
   | { key: "days"; week: number; streak: number }
   | { key: "steps"; minutes: number }
   | { key: "suggest"; activity: Activity; left: number }
-  | { key: "guide"; guide: Guide["id"] };
+  | { key: "guide"; guide: Guide["id"] }
+  | { key: "try"; part: Part };
 
 export type Answer = {
   say: Say;
@@ -55,6 +71,13 @@ export function answer(state: State, heard: Heard, lastAdded: number[], today: s
   const reply = (say: Say, more: Partial<Answer> = {}): Answer => ({ say, change: {}, added: [], ask: false, ...more });
   const yesterday = addDays(today, -1);
   const left = (logs: Log[]) => Math.max(0, state.goal - minutesOn(logs, today));
+
+  // "Tell me an exercise for my knees" opens a fixed suggestion.
+  if (heard.part && (heard.intent === "suggest" || (!heard.guide && ["start", "videos"].includes(heard.intent))) && !heard.entries[0]?.minutes) {
+    const { yoga, exercise }: { yoga?: Guide["id"]; exercise?: Guide["id"] } = PARTS[heard.part];
+    const guide = ((heard.activity ?? heard.entries[0]?.activity) === "yoga" ? (yoga ?? exercise) : (exercise ?? yoga))!;
+    return reply({ key: "try", part: heard.part }, { open: guide });
+  }
 
   // "Let us do Surya Namaskar now" opens its video. With minutes, they want the countdown instead.
   if (heard.guide && ["start", "videos", "help"].includes(heard.intent) && !heard.entries[0]?.minutes) {
@@ -163,7 +186,8 @@ export function readSay(json: string): Say | null {
       (s.key === "days" && count(s.week) && count(s.streak)) ||
       (s.key === "steps" && count(s.minutes)) ||
       (s.key === "suggest" && activity(s.activity) && count(s.left)) ||
-      (s.key === "guide" && GUIDES.some((g) => g.id === s.guide));
+      (s.key === "guide" && GUIDES.some((g) => g.id === s.guide)) ||
+      (s.key === "try" && Object.hasOwn(PARTS, s.part));
     return ok ? s : null;
   } catch {
     return null;
