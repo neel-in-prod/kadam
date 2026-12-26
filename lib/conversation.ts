@@ -1,0 +1,159 @@
+import {
+  activeDays, addDays, addLog, minutesOn, streakStatus, weekDates, weekStart,
+} from "./streak";
+import { ACTIVITIES, type Activity, type Log, type State } from "./types";
+
+export const INTENTS = [
+  "log", "correct", "undo", "start", "time", "days", "steps", "suggest", "yesterday_screen", "settings_screen",
+  "videos", "groups", "rest", "health", "hello", "no", "help",
+] as const;
+export const PERIODS = ["today", "yesterday", "week", "all"] as const;
+
+/** One activity the person spoke of. `minutes` is null when they didn't say. */
+export type Entry = { activity: Activity; minutes: number | null; day: "today" | "yesterday"; note: string };
+
+/** What Sarvam-105B understood. It never decides numbers or wording. */
+export type Heard = {
+  text: string;
+  intent: (typeof INTENTS)[number] | "silence";
+  entries: Entry[];
+  activity: Activity | null;
+  period: (typeof PERIODS)[number];
+};
+
+type Plain =
+  | "welcome" | "hello" | "undone" | "nothingToUndo" | "yesterdayScreen" | "settingsScreen"
+  | "videos" | "groups" | "rest" | "health" | "no" | "help" | "silence";
+
+/** A reply, as facts. messages/replies.ts turns it into a sentence. */
+export type Say =
+  | { key: Plain }
+  | { key: "added"; done: Omit<Entry, "note">[]; left: number | null }
+  | { key: "started"; activity: Activity; minutes: number | null }
+  | { key: "timeUp"; activity: Activity; minutes: number; left: number }
+  | { key: "time"; activity: Activity | null; period: Heard["period"]; minutes: number; active: boolean }
+  | { key: "days"; week: number; streak: number }
+  | { key: "steps"; minutes: number }
+  | { key: "suggest"; activity: Activity; left: number };
+
+export type Answer = {
+  say: Say;
+  change: Partial<State>;
+  /** The entries just added, so Undo and corrections touch nothing else. */
+  added: number[];
+  /** Kadam asked something, so it listens again. */
+  ask: boolean;
+  open?: "yesterday" | "settings";
+};
+
+/** Decides what to do and say, using only the entries on this phone. */
+export function answer(state: State, heard: Heard, lastAdded: number[], today: string, now: number): Answer {
+  const reply = (say: Say, more: Partial<Answer> = {}): Answer => ({ say, change: {}, added: [], ask: false, ...more });
+  const yesterday = addDays(today, -1);
+  const left = (logs: Log[]) => Math.max(0, state.goal - minutesOn(logs, today));
+
+  switch (heard.intent) {
+    case "log":
+    case "correct": {
+      if (!heard.entries.length) return reply({ key: "help" });
+      const kept = heard.intent === "correct" ? withoutCorrected(state.logs, heard.entries, lastAdded) : state.logs;
+      const new_ = heard.entries.map((e, i): Log => ({
+        at: now + i,
+        activity: e.activity,
+        date: e.day === "today" ? today : yesterday,
+        minutes: e.minutes ?? 0,
+        ...(e.activity === "other" && e.note && { note: e.note }),
+      }));
+      const logs = new_.reduce((all, log) => addLog(all, log, today), kept);
+      const done = heard.entries.map(({ activity, minutes, day }) => ({ activity, minutes, day }));
+      const forToday = done.filter((d) => d.day === "today");
+      return reply(
+        { key: "added", done, left: forToday.length ? left(logs) : null },
+        {
+          change: { logs },
+          added: [...lastAdded.filter((at) => heard.intent === "correct" && kept.some((l) => l.at === at)), ...new_.map((l) => l.at)],
+          ask: forToday.some((d) => d.minutes === null),
+        },
+      );
+    }
+    case "undo": {
+      if (!lastAdded.length) return reply({ key: "nothingToUndo" });
+      return reply({ key: "undone" }, { change: { logs: state.logs.filter((l) => !lastAdded.includes(l.at)) } });
+    }
+    case "start": {
+      const activity = heard.entries[0]?.activity ?? heard.activity;
+      if (!activity) return reply(suggest(state, today));
+      const note = activity === "other" ? (heard.entries[0]?.note ?? "") : "";
+      const minutes = heard.entries[0]?.minutes ?? null;
+      const timer = { activity, startedAt: now, note, ...(minutes && { minutes }) };
+      return reply({ key: "started", activity, minutes }, { change: { timer } });
+    }
+    case "time": {
+      const { activity, period } = heard;
+      const dates = { today: [today], yesterday: [yesterday], week: weekDates(weekStart(today)), all: null }[period];
+      const logs = state.logs.filter((l) => (!dates || dates.includes(l.date)) && (!activity || l.activity === activity));
+      const minutes = logs.reduce((sum, l) => sum + l.minutes, 0);
+      return reply({ key: "time", activity, period, minutes, active: logs.length > 0 });
+    }
+    case "days":
+      return reply({ key: "days", week: activeDays(state.logs, weekStart(today)), streak: streakStatus(state.logs, today).streak });
+    case "steps":
+      return reply({ key: "steps", minutes: minutesOn(state.logs, today) });
+    case "suggest":
+      return reply(suggest(state, today), { ask: true });
+    case "yesterday_screen":
+      return reply({ key: "yesterdayScreen" }, { open: "yesterday" });
+    case "settings_screen":
+      return reply({ key: "settingsScreen" }, { open: "settings" });
+    case "hello":
+      return reply({ key: "hello" }, { ask: true });
+    default:
+      return reply({ key: heard.intent });
+  }
+
+  /** The usual activity done longest ago, so days vary. Never a new or harder one. */
+  function suggest(s: State, date: string): Say {
+    const last = (a: Activity) => s.logs.reduce((max, l) => (l.activity === a && l.date > max ? l.date : max), "");
+    const usual = s.activities.filter((a) => a !== "other");
+    const activity = usual.length ? usual.reduce((a, b) => (last(b) < last(a) ? b : a)) : "walk";
+    return { key: "suggest", activity, left: Math.max(0, s.goal - minutesOn(s.logs, date)) };
+  }
+}
+
+/** "No, 20 minutes" replaces that activity. "No, it was yoga" replaces whatever was added. */
+function withoutCorrected(logs: Log[], entries: Entry[], lastAdded: number[]): Log[] {
+  const last = logs.filter((l) => lastAdded.includes(l.at));
+  const same = last.filter((l) => entries.some((e) => e.activity === l.activity));
+  const wrong = same.length ? same : last;
+  return logs.filter((l) => !wrong.includes(l));
+}
+
+const PLAIN: Plain[] = [
+  "welcome", "hello", "undone", "nothingToUndo", "yesterdayScreen", "settingsScreen",
+  "videos", "groups", "rest", "health", "no", "help", "silence",
+];
+
+/** Checks a reply sent to the server, so nobody can make it speak other text. */
+export function readSay(json: string): Say | null {
+  try {
+    const s = JSON.parse(json);
+    const activity = (a: unknown) => ACTIVITIES.includes(a as Activity);
+    const count = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 100_000;
+    const ok =
+      PLAIN.includes(s.key) ||
+      (s.key === "added" &&
+        (s.left === null || count(s.left)) &&
+        s.done.length > 0 &&
+        s.done.length <= 5 &&
+        s.done.every((d: Omit<Entry, "note">) => activity(d.activity) && (d.minutes === null || count(d.minutes)) && ["today", "yesterday"].includes(d.day))) ||
+      (s.key === "started" && activity(s.activity) && (s.minutes === null || count(s.minutes))) ||
+      (s.key === "timeUp" && activity(s.activity) && count(s.minutes) && count(s.left)) ||
+      (s.key === "time" && (s.activity === null || activity(s.activity)) && PERIODS.includes(s.period) && count(s.minutes)) ||
+      (s.key === "days" && count(s.week) && count(s.streak)) ||
+      (s.key === "steps" && count(s.minutes)) ||
+      (s.key === "suggest" && activity(s.activity) && count(s.left));
+    return ok ? s : null;
+  } catch {
+    return null;
+  }
+}

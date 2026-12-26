@@ -4,6 +4,7 @@
   --main: #14532d;
   --rest: #6b6256;
   --card: #ffffff;
+  --voice: #f2a900;
 }
 
 * {
@@ -145,6 +146,92 @@ select {
   font-weight: 600;
 }
 
+/* The mic, and what was said */
+
+.voice {
+  display: grid;
+  gap: 12px;
+}
+
+.mic {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 112px;
+  padding: 12px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--voice);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.mic-circle {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--voice);
+}
+
+.mic-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mic small {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.mic.listening {
+  background: var(--ink);
+  color: #fff;
+}
+
+.mic.listening .mic-circle {
+  background: var(--voice);
+  color: var(--ink);
+}
+
+.mic.thinking {
+  background: var(--card);
+}
+
+.talk {
+  display: grid;
+  gap: 4px;
+}
+
+.talk:empty {
+  display: none;
+}
+
+.you {
+  color: var(--rest);
+}
+
+.kadam {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.you,
+.kadam {
+  overflow-wrap: anywhere;
+}
+
+.voice .quiet {
+  justify-self: start;
+}
+
 /* Activities */
 
 .grid {
@@ -235,38 +322,81 @@ select {
   color: #fff;
 }
 
-/* Today's Move Ring */
-
-.ring {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-  font-size: 1.2rem;
-  font-weight: 600;
+.goals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.8rem), 1fr));
+  gap: 12px;
 }
 
-/* Beside the ring when there is room, below it when text is enlarged */
-.ring p {
-  flex: 1 1 7em;
+.goal {
+  min-height: 72px;
+  padding: 8px;
+  border: 2px solid var(--rest);
+  background: var(--card);
+}
+
+.goal[aria-pressed="true"] {
+  border-color: var(--main);
+  background: var(--main);
+  color: #fff;
+}
+
+/* A large number or ring with a few words below it */
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
-.ring svg {
-  flex-shrink: 0;
-  transform: rotate(-90deg);
+.stat-top {
+  display: grid;
+  place-items: center;
+  height: 5rem;
+  color: var(--main);
+  font-size: 3.6rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ring {
+  width: 5rem;
+  height: 5rem;
 }
 
 .ring circle {
   fill: none;
   stroke: #ded6c5;
-  stroke-width: 12;
+  stroke-width: 11;
 }
 
 .ring .ring-fill {
   stroke: var(--main);
   stroke-linecap: round;
+}
+
+.ring text {
+  fill: var(--main);
+  font-size: 23px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* For screen readers only */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Running timer */
@@ -282,42 +412,57 @@ select {
 }
 
 .clock {
-  font-size: 3.5rem;
+  font-size: min(3.5rem, 26vw); /* 1:26:40 must fit with large text */
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 
-.timer .ring {
-  flex-direction: column;
-  color: var(--ink);
+.clock.paused {
+  color: var(--rest);
 }
 
-.timer .ring p {
-  flex: none;
-  max-width: 100%;
+.pause {
+  align-self: stretch;
+  justify-content: center;
+  min-height: 72px;
+  font-size: 1.2rem;
+}
+
+.pause svg {
+  flex-shrink: 0;
+}
+
+.timer .stat {
+  color: var(--ink);
 }
 
 /* The week's path */
 
 .week {
+  position: relative;
   padding: 16px;
   border-radius: 20px;
   background: var(--card);
 }
 
-.progress {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--main);
+/* Side by side, or stacked when text is enlarged */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  gap: 16px;
+}
+
+.week > p {
+  color: var(--rest);
+  font-size: 0.9rem;
 }
 
 .path {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  padding: 8px 0 12px;
+  padding: 16px 0 8px;
   list-style: none;
   font-size: 0.9rem;
 }
@@ -367,6 +512,22 @@ select {
 @media (prefers-reduced-motion: no-preference) {
   .ring-fill {
     transition: stroke-dashoffset 400ms ease-out;
+  }
+
+  /* Grows with the person's voice, so they can see they are heard */
+  .mic.listening .mic-circle {
+    transform: scale(calc(0.9 + 0.2 * var(--level, 0)));
+    transition: transform 100ms linear;
+  }
+
+  .mic.thinking .mic-circle {
+    animation: think 900ms ease-in-out infinite alternate;
+  }
+
+  @keyframes think {
+    to {
+      opacity: 0.5;
+    }
   }
 
   .step svg {

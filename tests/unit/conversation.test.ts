@@ -1,0 +1,122 @@
+import { describe, expect, test } from "vitest";
+import { answer, readSay, type Entry, type Heard, type Say } from "@/lib/conversation";
+import type { Log, State } from "@/lib/types";
+import { replyText } from "@/messages/replies";
+
+const TODAY = "2026-12-26"; // Saturday
+const NOW = 1_000_000;
+const log = (at: number, activity: Log["activity"], minutes: number, date = TODAY): Log => ({ at, activity, date, minutes });
+const state = (logs: Log[] = [], activities: State["activities"] = ["walk", "yoga"]): State => ({ lang: "en", name: "S", activities, goal: 10, logs });
+const entry = (activity: Entry["activity"], minutes: number | null, day: Entry["day"] = "today", note = ""): Entry => ({ activity, minutes, day, note });
+const heard = (intent: Heard["intent"], more: Partial<Heard> = {}): Heard => ({ text: "", intent, entries: [], activity: null, period: "today", ...more });
+const run = (s: State, h: Heard, last: number[] = []) => answer(s, h, last, TODAY, NOW);
+
+describe("adding by voice", () => {
+  test("adds at once, counts the minutes and says what is left", () => {
+    const a = run(state([log(1, "yoga", 2)]), heard("log", { entries: [entry("walk", 5)] }));
+    expect(a.change.logs).toEqual([log(1, "yoga", 2), log(NOW, "walk", 5)]);
+    expect(a).toMatchObject({ say: { key: "added", left: 3 }, added: [NOW], ask: false });
+  });
+
+  test("says when the ring is complete", () => {
+    expect(run(state(), heard("log", { entries: [entry("walk", 30)] })).say).toMatchObject({ left: 0 });
+  });
+
+  test("asks for missing minutes, then the answer completes the same entry", () => {
+    const first = run(state(), heard("log", { entries: [entry("yoga", 20), entry("walk", null)] }));
+    expect(first.ask).toBe(true);
+    const logs = first.change.logs!;
+    const second = answer(state(logs), heard("correct", { entries: [entry("walk", 15)] }), first.added, TODAY, NOW + 100);
+    expect(second.change.logs!.map((l) => [l.activity, l.minutes])).toEqual([["yoga", 20], ["walk", 15]]);
+    expect(second.ask).toBe(false);
+    const undone = answer(state(second.change.logs), heard("undo"), second.added, TODAY, NOW + 200);
+    expect(undone.change.logs).toEqual([]);
+  });
+
+  test("a correction replaces the wrong activity but never older entries", () => {
+    const old = log(1, "walk", 10);
+    const a = run(state([old, log(2, "walk", 30)]), heard("correct", { entries: [entry("yoga", 30)] }), [2]);
+    expect(a.change.logs).toEqual([old, log(NOW, "yoga", 30)]);
+  });
+
+  test("yesterday goes on yesterday, without a ring message or a question", () => {
+    const a = run(state(), heard("log", { entries: [entry("walk", null, "yesterday")] }));
+    expect(a.change.logs![0]).toMatchObject({ date: "2026-12-25", minutes: 0 });
+    expect(a).toMatchObject({ say: { left: null }, ask: false });
+  });
+
+  test("keeps the person's words for something else", () => {
+    const a = run(state(), heard("log", { entries: [entry("other", 60, "today", "Farm work")] }));
+    expect(a.change.logs![0]).toMatchObject({ activity: "other", note: "Farm work" });
+  });
+
+  test("undo removes only what was just added by voice", () => {
+    expect(run(state([log(1, "walk", 5), log(2, "yoga", 5)]), heard("undo"), [2]).change.logs).toEqual([log(1, "walk", 5)]);
+    expect(run(state([log(1, "walk", 5)]), heard("undo"))).toMatchObject({ say: { key: "nothingToUndo" }, change: {} });
+  });
+});
+
+test("what is left depends on the person's own goal", () => {
+  const s = { ...state([log(1, "walk", 5)]), goal: 30 };
+  expect(run(s, heard("log", { entries: [entry("yoga", 10)] })).say).toMatchObject({ left: 15 });
+  expect(run(s, heard("suggest")).say).toMatchObject({ left: 25 });
+});
+
+describe("starting and asking", () => {
+  test("starts the timer", () => {
+    const a = run(state(), heard("start", { entries: [entry("walk", null)] }));
+    expect(a).toMatchObject({ say: { key: "started", activity: "walk" }, change: { timer: { activity: "walk", startedAt: NOW } } });
+    expect(a.change.timer).not.toHaveProperty("minutes");
+  });
+
+  test("counts down when they say how long", () => {
+    const a = run(state(), heard("start", { entries: [entry("yoga", 10)] }));
+    expect(a).toMatchObject({ say: { key: "started", activity: "yoga", minutes: 10 }, change: { timer: { activity: "yoga", minutes: 10 } } });
+  });
+
+  test("adds up only the period and activity asked about", () => {
+    const s = state([log(1, "walk", 10, "2026-12-20"), log(2, "walk", 20, "2026-12-21"), log(3, "yoga", 5), log(4, "walk", 7)]);
+    const minutes = (more: Partial<Heard>) => (run(s, heard("time", more)).say as Extract<Say, { key: "time" }>).minutes;
+    expect(minutes({})).toBe(12);
+    expect(minutes({ period: "week", activity: "walk" })).toBe(27);
+    expect(minutes({ period: "all" })).toBe(42);
+    expect(minutes({ period: "yesterday" })).toBe(0);
+  });
+
+  test("suggests the usual activity done longest ago", () => {
+    const s = state([log(1, "walk", 5), log(2, "yoga", 5, "2026-12-20")], ["walk", "yoga", "other"]);
+    expect(run(s, heard("suggest"))).toMatchObject({ say: { activity: "yoga", left: 5 }, ask: true, change: {} });
+    expect(run(state([], ["other"]), heard("suggest")).say).toMatchObject({ activity: "walk" });
+  });
+
+  test("a health question changes nothing, even with an activity in it", () => {
+    expect(run(state(), heard("health", { entries: [entry("walk", 20)] }))).toMatchObject({ say: { key: "health" }, change: {}, ask: false });
+  });
+});
+
+test("only Kadam's own replies can be spoken", () => {
+  const good: Say[] = [
+    { key: "hello" },
+    { key: "added", done: [{ activity: "walk", minutes: null, day: "today" }], left: 5 },
+    { key: "time", activity: null, period: "week", minutes: 0, active: true },
+  ];
+  for (const say of good) expect(readSay(JSON.stringify(say))).toEqual(say);
+  const bad = ['{"key":"constructor"}', '{"key":"started","activity":"say this"}', '{"key":"added","done":[],"left":1}', '{"key":"steps","minutes":"9 lakh"}', "nonsense"];
+  for (const json of bad) expect(readSay(json)).toBeNull();
+});
+
+test("every reply reads as a full sentence in every language", () => {
+  const says: Say[] = [
+    { key: "added", done: [{ activity: "walk", minutes: 30, day: "today" }, { activity: "yoga", minutes: 1, day: "yesterday" }], left: 0 },
+    { key: "suggest", activity: "yoga", left: 5 },
+    { key: "days", week: 3, streak: 0 },
+    { key: "started", activity: "yoga", minutes: 10 },
+    { key: "started", activity: "other", minutes: null },
+    { key: "timeUp", activity: "yoga", minutes: 10, left: 0 },
+  ];
+  for (const lang of ["en", "hi", "kn"] as const)
+    for (const say of says) expect(replyText(lang, say)).not.toMatch(/undefined|null|NaN| {2}/);
+  expect(replyText("en", says[0])).toBe(
+    "I've added 30 minutes of walking and 1 minute of yoga for yesterday. Today's ring is complete, very good! Tell me again after your next one.",
+  );
+});

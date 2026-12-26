@@ -7,12 +7,14 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:voice": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/live --maxConcurrency 100"
   },
   "dependencies": {
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "sarvamai": "^1.1.25"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

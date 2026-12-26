@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  activeDays, addDays, addLog, clock, minutesOn, removeLatest, streakStatus, timerLog, todayInIndia, weekStart,
+  activeDays, addDays, addLog, clock, elapsed, minutesOn, pauseOrResume, removeLatest, streakStatus, timerLog, todayInIndia, weekStart,
 } from "@/lib/streak";
 import type { Activity, Log } from "@/lib/types";
 
@@ -125,6 +125,17 @@ describe("timer", () => {
   it("rounds to the nearest minute, with at least 1 and at most 3 hours", () => {
     expect([5, 89, 90, 600, 5 * 3600].map(after)).toEqual([1, 1, 2, 10, 180]);
     expect(after(-60)).toBe(1); // the phone's clock was moved back
+  });
+
+  it("leaves out pauses, and never adds more than the person said", () => {
+    const at = (s: number) => startedAt + s * 1000;
+    const pausedOnce = pauseOrResume(pauseOrResume({ ...timer, minutes: 10 }, at(60)), at(660)); // 1 minute done, 10 paused
+    expect(elapsed(pausedOnce, at(720))).toBe(120_000);
+    const again = pauseOrResume(pausedOnce, at(780));
+    expect(elapsed(again, at(9000))).toBe(180_000); // stands still
+    expect(timerLog(again, at(9000)).minutes).toBe(3);
+    expect(timerLog(pausedOnce, at(9000)).minutes).toBe(10);
+    expect(timerLog({ ...timer, minutes: 240 }, at(240 * 60)).minutes).toBe(240);
   });
 
   it("belongs to the day it was started, even past midnight or finished days later", () => {

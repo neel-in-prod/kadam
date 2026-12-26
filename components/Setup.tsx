@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { clearDraft, readDraft, save, saveDraft, type Draft } from "@/lib/store";
+import { speakAloud, wakeSound } from "@/lib/sound";
+import { clearDraft, greetOnce, readDraft, save, saveDraft, type Draft } from "@/lib/store";
+import { todayInIndia } from "@/lib/streak";
 import type { Lang } from "@/lib/types";
 import { languageNames, messages } from "@/messages";
 import { ActivityPicker } from "./ActivityPicker";
+import { GoalPicker } from "./GoalPicker";
 
 export function Setup() {
   const [draft, setDraft] = useState<Draft>(readDraft);
   const [submitted, setSubmitted] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const activitiesRef = useRef<HTMLHeadingElement>(null);
-  const { lang, name, activities } = draft;
+  const goalRef = useRef<HTMLHeadingElement>(null);
+  const { lang, name, activities, goal } = draft;
   const t = messages[lang];
   const nameMissing = !name.trim();
 
@@ -29,13 +33,18 @@ export function Setup() {
     setSubmitted(true);
     if (nameMissing) return nameRef.current?.focus();
     if (!activities.length) return activitiesRef.current?.focus();
+    if (!goal) return goalRef.current?.focus();
     save({
       lang,
       name: name.trim(),
       activities,
+      goal,
       logs: [],
     });
     clearDraft();
+    greetOnce(todayInIndia());
+    wakeSound();
+    void speakAloud(lang, { key: "welcome" });
   }
 
   return (
@@ -86,6 +95,15 @@ export function Setup() {
         <ActivityPicker t={t} selected={activities} onChange={(a) => change({ activities: a })} />
         <p className="error" role="status">
           {submitted && !activities.length ? t.activitiesError : ""}
+        </p>
+
+        <h2 ref={goalRef} tabIndex={-1}>
+          {t.goalTitle}
+        </h2>
+        <p>{t.goalHint}</p>
+        <GoalPicker t={t} goal={goal} onChange={(g) => change({ goal: g })} />
+        <p className="error" role="status">
+          {submitted && !goal ? t.goalError : ""}
         </p>
 
         <button className="primary">{t.start}</button>

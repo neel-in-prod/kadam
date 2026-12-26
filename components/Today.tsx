@@ -11,6 +11,7 @@ import { messages, type Messages } from "@/messages";
 import { Heading } from "./Heading";
 import { Icon } from "./Icon";
 import { MoveRing } from "./MoveRing";
+import { Voice } from "./Voice";
 
 /** A double tap must not start, add or undo something by accident. */
 export const DOUBLE_TAP_MS = 800;
@@ -29,9 +30,9 @@ export function Today({ state, today }: Props) {
           {t.settings}
         </button>
       </header>
-      <Streak state={state} today={today} t={t} />
+      <Progress state={state} today={today} t={t} />
       <h2>{t.todayTitle}</h2>
-      <MoveRing minutes={minutesOn(state.logs, today)} t={t} />
+      <Voice state={state} today={today} t={t} />
       <ActivityGrid
         state={state}
         date={today}
@@ -69,15 +70,20 @@ export function Yesterday({ state, today }: Props) {
   );
 }
 
-function Streak({ state, today, t }: Props & { t: Messages }) {
+/** The streak and today's ring side by side, then the week. */
+function Progress({ state, today, t }: Props & { t: Messages }) {
   const start = weekStart(today);
   const { streak, best, needed } = streakStatus(state.logs, today);
 
   return (
     <section className="week">
-      <h2 className="progress" role="status">
-        {streak ? t.streak(streak) : t.noStreak}
-      </h2>
+      <div className="summary">
+        <h2 className="stat" role="status">
+          <span className="stat-top">{streak || <Icon name="footprint" size={56} />}</span>{" "}
+          {streak ? t.streak : t.noStreak}
+        </h2>
+        <MoveRing minutes={minutesOn(state.logs, today)} goal={state.goal} t={t} />
+      </div>
       <ol className="path" aria-hidden="true">
         {weekDates(start).map((date, i) => (
           <li key={date} className={date === today ? "is-today" : undefined}>

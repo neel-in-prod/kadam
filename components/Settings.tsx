@@ -6,6 +6,7 @@ import { update } from "@/lib/store";
 import type { Activity, State } from "@/lib/types";
 import { messages } from "@/messages";
 import { ActivityPicker } from "./ActivityPicker";
+import { GoalPicker } from "./GoalPicker";
 import { Heading } from "./Heading";
 
 /** Every change is saved as it is made. */
@@ -50,6 +51,9 @@ export function Settings({ state }: { state: State }) {
       <p className="error" role="status">
         {noActivity ? t.activitiesError : ""}
       </p>
+
+      <h2>{t.goalTitle}</h2>
+      <GoalPicker t={t} goal={state.goal} onChange={(goal) => update(() => ({ goal }))} />
 
       <button className="primary" onClick={closeScreen}>
         {t.save}

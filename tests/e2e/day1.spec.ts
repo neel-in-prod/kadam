@@ -5,7 +5,7 @@ import { messages, type Messages } from "../../messages";
 const FRIDAY = new Date("2026-12-25T06:00:00Z");
 const MONDAY = new Date("2026-12-28T06:00:00Z");
 
-async function setUp(page: Page, lang: Lang = "en", time = FRIDAY) {
+async function setUp(page: Page, lang: Lang = "en", time = FRIDAY, goal = 10) {
   const t = messages[lang];
   await page.clock.install({ time });
   await page.goto("/");
@@ -13,6 +13,7 @@ async function setUp(page: Page, lang: Lang = "en", time = FRIDAY) {
   await page.getByLabel(t.nameTitle).fill("Savitri");
   await page.getByRole("button", { name: t.activity.walk }).tap();
   await page.getByRole("button", { name: t.activity.yoga }).tap();
+  await page.getByRole("button", { name: t.minutes(goal), exact: true }).tap();
   await page.getByRole("button", { name: t.start }).tap();
   await expect(page.getByRole("heading", { name: t.greeting("Savitri") })).toBeVisible();
   await settle(page);
@@ -41,10 +42,10 @@ for (const lang of ["en", "hi", "kn"] as const) {
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(page.getByText(t.noStreak)).toBeVisible();
     await add(page, t, t.activity.walk, 5);
-    await expect(page.getByText(t.streak(1))).toBeVisible();
-    await expect(page.getByText(t.ring(5))).toBeVisible();
+    await expect(page.getByText(`1 ${t.streak}`)).toBeVisible();
+    await expect(page.getByText(t.ring(5, 10))).toBeVisible();
     await page.reload();
-    await expect(page.getByText(t.streak(1))).toBeVisible();
+    await expect(page.getByText(`1 ${t.streak}`)).toBeVisible();
     await settle(page);
     await page.getByRole("button", { name: t.undo }).tap();
     await expect(page.getByText(t.noStreak)).toBeVisible();
@@ -61,6 +62,7 @@ test("setup opens in English, explains what is missing and survives a reload", a
   await page.getByRole("button", { name: en.start }).tap();
   await expect(page.getByText(en.nameError)).toBeVisible();
   await expect(page.getByText(en.activitiesError)).toBeVisible();
+  await expect(page.getByText(en.goalError, { exact: true })).toBeVisible();
   await expect(page.getByLabel(en.nameTitle)).toBeFocused();
 
   await page.locator("#language").selectOption("hi");
@@ -78,7 +80,7 @@ test("short activities add up to complete the ring, and Undo removes the latest"
   await add(page, t, t.activity.yoga, 20);
   await expect(page.getByText(t.ringDone(30))).toBeVisible();
   await expect(activity(page, t.activity.walk)).toContainText(t.minutes(10));
-  await expect(page.getByText(t.streak(1))).toBeVisible();
+  await expect(page.getByText(`1 ${t.streak}`)).toBeVisible();
   await page.getByRole("button", { name: `${t.undo}, ${t.activity.walk}` }).tap();
   await expect(activity(page, t.activity.walk)).toContainText(t.minutes(5));
   await expect(page.getByText(t.ringDone(25))).toBeVisible();
@@ -89,27 +91,47 @@ test("the timer counts up, fills the ring and survives a reload", async ({ page 
   await activity(page, t.activity.walk).tap();
   await page.clock.fastForward(125_000);
   await expect(page.getByRole("timer")).toHaveText(/^2:0\d$/);
-  await expect(page.getByText(t.ring(2))).toBeVisible();
-  await expect(page.getByRole("button", { name: t.cancel })).toBeHidden();
+  await expect(page.getByText(t.ring(2, 10))).toBeVisible();
   await page.reload();
   await expect(page.getByRole("timer")).toHaveText(/^2:\d\d$/);
   await page.clock.fastForward(8 * 60_000);
   await expect(page.getByText(t.ringDone(10))).toBeVisible();
   await page.getByRole("button", { name: t.finish }).tap();
   await expect(activity(page, t.activity.walk)).toContainText(t.minutes(10));
-  await expect(page.getByText(t.streak(1))).toBeVisible();
+  await expect(page.getByText(`1 ${t.streak}`)).toBeVisible();
 });
 
-test("a wrong tap can be cancelled and adds nothing", async ({ page }) => {
+test("Pause stops the clock, also after a reload, and pauses add no minutes", async ({ page }) => {
   const t = await setUp(page);
   await activity(page, t.activity.walk).tap();
-  await page.getByRole("button", { name: t.cancel }).tap();
+  await page.clock.fastForward(180_000);
+  await page.getByRole("button", { name: t.pause }).tap();
+  await page.clock.fastForward(3600_000);
+  await expect(page.getByRole("timer")).toHaveText(/^3:0\d$/);
+  await page.reload();
+  await page.clock.fastForward(60_000);
+  await expect(page.getByRole("timer")).toHaveText(/^3:0\d$/);
+  await page.getByRole("button", { name: t.resume }).tap();
+  await page.clock.fastForward(120_000);
+  await expect(page.getByRole("timer")).toHaveText(/^5:0\d$/);
+  await page.getByRole("button", { name: t.finish }).tap();
+  await expect(page.getByText(t.ring(5, 10))).toBeVisible();
+});
+
+test("a wrong tap is removed with Finish and Undo", async ({ page }) => {
+  const t = await setUp(page);
+  await activity(page, t.activity.walk).tap();
+  await settle(page);
+  await page.getByRole("button", { name: t.finish }).tap();
+  await settle(page);
+  await page.getByRole("button", { name: `${t.undo}, ${t.activity.walk}` }).tap();
   await expect(page.getByText(t.noStreak)).toBeVisible();
 });
 
 test("double taps start, finish and undo only once", async ({ page }) => {
   const t = await setUp(page);
   const twice = async (button: Locator) => {
+    await button.scrollIntoViewIfNeeded();
     const box = (await button.boundingBox())!;
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
     await page.touchscreen.tap(x, y);
@@ -119,11 +141,11 @@ test("double taps start, finish and undo only once", async ({ page }) => {
   await expect(page.getByRole("timer")).toBeVisible();
   await page.clock.fastForward(5 * 60_000);
   await twice(page.getByRole("button", { name: t.finish }));
-  await expect(page.getByText(t.ring(5))).toBeVisible();
+  await expect(page.getByText(t.ring(5, 10))).toBeVisible();
   await expect(page.getByRole("timer")).toBeHidden();
   await add(page, t, t.activity.walk, 20);
   await twice(page.getByRole("button", { name: `${t.undo}, ${t.activity.walk}` }));
-  await expect(page.getByText(t.ring(5))).toBeVisible();
+  await expect(page.getByText(t.ring(5, 10))).toBeVisible();
 });
 
 test("the phone's Back button returns to Home", async ({ page }) => {
@@ -144,8 +166,8 @@ test("one tap marks yesterday as done, without minutes", async ({ page }) => {
   await expect(activity(page, t.activity.yoga)).toContainText(t.done);
   await expect(page.getByText(t.lastWeek)).toBeHidden();
   await page.getByRole("button", { name: t.save }).tap();
-  await expect(page.getByText(t.streak(1))).toBeVisible();
-  await expect(page.getByText(t.ring(0))).toBeVisible();
+  await expect(page.getByText(`1 ${t.streak}`)).toBeVisible();
+  await expect(page.getByText(t.ring(0, 10))).toBeVisible();
 });
 
 test("adding Sunday on Monday says it belongs to last week", async ({ page }) => {
@@ -166,6 +188,32 @@ test("settings save at once and offer no language choice", async ({ page }) => {
   await page.goBack();
   await expect(page.getByRole("heading", { name: t.greeting("Meena") })).toBeVisible();
   await expect(activity(page, t.activity.cycling)).toBeVisible();
+});
+
+test("the ring fills to the goal chosen at setup, which can be changed", async ({ page }) => {
+  const t = await setUp(page, "en", FRIDAY, 30);
+  await add(page, t, t.activity.walk, 15);
+  await expect(page.getByText(t.ring(15, 30))).toBeVisible();
+  await expect(page.locator(".ring text")).toHaveText("15/30");
+  await page.getByRole("button", { name: t.settings }).tap();
+  await expect(page.getByRole("button", { name: t.minutes(30), exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: t.minutes(15), exact: true }).tap();
+  await page.goBack();
+  await expect(page.getByText(t.ringDone(15))).toBeVisible();
+});
+
+test("someone who set up before goals existed gets ten minutes", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("kadam.v2", JSON.stringify({ lang: "en", name: "S", activities: ["walk"], logs: [] })));
+  await page.reload();
+  await expect(page.getByText(messages.en.ring(0, 10))).toBeVisible();
+});
+
+test("the streak and the ring sit side by side", async ({ page }) => {
+  await setUp(page);
+  const [streak, ring] = await Promise.all([0, 1].map(async (i) => (await page.locator(".summary .stat").nth(i).boundingBox())!));
+  expect(ring.y).toBe(streak.y);
+  expect(ring.x).toBeGreaterThan(streak.x + streak.width);
 });
 
 test("the last activity can't be removed, and a removed one can still be undone today", async ({ page }) => {
@@ -210,7 +258,7 @@ test("Home warns when the streak is at risk, then shows the best streak after a 
   await page.goto("/");
   await page.evaluate((s) => localStorage.setItem("kadam.v2", s), saved([14, 15, 16, 17, 21, 22, 23]));
   await page.reload();
-  await expect(page.getByText(t.streak(7))).toBeVisible();
+  await expect(page.getByText(`7 ${t.streak}`)).toBeVisible();
   await expect(page.getByText(t.streakNeeds(1))).toBeVisible();
   await expect(page.getByText(t.best(7))).toHaveCount(0);
   await page.clock.fastForward(24 * 3600_000);

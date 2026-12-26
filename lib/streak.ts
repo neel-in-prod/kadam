@@ -2,8 +2,6 @@ import type { Activity, Log, Timer } from "./types";
 
 /** Active days that keep a streak going, which leaves 3 rest days a week. */
 export const DAYS_PER_WEEK = 4;
-/** Minutes that complete the day's Move Ring. */
-export const RING_MINUTES = 10;
 /** Most a single timer can add, in case someone forgets to finish it. */
 export const MAX_TIMER_MINUTES = 180;
 
@@ -88,9 +86,20 @@ export function removeLatest(logs: Log[], activity: Activity, date: string): Log
   return logs.filter((l) => l !== latest);
 }
 
+/** Milliseconds of activity so far, without pauses. */
+export function elapsed({ startedAt, pausedAt, paused = 0 }: Timer, now: number): number {
+  return (pausedAt ?? now) - startedAt - paused;
+}
+
+export function pauseOrResume(timer: Timer, now: number): Timer {
+  const { pausedAt, paused = 0, ...rest } = timer;
+  return pausedAt === undefined ? { ...timer, pausedAt: now } : { ...rest, paused: paused + now - pausedAt };
+}
+
 /** The entry a finished timer adds, on the day it was started. Any activity earns at least a minute. */
-export function timerLog({ activity, startedAt, note }: Timer, now: number): Log {
-  const minutes = Math.min(MAX_TIMER_MINUTES, Math.max(1, Math.round((now - startedAt) / 60_000)));
+export function timerLog(timer: Timer, now: number): Log {
+  const { activity, startedAt, note } = timer;
+  const minutes = Math.min(timer.minutes ?? MAX_TIMER_MINUTES, Math.max(1, Math.round(elapsed(timer, now) / 60_000)));
   const date = todayInIndia(new Date(startedAt));
   return { at: now, activity, date, minutes, ...(note.trim() && { note: note.trim() }) };
 }

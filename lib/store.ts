@@ -13,7 +13,7 @@ function read(): State | null {
   const text = localStorage.getItem(KEY);
   if (text !== cachedText) {
     cachedText = text;
-    cachedState = text ? (JSON.parse(text) as State) : null;
+    cachedState = text ? ({ goal: 10, ...JSON.parse(text) } as State) : null; // setup didn't always ask for a goal
   }
   return cachedState;
 }
@@ -39,7 +39,7 @@ export function update(change: (state: State) => Partial<State>) {
 }
 
 /** Unfinished setup answers, kept so a reload doesn't lose them. */
-export type Draft = Pick<State, "lang" | "name" | "activities">;
+export type Draft = Pick<State, "lang" | "name" | "activities"> & { goal?: number };
 const DRAFT_KEY = "kadam.draft";
 
 export function readDraft(): Draft {
@@ -53,6 +53,15 @@ export function saveDraft(draft: Draft) {
 
 export function clearDraft() {
   localStorage.removeItem(DRAFT_KEY);
+}
+
+const GREETED_KEY = "kadam.greeted";
+
+/** True the first time it's called each day. */
+export function greetOnce(today: string): boolean {
+  if (localStorage.getItem(GREETED_KEY) === today) return false;
+  localStorage.setItem(GREETED_KEY, today);
+  return true;
 }
 
 /** undefined while loading, null before setup. */
