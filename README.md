@@ -6,7 +6,7 @@ Kadam is a free activity diary for moms and pops in India's villages and small t
 
 Built for the Sarvam Year-End Hackathon, December 2026.
 
-> **Status:** Day 1 is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Entries stay on the phone. **You can also talk to Kadam** in all three languages: it adds what you did, starts the timer and answers questions, on screen and aloud. The code that makes the guided yoga videos and voices is in [`guides/`](guides/), but the app does not play them yet. Groups are planned.
+> **Status:** The personal app is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all three languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. Groups are planned.
 
 ## What it does, and will do
 
@@ -15,8 +15,9 @@ Built for the Sarvam Year-End Hackathon, December 2026.
 - **A streak of active days** leaves room for 3 rest days a week. Any movement counts.
 - **Talk to Kadam** in English, Hindi or Kannada. "I walked 30 minutes and played badminton" adds both. "I am going for a walk" starts the timer, and "I am doing yoga for 10 minutes" counts down. "How much did I do this week?" gets an answer.
 - **Kadam replies aloud,** says exactly what it added, and takes "no, 20 minutes" as a correction.
-- **Groups are optional.** Find one nearby or join through an organiser's link.
-- **Learn** guides people through 5 gentle moves, with drawings and a voice in English, Hindi or Kannada.
+- **Groups are optional** (planned). Find one nearby or join through an organiser's link.
+- **Explore** has 15 yoga poses and 6 gentle exercises for older people, each an animated video with a voice in English, Hindi or Kannada. Finishing one adds its minutes to your day.
+- **Ask for a guided video.** "Let us do Surya Namaskar now" opens it, and it plays when you tap Start.
 
 ## How it uses Sarvam
 
@@ -28,14 +29,14 @@ Built for the Sarvam Year-End Hackathon, December 2026.
 | Sarvam-105B (chat) | Works out what the person meant. Kadam's own code does the sums and picks the reply, so the AI can't invent numbers or health advice |
 | Bulbul (text to speech) | Speaks the replies |
 
-**Working now, in [`guides/`](guides/):** code that makes the guided yoga videos.
+**Working now, in [`guides/`](guides/):** code that made the guided videos in Explore.
 
 | Product | Job |
 | --- | --- |
-| Document AI | Reads the yoga manual we start from |
-| Sarvam-105B (chat) | Writes the scripts in Hindi and Kannada from our English steps |
-| Bulbul (text to speech) | Speaks the guides in English, Hindi and Kannada |
-| Saaras (speech to text) | Checks that each recording says what the script says |
+| Document AI | Read the yoga manual we started from |
+| Sarvam-105B (chat) | Drafted the Hindi and Kannada scripts from our English steps. We corrected the drafts |
+| Bulbul (text to speech) | Speaks the videos in English, Hindi and Kannada |
+| Saaras (speech to text) | Checked that each recording says what the script says |
 
 **Planned, inside the app:**
 
@@ -50,9 +51,9 @@ Tapping, streaks and groups are designed to work even when voice is unavailable.
 | Day | Focus |
 | --- | --- |
 | 25 Dec | Setup, activity timer, Move Ring, streak |
-| 26 Dec | Talking to Kadam |
+| 26 Dec | Talking to Kadam, guided videos |
 | 27 Dec | Groups and first user tests |
-| 28 Dec | Guided moves, safety, production checks |
+| 28 Dec | Safety, production checks |
 | 29 Dec | Full testing, launch, submission |
 
 ## Run it
@@ -69,10 +70,10 @@ Open http://localhost:3000. To use the mic, put your [Sarvam](https://dashboard.
 | Check | Command |
 | --- | --- |
 | Streak and date rules | `npm test` |
-| Understanding 76 sentences (uses Sarvam credits) | `npm run test:voice` |
+| Understanding 97 sentences (uses Sarvam credits) | `npm run test:voice` |
 | Types | `npm run typecheck` |
 | Full journeys, using installed Chrome | `npm run test:e2e` |
 
-Hindi and Kannada wording is a draft until native speakers review it.
+Hindi and Kannada wording is a draft until native speakers review it. A yoga teacher and a physiotherapist have not checked the guided videos yet.
 
 Icons are from Google's Material Symbols (Apache License 2.0).
