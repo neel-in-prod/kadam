@@ -8,7 +8,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from common import HERE, OUT, client, pick
+from common import COUNTS, HERE, OUT, client, pick
 
 VOICES = {"en": ("en-IN", "aparna_en_companion"), "hi": ("hi-IN", "roopa_hi_companion"), "kn": ("kn-IN", "suchitra_kn_narration")}
 # Bulbul reads emotion tags aloud, so each tone becomes voice settings instead.
@@ -17,6 +17,7 @@ TONES = {
     "calm": {"pace": 0.85, "pitch": -0.05, "temperature": 0.4},
     "cheerful": {"pace": 1.0, "pitch": 0.08, "temperature": 0.8},
     "serious": {"pace": 0.9, "pitch": -0.05, "temperature": 0.3},
+    "count": {"pace": 0.9, "pitch": 0, "temperature": 0.3},
 }
 GOOD_MATCH = 0.9
 
@@ -27,6 +28,13 @@ AUDIO.mkdir(exist_ok=True)
 
 
 def plain(text):
+    # Saaras may write a count as a digit.
+    digit = re.fullmatch(r"\W*(\d+)\W*", text)
+    if digit and 1 <= int(digit[1]) <= 10:
+        return f"count{int(digit[1])}"
+    for words in COUNTS.values():
+        if text in words:
+            return f"count{words.index(text) + 1}"
     return re.sub(r"[^\w\u0900-\u0D7F]|[\u0901\u0902]", "", text.lower())
 
 
@@ -36,7 +44,8 @@ def record(job):
     settings = dict(TONES[line["tone"]])
     if code == "kn" and line["tone"] == "calm":
         settings["pace"] = 0.92
-    wav = AUDIO / f"{pose}_{code}_{number}.wav"
+    # Every exercise shares one recording of each count.
+    wav = AUDIO / (f"count_{code}_{COUNTS[code].index(line['text']) + 1}.wav" if line["tone"] == "count" else f"{pose}_{code}_{number}.wav")
     note = wav.with_suffix(".json")
     key = hashlib.md5(json.dumps([line["text"], speaker, settings]).encode()).hexdigest()
     if note.exists() and (saved := json.loads(note.read_text()))["key"] == key:
@@ -66,7 +75,12 @@ def record(job):
     return best[:2]
 
 
-jobs = [(p, code, i, line) for p in pick(scripts, sys.argv[1:]) for code in VOICES for i, line in enumerate(scripts[p][code], 1)]
+jobs = []
+for p in pick(scripts, sys.argv[1:]):
+    for code in VOICES:
+        for i, line in enumerate(scripts[p][code], 1):
+            if line["tone"] != "count" or line not in [j[3] for j in jobs]:
+                jobs.append((p, code, i, line))
 with ThreadPoolExecutor(6) as pool:
     results = list(pool.map(record, jobs))
 print(f"{len(results)} clips. Listen to any listed below:")

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { answer, readSay, type Entry, type Heard, type Say } from "@/lib/conversation";
+import { GUIDES } from "@/lib/guides";
 import type { Log, State } from "@/lib/types";
 import { replyText } from "@/messages/replies";
 
@@ -94,14 +95,24 @@ describe("starting and asking", () => {
   });
 });
 
+test("naming a guided video opens it, without a timer or an entry", () => {
+  const guide = "sun-salutation";
+  for (const h of [heard("start", { guide, entries: [entry("yoga", null)] }), heard("videos", { guide }), heard("help", { guide })])
+    expect(run(state(), h)).toMatchObject({ say: { key: "guide", guide }, open: guide, change: {}, ask: false });
+  expect(run(state(), heard("log", { guide, entries: [entry("yoga", 10)] }))).toMatchObject({ say: { key: "added" } });
+  expect(run(state(), heard("start", { guide, entries: [entry("yoga", 10)] })).change.timer).toMatchObject({ minutes: 10 });
+  expect(run(state(), heard("health", { guide })).open).toBeUndefined();
+});
+
 test("only Kadam's own replies can be spoken", () => {
   const good: Say[] = [
     { key: "hello" },
     { key: "added", done: [{ activity: "walk", minutes: null, day: "today" }], left: 5 },
     { key: "time", activity: null, period: "week", minutes: 0, active: true },
+    { key: "guide", guide: "leg-lifts" },
   ];
   for (const say of good) expect(readSay(JSON.stringify(say))).toEqual(say);
-  const bad = ['{"key":"constructor"}', '{"key":"started","activity":"say this"}', '{"key":"added","done":[],"left":1}', '{"key":"steps","minutes":"9 lakh"}', "nonsense"];
+  const bad = ['{"key":"constructor"}', '{"key":"guide","guide":"say this"}', '{"key":"started","activity":"say this"}', '{"key":"added","done":[],"left":1}', '{"key":"steps","minutes":"9 lakh"}', "nonsense"];
   for (const json of bad) expect(readSay(json)).toBeNull();
 });
 
@@ -113,6 +124,7 @@ test("every reply reads as a full sentence in every language", () => {
     { key: "started", activity: "yoga", minutes: 10 },
     { key: "started", activity: "other", minutes: null },
     { key: "timeUp", activity: "yoga", minutes: 10, left: 0 },
+    ...GUIDES.map(({ id }): Say => ({ key: "guide", guide: id })),
   ];
   for (const lang of ["en", "hi", "kn"] as const)
     for (const say of says) expect(replyText(lang, say)).not.toMatch(/undefined|null|NaN| {2}/);

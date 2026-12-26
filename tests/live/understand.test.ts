@@ -16,6 +16,9 @@ const CASES: Case[] = [
   ["I walked 3000 steps", "log", [["walk", null]]],
   ["Yesterday I cycled for one and a half hours", "log", [["cycling", 90, "yesterday"]]],
   ["I swept the house for 20 minutes", "log", [["other", 20]]],
+  ["I did squats and arm raises for 10 minutes", "log", [["exercise", 10]]],
+  ["मैंने दस मिनट व्यायाम किया", "log", [["exercise", 10]]],
+  ["ನಾನು ಹತ್ತು ನಿಮಿಷ ವ್ಯಾಯಾಮ ಮಾಡಿದೆ", "log", [["exercise", 10]]],
   ["सुबह 30 मिनट वॉक किया और शाम को बैडमिंटन खेला।", "log", [["walk", 30], ["badminton", null]]],
   ["कल आधा घंटा योग किया था", "log", [["yoga", 30, "yesterday"]]],
   ["आज खेत में दो घंटे काम किया", "log", [["other", 120]]],
@@ -29,7 +32,7 @@ const CASES: Case[] = [
   ["ಅರ್ಧ ಗಂಟೆ ನಡೆದೆ", "log", [["walk", 30]]],
   ["ಹೊಲದಲ್ಲಿ ಒಂದು ಗಂಟೆ ಕೆಲಸ ಮಾಡಿದೆ", "log", [["other", 60]]],
   // About to
-  ["I am going for a walk", "start", [["walk", null]]],
+  ["I am going for a walk", "start", [["walk", null]], { guide: null }],
   ["I am doing yoga for 10 mins", "start", [["yoga", 10]]],
   ["I will walk for half an hour", "start", [["walk", 30]]],
   ["मैं 10 मिनट योग कर रहा हूँ", "start", [["yoga", 10]]],
@@ -38,9 +41,24 @@ const CASES: Case[] = [
   ["ಅರ್ಧ ಗಂಟೆ ವಾಕಿಂಗ್ ಹೋಗ್ತಾ ಇದ್ದೀನಿ", "start", [["walk", 30]]],
   ["Start the timer for yoga", "start", [["yoga", null]]],
   ["मैं टहलने जा रहा हूँ", "start", [["walk", null]]],
-  ["योग शुरू करना है", "start", [["yoga", null]]],
+  ["योग शुरू करना है", "start", [["yoga", null]], { guide: null }],
   ["ವಾಕಿಂಗ್ ಹೋಗ್ತಾ ಇದ್ದೀನಿ", "start", [["walk", null]]],
   ["ಈಗ ಸೈಕಲ್ ಓಡಿಸೋಕೆ ಹೋಗ್ತೀನಿ", "start", [["cycling", null]]],
+  // Guided videos
+  ["Let us do Surya Namaskar now", "start", [], { guide: "sun-salutation" }],
+  ["चलो सूर्य नमस्कार करते हैं", "start", [], { guide: "sun-salutation" }],
+  ["ಈಗ ಸೂರ್ಯ ನಮಸ್ಕಾರ ಮಾಡೋಣ", "start", [], { guide: "sun-salutation" }],
+  ["I want to do Vajrasana", "start", [], { guide: "diamond-pose" }],
+  ["मुझे शवासन करना है", "start", [], { guide: "corpse-pose" }],
+  ["Let's do chair squats", "start", [], { guide: "chair-squats" }],
+  ["Open the leg lifts video", "videos", [], { guide: "leg-lifts" }],
+  ["हाथ ऊपर उठाने वाला व्यायाम दिखाओ", "videos", [], { guide: "arm-raises" }],
+  ["ಬಾಲಾಸನ ಹೇಗೆ ಮಾಡೋದು ತೋರಿಸಿ", "videos", [], { guide: "child-pose" }],
+  ["ಈಗ ಹಸ್ತ ಪಾದಾಂಗುಷ್ಠಾಸನ ಮಾಡೋಣ", "start", [], { guide: "hand-to-big-toe-pose" }],
+  ["अब कुर्सी से उठना-बैठना करना है", "start", [], { guide: "chair-squats" }],
+  ["एक ही जगह पर मार्च करना है", "start", [], { guide: "marching-in-place" }],
+  ["Let us do the tree pose now", "start", [["yoga", null]], { guide: null }],
+  ["I did Surya Namaskar for 10 minutes", "log", [["yoga", 10]]],
   // Questions
   ["How much time have I spent today?", "time", [], { activity: null, period: "today" }],
   ["How many minutes did I walk this week?", "time", [], { activity: "walk", period: "week" }],
@@ -104,9 +122,9 @@ let turn = 0;
 test.concurrent.each(CASES)("%s", async (said, intent, entries = [], more = {}, after) => {
   await new Promise((r) => setTimeout(r, turn++ * 2000)); // Sarvam allows 60 chats a minute, including retries
   const heard = await understand(said, after ? [after] : []);
-  // Kadam reads entries only when adding or starting.
-  const used = ["log", "correct", "start"].includes(heard.intent) ? heard.entries : [];
+  // Kadam reads entries only when adding or starting, and opening a guided video starts nothing.
+  const used = ["log", "correct"].includes(heard.intent) || (heard.intent === "start" && !heard.guide) ? heard.entries : [];
   const got = used.map((e) => [e.activity, e.minutes, e.day]);
   expect({ intent: heard.intent, entries: got }).toEqual({ intent, entries: entries.map(([a, m, d = "today"]) => [a, m, d]) });
   expect(heard).toMatchObject(more);
-}, 180_000);
+}, 300_000);

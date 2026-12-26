@@ -15,6 +15,14 @@ const pages = await Promise.all(
 const poses = JSON.parse(await pages[0].evaluate("JSON.stringify(POSES)"));
 const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(poses);
 
+// The big number build.py lays over each count.
+mkdirSync(`${here}out/frames/count`, { recursive: true });
+const digits = await browser.newPage({ viewport: { width: 720, height: 720 } });
+for (let n = 1; n <= 10; n++) {
+  await digits.setContent(`<body style="margin:0;background:transparent"><p style="margin:0;position:absolute;left:40px;top:24px;font:700 128px/1 'Noto Sans',Arial,sans-serif;color:#14532D">${n}</p>`);
+  await digits.screenshot({ path: `${here}out/frames/count/${n}.png`, omitBackground: true });
+}
+
 const jobs = [];
 for (const id of chosen) {
   mkdirSync(`${here}out/frames/${id}`, { recursive: true });

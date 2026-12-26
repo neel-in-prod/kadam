@@ -389,6 +389,131 @@ select {
   text-anchor: middle;
 }
 
+/* Tabs, always in reach at the bottom of Home and Explore */
+
+html {
+  scroll-padding-bottom: 6rem; /* keeps focused buttons clear of the tabs */
+}
+
+.tabs {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: auto -16px calc(-24px - env(safe-area-inset-bottom, 0px));
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 2px solid #ded6c5;
+  background: var(--bg);
+}
+
+.tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 8px;
+  color: var(--rest);
+  font-size: min(0.9rem, 6vw); /* both must fit with large text */
+  line-height: 1.4;
+}
+
+.tabs [aria-current] {
+  background: var(--main);
+  color: #fff;
+}
+
+/* Guided videos */
+
+.switch {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 12px;
+}
+
+.switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px;
+  border: 2px solid var(--rest);
+  background: var(--card);
+}
+
+.switch [aria-pressed="true"] {
+  border-color: var(--main);
+  background: var(--main);
+  color: #fff;
+}
+
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 3px solid var(--main);
+  border-radius: 20px;
+  background: var(--main);
+  color: #fff;
+  text-align: left;
+}
+
+.guide-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.guide-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.guide-words small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.back {
+  margin-left: auto; /* stays on the right when a long name wraps */
+}
+
+.guide-video {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 20px;
+}
+
+.guide-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: 16px;
+}
+
+.guide-done > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--main);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
 /* For screen readers only */
 .spoken {
   position: absolute;

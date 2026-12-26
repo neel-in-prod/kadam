@@ -1,6 +1,7 @@
 import {
   activeDays, addDays, addLog, minutesOn, streakStatus, weekDates, weekStart,
 } from "./streak";
+import { GUIDES, type Guide } from "./guides";
 import { ACTIVITIES, type Activity, type Log, type State } from "./types";
 
 export const INTENTS = [
@@ -19,6 +20,8 @@ export type Heard = {
   entries: Entry[];
   activity: Activity | null;
   period: (typeof PERIODS)[number];
+  /** The guided video they named. */
+  guide?: Guide["id"] | null;
 };
 
 type Plain =
@@ -34,7 +37,8 @@ export type Say =
   | { key: "time"; activity: Activity | null; period: Heard["period"]; minutes: number; active: boolean }
   | { key: "days"; week: number; streak: number }
   | { key: "steps"; minutes: number }
-  | { key: "suggest"; activity: Activity; left: number };
+  | { key: "suggest"; activity: Activity; left: number }
+  | { key: "guide"; guide: Guide["id"] };
 
 export type Answer = {
   say: Say;
@@ -43,7 +47,7 @@ export type Answer = {
   added: number[];
   /** Kadam asked something, so it listens again. */
   ask: boolean;
-  open?: "yesterday" | "settings";
+  open?: "yesterday" | "settings" | "explore" | Guide["id"];
 };
 
 /** Decides what to do and say, using only the entries on this phone. */
@@ -51,6 +55,11 @@ export function answer(state: State, heard: Heard, lastAdded: number[], today: s
   const reply = (say: Say, more: Partial<Answer> = {}): Answer => ({ say, change: {}, added: [], ask: false, ...more });
   const yesterday = addDays(today, -1);
   const left = (logs: Log[]) => Math.max(0, state.goal - minutesOn(logs, today));
+
+  // "Let us do Surya Namaskar now" opens its video. With minutes, they want the countdown instead.
+  if (heard.guide && ["start", "videos", "help"].includes(heard.intent) && !heard.entries[0]?.minutes) {
+    return reply({ key: "guide", guide: heard.guide }, { open: heard.guide });
+  }
 
   switch (heard.intent) {
     case "log":
@@ -105,6 +114,8 @@ export function answer(state: State, heard: Heard, lastAdded: number[], today: s
       return reply({ key: "yesterdayScreen" }, { open: "yesterday" });
     case "settings_screen":
       return reply({ key: "settingsScreen" }, { open: "settings" });
+    case "videos":
+      return reply({ key: "videos" }, { open: "explore" });
     case "hello":
       return reply({ key: "hello" }, { ask: true });
     default:
@@ -151,7 +162,8 @@ export function readSay(json: string): Say | null {
       (s.key === "time" && (s.activity === null || activity(s.activity)) && PERIODS.includes(s.period) && count(s.minutes)) ||
       (s.key === "days" && count(s.week) && count(s.streak)) ||
       (s.key === "steps" && count(s.minutes)) ||
-      (s.key === "suggest" && activity(s.activity) && count(s.left));
+      (s.key === "suggest" && activity(s.activity) && count(s.left)) ||
+      (s.key === "guide" && GUIDES.some((g) => g.id === s.guide));
     return ok ? s : null;
   } catch {
     return null;

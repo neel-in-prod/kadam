@@ -19,6 +19,14 @@ const sx=k=>{const m=p=>[p[0]-100,p[1]],o={...k,h:m(k.h)};for(const L of['rl','l
 const HF={ra:{to:[350,588],b:'l'},la:{to:[358,586],b:'l'}},BK={to:[-130,562],x:1,f:48},BK2={to:[-124,560],x:1,f:48};
 const DOG={h:[30,298],t:42.7,n:50,r:128,rl:BK,ll:BK2,...HF};
 const LUN={h:[155,468],t:-37,n:-62,r:-8,rl:{via:[28,560],to:[-130,562],f:48},ll:{to:[306,576],b:'u',f:12},...HF};
+// exercises: ten counts at most, said by the voice and shown on screen by build.py
+const N=['One.','Two.','Three.','Four.','Five.','Six.','Seven.','Eight.','Nine.','Ten.'],count=(n,...moves)=>N.slice(0,n).map((w,i)=>[w,moves[i%moves.length]]);
+const chair=x=>`<path d="M${x} 262V592M${x} 466H${x+178}M${x+170} 470V592M${x} 300H${x+4}" stroke="#8A6B3E" stroke-width="17"/><path d="M${x+6} 458H${x+176}" stroke="#C9A063" stroke-width="16"/>`;
+const CH={h:[296,414],t:-90,rl:{to:[452,578],f:12},ll:{to:[462,576],f:12},ra:{to:[304,436],b:'l'},la:{to:[314,434],b:'l'}};
+const SQ={h:[440,248],rl:st(438),ll:st(450),ra:dn(450),la:dn(460)};
+const WF={...F0,h:[400,250],rl:fl(362,'l'),ll:fl(438,'r')},OUT={...WF,ra:{to:[114,60],x:1},la:{to:[686,60],x:1}};
+const SL={h:[400,552],t:-157,n:-122,r:-12,rl:{to:[728,576],x:1,f:-60,fl:26},ll:{to:[728,560],x:1,f:-60,fl:26},ra:{to:[408,512],b:'u'},la:{via:[222,580],to:[336,584]}};
+const SU={h:[400,556],t:-96,rl:{to:[728,576],x:1,f:-70,fl:34},ll:{to:[728,566],x:1,f:-70,fl:34},ra:{to:[500,530],b:'u'},la:{to:[330,584],b:'l'}};
 const POSES={
 'pavana-mukta-asana':{name:'Wind-releasing Pose',lie:1,bun:0,view:[-30,10,820],keys:{
  L:LY,K:{...LY,rl:{via:[262,430],to:[412,470],f:-20},ra:{to:[290,450],b:'d',s:.82},la:{to:[298,446],b:'d',s:.82}},
@@ -201,5 +209,78 @@ const POSES={
  ['Slowly lower your arm and leg, and stand straight.',['H','S']],
  ['Now do the same with your left leg.',['~H','~N'],3],
  ['Slowly lower your arm and leg.',['~H','S']],
- ['Well done. Rest for a moment.']]}
+ ['Well done. Rest for a moment.']]},
+'seated-knee-extensions':{name:'Seated Knee Extensions',prop:chair(222),view:[40,-60,760],keys:{S:CH,R:{...CH,rl:{to:[620,436],x:1,f:-66}}},
+ loop:['S','R','S','~R','S'],lines:[
+ ['If your knee hurts, lift the foot only a little. Stop if the pain grows.','S'],
+ ['Sit straight on a strong chair, with both feet on the floor.'],
+ ['Hold the sides of the seat with your hands.'],
+ ['Slowly lift your right foot, until the leg is straight in front of you.','R'],
+ ['Slowly bring it down.','S'],
+ ['Now do the same with your left leg.',['~R','S']],
+ ['Now do it ten times with me, first the right leg, then the left leg. Keep breathing.'],
+ ...count(10,[['R',1.5],['S',1.4]],[['~R',1.5],['S',1.4]]),
+ ['Rest both feet on the floor.'],
+ ['Well done.']]},
+'gentle-stretching':{name:'Gentle Stretching',front:1,view:[-20,-190,840],keys:{S:WF,O:OUT,F:{...OUT,circ:360},B:{...OUT,circ:-360}},
+ loop:['S','O','F','S'],lines:[
+ ['If your shoulders hurt, keep your arms lower. Stop if the pain grows.','S'],
+ ['Stand straight, with your feet a little apart. You can also sit on a chair.'],
+ ['Raise both arms to the sides, up to your shoulders.','O'],
+ ['Make small circles forward with your arms, six times.'],
+ ...count(6,[['O',0],['F',2.2]]),
+ ['Lower your arms, and rest for a moment.','S'],
+ ['Raise your arms again. Now make small circles backward, six times.','O'],
+ ...count(6,[['O',0],['B',2.2]]),
+ ['Slowly lower your arms, and breathe gently.','S'],
+ ['Well done.']]},
+'arm-raises':{name:'Arm Raises',front:1,bells:1,view:[-20,-255,880],keys:{S:{...WF,ra:{via:[296,152],to:[282,262]},la:{via:[504,152],to:[518,262]}},H:{...WF,ra:{via:[284,150],to:[290,40]},la:{via:[516,150],to:[510,40]}},U:{...WF,ra:{to:[312,-166],b:'l'},la:{to:[488,-166],b:'r'}}},
+ loop:['S','H','U','H','U','H','S'],lines:[
+ ['If your shoulders or neck hurt, do not lift your arms high. Stop if the pain grows.','S'],
+ ['Stand straight, with your feet a little apart. You can also sit on a chair.'],
+ ['Hold two light dumbbells, or two small water bottles. Empty hands are fine too.'],
+ ['Bend your elbows, and bring your hands up to your shoulders.','H'],
+ ['Breathe out, and slowly raise both arms up.','U'],
+ ['Breathe in, and bring your hands back to your shoulders.','H'],
+ ['Now do it eight times with me.'],
+ ...count(8,[['U',1.6],['H',1.6]]),
+ ['Slowly lower your arms, and rest.','S'],
+ ['Well done.']]},
+'marching-in-place':{name:'Marching in Place',view:[10,-150,790],keys:{S:S0,K:{...S0,rl:{via:[556,302],to:[540,466],f:14},ra:{to:[322,212],b:'l'},la:{to:[508,120],b:'d'}}},
+ loop:['S','K','S','~K','S'],lines:[
+ ['Stand near a wall or a chair, and hold it if you feel unsteady. If your knees or hips hurt, lift your feet only a little.','S'],
+ ['Stand straight, and look ahead.'],
+ ['Lift your right knee, only as high as is easy for you, and put the foot down.',[['K',2],['S',1.6]]],
+ ['Now lift your left knee, and put the foot down.',[['~K',2],['S',1.6]]],
+ ['Swing your arms, as you do when you walk.',[['K',1],['S',.8],['~K',1],['S',.8]]],
+ ['Now do it ten times with me. Each time, lift the right knee, and then the left knee.'],
+ ...count(10,[['K',.8],['S',.7],['~K',.8],['S',.7]]),
+ ['Stop, and stand still. Breathe gently.'],
+ ['Well done.']]},
+'chair-squats':{name:'Chair Squats',prop:chair(222),view:[40,-110,760],keys:{S:SQ,A:{...SQ,ra:{to:[672,70],x:1},la:{to:[680,66],x:1}},
+ D:{...SQ,h:[306,412],t:-60,n:-72,rl:{to:[438,578],f:12},ll:{to:[450,578],f:12},ra:{to:[632,238],x:1},la:{to:[640,234],x:1}}},
+ loop:['S','A','D','A','D','A','S'],lines:[
+ ['If your knees or hips hurt, go down only a little. If you feel dizzy, sit down and rest.','S'],
+ ['Put a strong chair against a wall, so that it does not slide.'],
+ ['Stand in front of the chair, with your feet a little apart.'],
+ ['Stretch both arms forward, to keep your balance.','A'],
+ ['Push your hips back, and slowly go down, until you just touch the seat.',[['D',3]]],
+ ['Press your feet down, and stand up again.','A'],
+ ['Now do it eight times with me. Do not hold your breath.'],
+ ...count(8,[['D',2],['A',1.7]]),
+ ['Lower your arms, and rest.','S'],
+ ['Well done.']]},
+'leg-lifts':{name:'Leg Lifts',view:[-20,0,840],keys:(()=>{const U={...SL,ll:{to:[688,398],x:1,f:-80,fl:26}},m=k=>({...k,flip:-1});return{S:SU,L:SL,U,S2:m(SU),L2:m(SL),U2:m(U)}})(),
+ loop:['S','L','U','L','U','L','S'],lines:[
+ ['If your hips or back hurt, or you had a hip operation, ask your doctor before you do this.','S'],
+ ['Sit on a mat, and slowly lie down on your right side. Rest on your right elbow.',[['L',3]]],
+ ['Keep both legs straight, one on top of the other.'],
+ ['Slowly lift your left leg, and bring it down. It does not have to go high.',['U','L']],
+ ['Now do it six times with me.'],
+ ...count(6,[['U',1.6],['L',1.6]]),
+ ['Slowly sit up, and turn to the other side.',['S',['S2',1.4]]],
+ ['Lie down on your left side. Now lift your right leg, six times.',[['L2',3]]],
+ ...count(6,[['U2',1.6],['L2',1.6]]),
+ ['Slowly sit up, and rest.',['S2']],
+ ['Well done.']]}
 };

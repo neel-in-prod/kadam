@@ -46,6 +46,12 @@ const hi = {
   settings: "बदलें",
   name: "नाम",
   save: "ठीक है",
+  today: "आज",
+  explore: "एक्सप्लोर",
+  exploreHint: "देखिए, सुनिए और साथ-साथ कीजिए",
+  back: "वापस",
+  again: "फिर से करें",
+  videoError: "वीडियो नहीं चल रहा। इंटरनेट देखकर फिर कोशिश कीजिए।",
   weekdays: ["सो", "मं", "बु", "गु", "शु", "श", "र"],
   activity: {
     walk: "टहलना",
@@ -53,6 +59,7 @@ const hi = {
     badminton: "बैडमिंटन",
     table_tennis: "टेबल टेनिस",
     cycling: "साइकिल",
+    exercise: "व्यायाम",
     other: "कुछ और",
   } satisfies Record<Activity, string>,
 };
@@ -101,6 +108,12 @@ const kn: typeof hi = {
   settings: "ಬದಲಿಸಿ",
   name: "ಹೆಸರು",
   save: "ಸರಿ",
+  today: "ಇವತ್ತು",
+  explore: "ಎಕ್ಸ್‌ಪ್ಲೋರ್",
+  exploreHint: "ನೋಡಿ, ಕೇಳಿ, ಜೊತೆಗೇ ಮಾಡಿ",
+  back: "ಹಿಂದೆ",
+  again: "ಮತ್ತೆ ಮೊದಲಿಂದ",
+  videoError: "ವಿಡಿಯೋ ಬರುತ್ತಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ನೋಡಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   weekdays: ["ಸೋ", "ಮಂ", "ಬು", "ಗು", "ಶು", "ಶ", "ಭಾ"],
   activity: {
     walk: "ನಡಿಗೆ",
@@ -108,6 +121,7 @@ const kn: typeof hi = {
     badminton: "ಬ್ಯಾಡ್ಮಿಂಟನ್",
     table_tennis: "ಟೇಬಲ್ ಟೆನಿಸ್",
     cycling: "ಸೈಕಲ್",
+    exercise: "ವ್ಯಾಯಾಮ",
     other: "ಬೇರೆ",
   },
 };
@@ -156,6 +170,12 @@ const en: typeof hi = {
   settings: "Change",
   name: "Name",
   save: "OK",
+  today: "Today",
+  explore: "Explore",
+  exploreHint: "Watch, listen and do it along",
+  back: "Back",
+  again: "Start again",
+  videoError: "The video isn't playing. Check your internet and try again.",
   weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
   activity: {
     walk: "Walk",
@@ -163,6 +183,7 @@ const en: typeof hi = {
     badminton: "Badminton",
     table_tennis: "Table tennis",
     cycling: "Cycling",
+    exercise: "Exercise",
     other: "Something else",
   },
 };

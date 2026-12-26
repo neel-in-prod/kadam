@@ -11,6 +11,7 @@ import { messages, type Messages } from "@/messages";
 import { Heading } from "./Heading";
 import { Icon } from "./Icon";
 import { MoveRing } from "./MoveRing";
+import { Tabs } from "./Tabs";
 import { Voice } from "./Voice";
 
 /** A double tap must not start, add or undo something by accident. */
@@ -42,6 +43,7 @@ export function Today({ state, today }: Props) {
       <button className="link" onClick={() => openScreen("yesterday")}>
         {t.forgot}
       </button>
+      <Tabs current="today" t={t} />
     </main>
   );
 }

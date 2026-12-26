@@ -129,6 +129,23 @@ test("asking for yesterday opens it", async ({ page }) => {
   await expect(mic(page)).toBeVisible();
 });
 
+test("asking for a guided video opens its page, and it plays only after Start", async ({ page }) => {
+  const { t, spoken } = await open(page, [{
+    ...nothing, text: "Let us do Surya Namaskar now", intent: "start", guide: "sun-salutation",
+    entries: [{ activity: "yoga", minutes: null, day: "today", note: "" }],
+  }]);
+  await speak(page);
+  await expect(page.getByRole("heading", { name: "Sun Salutation" })).toBeVisible();
+  await expect.poll(() => spoken).toEqual(["guide"]);
+  const time = () => page.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime);
+  await page.waitForTimeout(1000);
+  expect(await time()).toBe(0);
+  await page.getByRole("button", { name: t.start, exact: true }).tap();
+  await expect.poll(time).toBeGreaterThan(0.5);
+  await page.getByRole("button", { name: t.back, exact: true }).tap();
+  await expect(mic(page)).toBeVisible();
+});
+
 test("greets on the first tap of the day only", async ({ page }) => {
   const { spoken } = await open(page, [{ ...nothing, text: "How many days?", intent: "days" }, { ...nothing, text: "Bye", intent: "no" }], { greeted: false });
   await speak(page);

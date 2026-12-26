@@ -1,4 +1,5 @@
 import type { Entry, Say } from "@/lib/conversation";
+import { GUIDES, type Guide } from "@/lib/guides";
 import type { Activity, Lang } from "@/lib/types";
 
 // What Kadam says aloud. Everyday speech, so it differs from the labels in index.ts.
@@ -10,8 +11,10 @@ type Done = Omit<Entry, "note">;
 /** The first activity today whose minutes are missing. */
 const unknown = (done: Done[]) => done.find((d) => d.day === "today" && d.minutes === null)?.activity;
 
+const guideName = (id: Guide["id"], lang: Lang) => GUIDES.find((g) => g.id === id)!.name[lang];
+
 const EN: Record<Activity, string> = {
-  walk: "walking", yoga: "yoga", badminton: "badminton", table_tennis: "table tennis", cycling: "cycling", other: "that activity",
+  walk: "walking", yoga: "yoga", badminton: "badminton", table_tennis: "table tennis", cycling: "cycling", exercise: "exercise", other: "that activity",
 };
 const enMinutes = (n: number) => `${n} ${n === 1 ? "minute" : "minutes"}`;
 const enDays = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
@@ -54,7 +57,8 @@ const en: Sayer = {
   nothingToUndo: () => "I haven't added anything just now. You can tap Undo under a picture.",
   yesterdayScreen: () => "Tap what you did yesterday.",
   settingsScreen: () => "Here you can change your name, activities and daily goal.",
-  videos: () => "The yoga videos are not ready yet. You will find them here soon.",
+  guide: ({ guide }) => `Here is ${guideName(guide, "en")}. Tap Start when you are ready.`,
+  videos: () => "Here are the videos. Tap one and do it along.",
   groups: () => "Groups are not ready yet. They are coming soon.",
   rest: () => "No problem. Rest is good too. See you tomorrow.",
   health: () => "Please stop and rest, and talk to a doctor or health worker. If you have chest pain or trouble breathing, get medical help at once.",
@@ -64,7 +68,7 @@ const en: Sayer = {
 };
 
 const HI: Record<Activity, string> = {
-  walk: "टहलना", yoga: "योग", badminton: "बैडमिंटन", table_tennis: "टेबल टेनिस", cycling: "साइकिल चलाना", other: "आपका काम",
+  walk: "टहलना", yoga: "योग", badminton: "बैडमिंटन", table_tennis: "टेबल टेनिस", cycling: "साइकिल चलाना", exercise: "व्यायाम", other: "आपका काम",
 };
 
 const hi: Sayer = {
@@ -104,7 +108,8 @@ const hi: Sayer = {
   nothingToUndo: () => "अभी मैंने कुछ नहीं जोड़ा है। तस्वीर के नीचे वापस लें दबा सकते हैं।",
   yesterdayScreen: () => "कल जो किया था, उस तस्वीर को दबाइए।",
   settingsScreen: () => "यहाँ आप अपना नाम, काम और रोज़ का लक्ष्य बदल सकते हैं।",
-  videos: () => "योग के वीडियो अभी तैयार नहीं हैं। जल्दी ही यहीं मिलेंगे।",
+  guide: ({ guide }) => `${guideName(guide, "hi")} खुल गया है। तैयार हों, तो शुरू करें दबाइए।`,
+  videos: () => "वीडियो यहाँ हैं। एक दबाइए और साथ-साथ कीजिए।",
   groups: () => "ग्रुप अभी तैयार नहीं हैं। जल्दी ही आएँगे।",
   rest: () => "कोई बात नहीं, आराम भी ज़रूरी है। कल मिलेंगे।",
   health: () => "अभी रुक जाइए और आराम कीजिए। डॉक्टर या स्वास्थ्य कार्यकर्ता से बात कीजिए। सीने में दर्द या साँस की तकलीफ़ हो तो तुरंत डॉक्टर की मदद लीजिए।",
@@ -114,7 +119,7 @@ const hi: Sayer = {
 };
 
 const KN: Record<Activity, string> = {
-  walk: "ವಾಕಿಂಗ್", yoga: "ಯೋಗ", badminton: "ಬ್ಯಾಡ್ಮಿಂಟನ್", table_tennis: "ಟೇಬಲ್ ಟೆನಿಸ್", cycling: "ಸೈಕ್ಲಿಂಗ್", other: "ನಿಮ್ಮ ಕೆಲಸ",
+  walk: "ವಾಕಿಂಗ್", yoga: "ಯೋಗ", badminton: "ಬ್ಯಾಡ್ಮಿಂಟನ್", table_tennis: "ಟೇಬಲ್ ಟೆನಿಸ್", cycling: "ಸೈಕ್ಲಿಂಗ್", exercise: "ವ್ಯಾಯಾಮ", other: "ನಿಮ್ಮ ಕೆಲಸ",
 };
 
 const kn: Sayer = {
@@ -154,7 +159,8 @@ const kn: Sayer = {
   nothingToUndo: () => "ಈಗ ನಾನು ಏನೂ ಸೇರಿಸಿಲ್ಲ. ಚಿತ್ರದ ಕೆಳಗೆ ರದ್ದು ಮಾಡಿ ಒತ್ತಬಹುದು.",
   yesterdayScreen: () => "ನಿನ್ನೆ ಏನ್ ಮಾಡಿದ್ರೋ, ಆ ಚಿತ್ರ ಒತ್ತಿ.",
   settingsScreen: () => "ಇಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರು, ಚಟುವಟಿಕೆ, ದಿನದ ಗುರಿ ಬದಲಾಯಿಸಬಹುದು.",
-  videos: () => "ಯೋಗ ವಿಡಿಯೋ ಇನ್ನೂ ರೆಡಿ ಆಗಿಲ್ಲ. ಬೇಗ ಇಲ್ಲೇ ಸಿಗುತ್ತೆ.",
+  guide: ({ guide }) => `${guideName(guide, "kn")} ಇಲ್ಲಿದೆ. ರೆಡಿ ಆದ್ಮೇಲೆ, ಶುರು ಮಾಡಿ ಅನ್ನೋದನ್ನ ಒತ್ತಿ.`,
+  videos: () => "ವಿಡಿಯೋಗಳು ಇಲ್ಲಿವೆ. ಒಂದನ್ನ ಒತ್ತಿ, ಜೊತೆಗೇ ಮಾಡಿ.",
   groups: () => "ಗ್ರೂಪ್ ಇನ್ನೂ ರೆಡಿ ಆಗಿಲ್ಲ. ಬೇಗ ಬರುತ್ತೆ.",
   rest: () => "ಪರ್ವಾಗಿಲ್ಲ, ರೆಸ್ಟ್ ಕೂಡ ಬೇಕು. ನಾಳೆ ಸಿಗೋಣ.",
   health: () => "ಈಗ ನಿಲ್ಲಿಸಿ, ರೆಸ್ಟ್ ಮಾಡಿ. ಡಾಕ್ಟರ್ ಅಥವಾ ಆರೋಗ್ಯ ಕಾರ್ಯಕರ್ತರ ಹತ್ರ ಮಾತಾಡಿ. ಎದೆ ನೋವು ಅಥವಾ ಉಸಿರಾಡೋಕೆ ಕಷ್ಟ ಆದ್ರೆ, ತಕ್ಷಣ ಡಾಕ್ಟರ್ ಸಹಾಯ ತಗೊಳ್ಳಿ.",

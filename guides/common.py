@@ -21,6 +21,14 @@ def load_poses():
     return json.loads(run.stdout)
 
 
+# "One." to "Ten." in poses.js. They are said as these exact words, and build.py shows the number.
+COUNTS = {
+    "en": "One. Two. Three. Four. Five. Six. Seven. Eight. Nine. Ten.".split(),
+    "hi": "एक। दो। तीन। चार। पांच। छह। सात। आठ। नौ। दस।".split(),
+    "kn": "ಒಂದು. ಎರಡು. ಮೂರು. ನಾಲ್ಕು. ಐದು. ಆರು. ಏಳು. ಎಂಟು. ಒಂಬತ್ತು. ಹತ್ತು.".split(),
+}
+
+
 def pick(poses, names):
     """The poses named on the command line, or all of them."""
     unknown = [n for n in names if n not in poses]

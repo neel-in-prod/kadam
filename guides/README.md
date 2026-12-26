@@ -1,6 +1,8 @@
 # Guided moves
 
-This folder makes Kadam's yoga guides: one animated video per pose, with a voice in English, Hindi and Kannada. It runs on a laptop before release. The app does not play the guides yet.
+This folder makes Kadam's yoga and exercise guides: one animated video each, with a voice in English, Hindi and Kannada. It runs on a laptop before release. The app plays them from `public/guides/`.
+
+In the exercises Kadam counts aloud and the number shows in the video. The counts are fixed words in `common.py`, not written by the model.
 
 | Step | File | Sarvam product |
 | --- | --- | --- |
@@ -27,9 +29,9 @@ node guides/render.mjs tada-asana
 python guides/build.py tada-asana
 ```
 
-Leave out the pose name to make all 14. (Child Pose, our first test, came from an earlier script that is not here.) Steps 3 and 5 use Sarvam credits. Everything is saved in `guides/out/`, which git ignores.
+Leave out the pose name to make all 20. (Child Pose, our first test, came from an earlier script that is not here.) Steps 3 and 5 use Sarvam credits. Everything is saved in `guides/out/`, which git ignores.
 
 ## Before anyone follows these
 
 - **The scripts need review.** Sarvam-105B's drafts had mistakes that matter, such as "knee" for "ankle", so we corrected 93 of the 284 Hindi and Kannada lines. Native speakers have not reviewed them yet.
-- **A yoga teacher has not checked the poses.** Do not treat them as medical advice.
+- **A yoga teacher has not checked the poses, and a physiotherapist has not checked the exercises.** Do not treat them as medical advice.

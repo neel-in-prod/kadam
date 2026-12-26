@@ -1814,5 +1814,1397 @@
     "text": "ತುಂಬಾ ಚೆನ್ನಾಗಿ ಮಾಡಿದ್ರಿ. ಸ್ವಲ್ಪ ಹೊತ್ತು ರೆಸ್ಟ್ ಮಾಡಿ."
    }
   ]
+ },
+ "seated-knee-extensions": {
+  "en": [
+   {
+    "tone": "serious",
+    "text": "If your knee hurts, lift the foot only a little. Stop if the pain grows."
+   },
+   {
+    "tone": "calm",
+    "text": "Sit straight on a strong chair, with both feet on the floor."
+   },
+   {
+    "tone": "calm",
+    "text": "Hold the sides of the seat with your hands."
+   },
+   {
+    "tone": "calm",
+    "text": "Slowly lift your right foot, until the leg is straight in front of you."
+   },
+   {
+    "tone": "calm",
+    "text": "Slowly bring it down."
+   },
+   {
+    "tone": "calm",
+    "text": "Now do the same with your left leg."
+   },
+   {
+    "tone": "calm",
+    "text": "Now do it ten times with me, first the right leg, then the left leg. Keep breathing."
+   },
+   {
+    "tone": "count",
+    "text": "One."
+   },
+   {
+    "tone": "count",
+    "text": "Two."
+   },
+   {
+    "tone": "count",
+    "text": "Three."
+   },
+   {
+    "tone": "count",
+    "text": "Four."
+   },
+   {
+    "tone": "count",
+    "text": "Five."
+   },
+   {
+    "tone": "count",
+    "text": "Six."
+   },
+   {
+    "tone": "count",
+    "text": "Seven."
+   },
+   {
+    "tone": "count",
+    "text": "Eight."
+   },
+   {
+    "tone": "count",
+    "text": "Nine."
+   },
+   {
+    "tone": "count",
+    "text": "Ten."
+   },
+   {
+    "tone": "calm",
+    "text": "Rest both feet on the floor."
+   },
+   {
+    "tone": "cheerful",
+    "text": "Well done."
+   }
+  ],
+  "hi": [
+   {
+    "tone": "serious",
+    "text": "अगर घुटने में दर्द हो, तो पैर थोड़ा सा ही उठाएं। दर्द बढ़ जाए तो रुक जाएं।"
+   },
+   {
+    "tone": "calm",
+    "text": "एक मजबूत कुर्सी पर सीधे बैठ जाएं, दोनों पैर ज़मीन पर रखें।"
+   },
+   {
+    "tone": "calm",
+    "text": "कुर्सी के किनारों को हाथों से पकड़ लें।"
+   },
+   {
+    "tone": "calm",
+    "text": "दाहिना पैर धीरे-धीरे उठाएं, और सामने की ओर सीधा कर लें।"
+   },
+   {
+    "tone": "calm",
+    "text": "धीरे-धीरे नीचे ले आएं।"
+   },
+   {
+    "tone": "calm",
+    "text": "अब बाएँ पैर से भी ऐसा ही करें।"
+   },
+   {
+    "tone": "calm",
+    "text": "अब मेरे साथ दस बार करें, पहले दाहिना पैर, फिर बायाँ पैर। सांस लेते रहें।"
+   },
+   {
+    "tone": "count",
+    "text": "एक।"
+   },
+   {
+    "tone": "count",
+    "text": "दो।"
+   },
+   {
+    "tone": "count",
+    "text": "तीन।"
+   },
+   {
+    "tone": "count",
+    "text": "चार।"
+   },
+   {
+    "tone": "count",
+    "text": "पांच।"
+   },
+   {
+    "tone": "count",
+    "text": "छह।"
+   },
+   {
+    "tone": "count",
+    "text": "सात।"
+   },
+   {
+    "tone": "count",
+    "text": "आठ।"
+   },
+   {
+    "tone": "count",
+    "text": "नौ।"
+   },
+   {
+    "tone": "count",
+    "text": "दस।"
+   },
+   {
+    "tone": "calm",
+    "text": "दोनों पैर ज़मीन पर रखें, और आराम करें।"
+   },
+   {
+    "tone": "cheerful",
+    "text": "बहुत अच्छा।"
+   }
+  ],
+  "kn": [
+   {
+    "tone": "serious",
+    "text": "ಮಂಡಿ ನೋವು ಬಂದ್ರೆ, ಕಾಲು ಸ್ವಲ್ಪ ಮಾತ್ರ ಎತ್ತಿ. ನೋವು ಜಾಸ್ತಿ ಆದ್ರೆ ನಿಲ್ಲಿಸ್ಬಿಡಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಗಟ್ಟಿಯಾಗಿರೋ ಕುರ್ಚಿ ಮೇಲೆ ನೇರವಾಗಿ ಕೂತ್ಕೊಳ್ಳಿ, ಎರಡೂ ಪಾದ ನೆಲದ ಮೇಲೆ ಇಟ್ಕೊಳ್ಳಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಕೈಯಿಂದ ಕುರ್ಚಿಯ ಸೈಡ್ ಹಿಡ್ಕೊಳ್ಳಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಬಲಗಾಲನ್ನ ನಿಧಾನಕ್ಕೆ ಮೇಲೆ ಎತ್ತಿ, ಮುಂದಕ್ಕೆ ನೇರ ಆಗೋವರೆಗೂ ಚಾಚಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ನಿಧಾನಕ್ಕೆ ಕೆಳಗೆ ಇಳಿಸಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಈಗ ಎಡಗಾಲಲ್ಲೂ ಹಾಗೇ ಮಾಡಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಈಗ ನನ್ನ ಜೊತೆ ಹತ್ತು ಸಲ ಮಾಡಿ, ಮೊದಲು ಬಲಗಾಲು, ಆಮೇಲೆ ಎಡಗಾಲು. ಉಸಿರಾಡ್ತಾ ಇರಿ."
+   },
+   {
+    "tone": "count",
+    "text": "ಒಂದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಎರಡು."
+   },
+   {
+    "tone": "count",
+    "text": "ಮೂರು."
+   },
+   {
+    "tone": "count",
+    "text": "ನಾಲ್ಕು."
+   },
+   {
+    "tone": "count",
+    "text": "ಐದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಆರು."
+   },
+   {
+    "tone": "count",
+    "text": "ಏಳು."
+   },
+   {
+    "tone": "count",
+    "text": "ಎಂಟು."
+   },
+   {
+    "tone": "count",
+    "text": "ಒಂಬತ್ತು."
+   },
+   {
+    "tone": "count",
+    "text": "ಹತ್ತು."
+   },
+   {
+    "tone": "calm",
+    "text": "ಎರಡೂ ಪಾದ ನೆಲದ ಮೇಲೆ ಇಟ್ಕೊಂಡು ರೆಸ್ಟ್ ಮಾಡಿ."
+   },
+   {
+    "tone": "cheerful",
+    "text": "ತುಂಬಾ ಚೆನ್ನಾಗಿ ಮಾಡಿದ್ರಿ."
+   }
+  ]
+ },
+ "gentle-stretching": {
+  "en": [
+   {
+    "tone": "serious",
+    "text": "If your shoulders hurt, keep your arms lower. Stop if the pain grows."
+   },
+   {
+    "tone": "calm",
+    "text": "Stand straight, with your feet a little apart. You can also sit on a chair."
+   },
+   {
+    "tone": "calm",
+    "text": "Raise both arms to the sides, up to your shoulders."
+   },
+   {
+    "tone": "calm",
+    "text": "Make small circles forward with your arms, six times."
+   },
+   {
+    "tone": "count",
+    "text": "One."
+   },
+   {
+    "tone": "count",
+    "text": "Two."
+   },
+   {
+    "tone": "count",
+    "text": "Three."
+   },
+   {
+    "tone": "count",
+    "text": "Four."
+   },
+   {
+    "tone": "count",
+    "text": "Five."
+   },
+   {
+    "tone": "count",
+    "text": "Six."
+   },
+   {
+    "tone": "calm",
+    "text": "Lower your arms, and rest for a moment."
+   },
+   {
+    "tone": "calm",
+    "text": "Raise your arms again. Now make small circles backward, six times."
+   },
+   {
+    "tone": "count",
+    "text": "One."
+   },
+   {
+    "tone": "count",
+    "text": "Two."
+   },
+   {
+    "tone": "count",
+    "text": "Three."
+   },
+   {
+    "tone": "count",
+    "text": "Four."
+   },
+   {
+    "tone": "count",
+    "text": "Five."
+   },
+   {
+    "tone": "count",
+    "text": "Six."
+   },
+   {
+    "tone": "calm",
+    "text": "Slowly lower your arms, and breathe gently."
+   },
+   {
+    "tone": "cheerful",
+    "text": "Well done."
+   }
+  ],
+  "hi": [
+   {
+    "tone": "serious",
+    "text": "अगर कंधों में दर्द हो, तो हाथ थोड़े नीचे रखें। दर्द बढ़े तो रुक जाएं।"
+   },
+   {
+    "tone": "calm",
+    "text": "सीधे खड़े हो जाएं, और पैर थोड़े अलग रखें। आप चाहें तो कुर्सी पर भी बैठ सकते हैं।"
+   },
+   {
+    "tone": "calm",
+    "text": "दोनों हाथ बगल से कंधों तक ऊपर उठाएं।"
+   },
+   {
+    "tone": "calm",
+    "text": "हाथों को आगे की तरफ छोटे-छोटे गोल घुमाएं, छह बार।"
+   },
+   {
+    "tone": "count",
+    "text": "एक।"
+   },
+   {
+    "tone": "count",
+    "text": "दो।"
+   },
+   {
+    "tone": "count",
+    "text": "तीन।"
+   },
+   {
+    "tone": "count",
+    "text": "चार।"
+   },
+   {
+    "tone": "count",
+    "text": "पांच।"
+   },
+   {
+    "tone": "count",
+    "text": "छह।"
+   },
+   {
+    "tone": "calm",
+    "text": "हाथ नीचे कर लें, और थोड़ी देर आराम करें।"
+   },
+   {
+    "tone": "calm",
+    "text": "हाथ फिर से उठाएं। अब पीछे की तरफ छोटे-छोटे गोल घुमाएं, छह बार।"
+   },
+   {
+    "tone": "count",
+    "text": "एक।"
+   },
+   {
+    "tone": "count",
+    "text": "दो।"
+   },
+   {
+    "tone": "count",
+    "text": "तीन।"
+   },
+   {
+    "tone": "count",
+    "text": "चार।"
+   },
+   {
+    "tone": "count",
+    "text": "पांच।"
+   },
+   {
+    "tone": "count",
+    "text": "छह।"
+   },
+   {
+    "tone": "calm",
+    "text": "धीरे-धीरे हाथ नीचे करें, और आराम से सांस लें।"
+   },
+   {
+    "tone": "cheerful",
+    "text": "बहुत अच्छा किया।"
+   }
+  ],
+  "kn": [
+   {
+    "tone": "serious",
+    "text": "ಭುಜ ನೋವು ಇದ್ರೆ, ಕೈಗಳನ್ನ ಸ್ವಲ್ಪ ಕೆಳಗೇ ಇಟ್ಕೊಳ್ಳಿ. ನೋವು ಜಾಸ್ತಿ ಆದ್ರೆ ನಿಲ್ಲಿಸ್ಬಿಡಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ನೇರವಾಗಿ ನಿಲ್ಲಿ, ಕಾಲುಗಳನ್ನ ಸ್ವಲ್ಪ ದೂರ ಇಟ್ಕೊಳ್ಳಿ. ಬೇಕಿದ್ರೆ ಕುರ್ಚಿಯ ಮೇಲೂ ಕೂತ್ಕೊಳ್ಳಬಹುದು."
+   },
+   {
+    "tone": "calm",
+    "text": "ಎರಡೂ ಕೈಗಳನ್ನ ಸೈಡಿಗೆ, ಭುಜದವರೆಗೆ ಮೇಲೆ ಎತ್ತಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಕೈಗಳನ್ನ ಮುಂದಕ್ಕೆ ಸಣ್ಣ ಸಣ್ಣದಾಗಿ ರೌಂಡ್ ತಿರುಗಿಸಿ, ಆರು ಸಲ."
+   },
+   {
+    "tone": "count",
+    "text": "ಒಂದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಎರಡು."
+   },
+   {
+    "tone": "count",
+    "text": "ಮೂರು."
+   },
+   {
+    "tone": "count",
+    "text": "ನಾಲ್ಕು."
+   },
+   {
+    "tone": "count",
+    "text": "ಐದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಆರು."
+   },
+   {
+    "tone": "calm",
+    "text": "ಕೈಗಳನ್ನ ಕೆಳಗೆ ಇಳಿಸಿ, ಸ್ವಲ್ಪ ಹೊತ್ತು ರೆಸ್ಟ್ ಮಾಡಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಮತ್ತೆ ಕೈಗಳನ್ನ ಮೇಲೆ ಎತ್ತಿ. ಈಗ ಹಿಂದಕ್ಕೆ ಸಣ್ಣ ಸಣ್ಣದಾಗಿ ರೌಂಡ್ ತಿರುಗಿಸಿ, ಆರು ಸಲ."
+   },
+   {
+    "tone": "count",
+    "text": "ಒಂದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಎರಡು."
+   },
+   {
+    "tone": "count",
+    "text": "ಮೂರು."
+   },
+   {
+    "tone": "count",
+    "text": "ನಾಲ್ಕು."
+   },
+   {
+    "tone": "count",
+    "text": "ಐದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಆರು."
+   },
+   {
+    "tone": "calm",
+    "text": "ನಿಧಾನಕ್ಕೆ ಕೈಗಳನ್ನ ಕೆಳಗೆ ಇಳಿಸಿ, ನಿಧಾನಕ್ಕೆ ಉಸಿರಾಡಿ."
+   },
+   {
+    "tone": "cheerful",
+    "text": "ಸೂಪರ್, ಚೆನ್ನಾಗಿ ಮಾಡಿದ್ರಿ."
+   }
+  ]
+ },
+ "arm-raises": {
+  "en": [
+   {
+    "tone": "serious",
+    "text": "If your shoulders or neck hurt, do not lift your arms high. Stop if the pain grows."
+   },
+   {
+    "tone": "calm",
+    "text": "Stand straight, with your feet a little apart. You can also sit on a chair."
+   },
+   {
+    "tone": "calm",
+    "text": "Hold two light dumbbells, or two small water bottles. Empty hands are fine too."
+   },
+   {
+    "tone": "calm",
+    "text": "Bend your elbows, and bring your hands up to your shoulders."
+   },
+   {
+    "tone": "calm",
+    "text": "Breathe out, and slowly raise both arms up."
+   },
+   {
+    "tone": "calm",
+    "text": "Breathe in, and bring your hands back to your shoulders."
+   },
+   {
+    "tone": "cheerful",
+    "text": "Now do it eight times with me."
+   },
+   {
+    "tone": "count",
+    "text": "One."
+   },
+   {
+    "tone": "count",
+    "text": "Two."
+   },
+   {
+    "tone": "count",
+    "text": "Three."
+   },
+   {
+    "tone": "count",
+    "text": "Four."
+   },
+   {
+    "tone": "count",
+    "text": "Five."
+   },
+   {
+    "tone": "count",
+    "text": "Six."
+   },
+   {
+    "tone": "count",
+    "text": "Seven."
+   },
+   {
+    "tone": "count",
+    "text": "Eight."
+   },
+   {
+    "tone": "calm",
+    "text": "Slowly lower your arms, and rest."
+   },
+   {
+    "tone": "cheerful",
+    "text": "Well done."
+   }
+  ],
+  "hi": [
+   {
+    "tone": "serious",
+    "text": "अगर कंधों या गर्दन में दर्द हो, तो हाथ बहुत ऊपर न उठाएं। दर्द बढ़े तो रुक जाएं।"
+   },
+   {
+    "tone": "calm",
+    "text": "सीधे खड़े हो जाएं, और पैरों को थोड़ा अलग रखें। आप कुर्सी पर भी बैठ सकते हैं।"
+   },
+   {
+    "tone": "calm",
+    "text": "दो हल्के डंबल पकड़ें, या पानी की दो छोटी बोतलें। खाली हाथ से भी कर सकते हैं।"
+   },
+   {
+    "tone": "calm",
+    "text": "कोहनियों को मोड़ें, और हाथों को कंधों तक लाएं।"
+   },
+   {
+    "tone": "calm",
+    "text": "सांस छोड़ें, और धीरे-धीरे दोनों हाथ ऊपर उठाएं।"
+   },
+   {
+    "tone": "calm",
+    "text": "सांस लें, और हाथों को वापस कंधों तक ले आएं।"
+   },
+   {
+    "tone": "cheerful",
+    "text": "अब मेरे साथ इसे आठ बार करें।"
+   },
+   {
+    "tone": "count",
+    "text": "एक।"
+   },
+   {
+    "tone": "count",
+    "text": "दो।"
+   },
+   {
+    "tone": "count",
+    "text": "तीन।"
+   },
+   {
+    "tone": "count",
+    "text": "चार।"
+   },
+   {
+    "tone": "count",
+    "text": "पांच।"
+   },
+   {
+    "tone": "count",
+    "text": "छह।"
+   },
+   {
+    "tone": "count",
+    "text": "सात।"
+   },
+   {
+    "tone": "count",
+    "text": "आठ।"
+   },
+   {
+    "tone": "calm",
+    "text": "धीरे से हाथ नीचे लाएं, और आराम करें।"
+   },
+   {
+    "tone": "cheerful",
+    "text": "बहुत अच्छा किया।"
+   }
+  ],
+  "kn": [
+   {
+    "tone": "serious",
+    "text": "ಭುಜ ಅಥವಾ ಕುತ್ತಿಗೆ ನೋವು ಇದ್ರೆ, ಕೈಗಳನ್ನ ಜಾಸ್ತಿ ಮೇಲೆ ಎತ್ತಬೇಡಿ. ನೋವು ಜಾಸ್ತಿ ಆದ್ರೆ ನಿಲ್ಲಿಸ್ಬಿಡಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ನೇರವಾಗಿ ನಿಲ್ಲಿ, ಕಾಲುಗಳನ್ನ ಸ್ವಲ್ಪ ದೂರ ಇಟ್ಕೊಳ್ಳಿ. ಬೇಕಿದ್ರೆ ಕುರ್ಚಿ ಮೇಲೂ ಕೂತ್ಕೊಬಹುದು."
+   },
+   {
+    "tone": "calm",
+    "text": "ಹಗುರವಾಗಿರೋ ಎರಡು ಡಂಬಲ್ ಹಿಡ್ಕೊಳ್ಳಿ, ಇಲ್ಲಾಂದ್ರೆ ಎರಡು ಸಣ್ಣ ನೀರಿನ ಬಾಟಲಿ ಹಿಡ್ಕೊಳ್ಳಿ. ಬರೀ ಕೈಯಲ್ಲಿ ಮಾಡಿದ್ರೂ ಸರಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಮೊಣಕೈ ಬಗ್ಗಿಸಿ, ಕೈಗಳನ್ನ ಭುಜದ ಹತ್ರ ತನ್ನಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಉಸಿರು ಬಿಡ್ತಾ, ಎರಡೂ ಕೈಗಳನ್ನ ನಿಧಾನಕ್ಕೆ ಮೇಲೆ ಎತ್ತಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಉಸಿರು ತಗೊಳ್ತಾ, ಕೈಗಳನ್ನ ಮತ್ತೆ ಭುಜದ ಹತ್ರ ತನ್ನಿ."
+   },
+   {
+    "tone": "cheerful",
+    "text": "ಈಗ ನನ್ನ ಜೊತೆ ಎಂಟು ಸಲ ಮಾಡಿ."
+   },
+   {
+    "tone": "count",
+    "text": "ಒಂದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಎರಡು."
+   },
+   {
+    "tone": "count",
+    "text": "ಮೂರು."
+   },
+   {
+    "tone": "count",
+    "text": "ನಾಲ್ಕು."
+   },
+   {
+    "tone": "count",
+    "text": "ಐದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಆರು."
+   },
+   {
+    "tone": "count",
+    "text": "ಏಳು."
+   },
+   {
+    "tone": "count",
+    "text": "ಎಂಟು."
+   },
+   {
+    "tone": "calm",
+    "text": "ನಿಧಾನಕ್ಕೆ ಕೈಗಳನ್ನ ಕೆಳಗೆ ಇಳಿಸಿ, ರೆಸ್ಟ್ ಮಾಡಿ."
+   },
+   {
+    "tone": "cheerful",
+    "text": "ಸೂಪರ್, ಚೆನ್ನಾಗಿ ಮಾಡಿದ್ರಿ."
+   }
+  ]
+ },
+ "marching-in-place": {
+  "en": [
+   {
+    "tone": "serious",
+    "text": "Stand near a wall or a chair, and hold it if you feel unsteady. If your knees or hips hurt, lift your feet only a little."
+   },
+   {
+    "tone": "calm",
+    "text": "Stand straight, and look ahead."
+   },
+   {
+    "tone": "calm",
+    "text": "Lift your right knee, only as high as is easy for you, and put the foot down."
+   },
+   {
+    "tone": "calm",
+    "text": "Now lift your left knee, and put the foot down."
+   },
+   {
+    "tone": "calm",
+    "text": "Swing your arms, as you do when you walk."
+   },
+   {
+    "tone": "warm",
+    "text": "Now do it ten times with me. Each time, lift the right knee, and then the left knee."
+   },
+   {
+    "tone": "count",
+    "text": "One."
+   },
+   {
+    "tone": "count",
+    "text": "Two."
+   },
+   {
+    "tone": "count",
+    "text": "Three."
+   },
+   {
+    "tone": "count",
+    "text": "Four."
+   },
+   {
+    "tone": "count",
+    "text": "Five."
+   },
+   {
+    "tone": "count",
+    "text": "Six."
+   },
+   {
+    "tone": "count",
+    "text": "Seven."
+   },
+   {
+    "tone": "count",
+    "text": "Eight."
+   },
+   {
+    "tone": "count",
+    "text": "Nine."
+   },
+   {
+    "tone": "count",
+    "text": "Ten."
+   },
+   {
+    "tone": "calm",
+    "text": "Stop, and stand still. Breathe gently."
+   },
+   {
+    "tone": "cheerful",
+    "text": "Well done."
+   }
+  ],
+  "hi": [
+   {
+    "tone": "serious",
+    "text": "दीवार या कुर्सी के पास खड़े हो जाएं, और अगर डगमगाएं तो उसे पकड़ लें। अगर घुटनों या कूल्हों में दर्द हो, तो पैर बस थोड़ा सा ही उठाएं।"
+   },
+   {
+    "tone": "calm",
+    "text": "सीधे खड़े हो जाएं, और सामने देखें।"
+   },
+   {
+    "tone": "calm",
+    "text": "दाहिना घुटना उठाएं, जितना आसानी से हो सके उतना ही ऊपर ले जाएं, और पैर नीचे रख दें।"
+   },
+   {
+    "tone": "calm",
+    "text": "अब बायां घुटना उठाएं, और पैर नीचे रख दें।"
+   },
+   {
+    "tone": "calm",
+    "text": "हाथों को ऐसे हिलाएं, जैसे आप चलते समय हिलाते हैं।"
+   },
+   {
+    "tone": "warm",
+    "text": "अब मेरे साथ इसे दस बार करें। हर बार पहले दाहिना घुटना उठाएं, और फिर बायां घुटना।"
+   },
+   {
+    "tone": "count",
+    "text": "एक।"
+   },
+   {
+    "tone": "count",
+    "text": "दो।"
+   },
+   {
+    "tone": "count",
+    "text": "तीन।"
+   },
+   {
+    "tone": "count",
+    "text": "चार।"
+   },
+   {
+    "tone": "count",
+    "text": "पांच।"
+   },
+   {
+    "tone": "count",
+    "text": "छह।"
+   },
+   {
+    "tone": "count",
+    "text": "सात।"
+   },
+   {
+    "tone": "count",
+    "text": "आठ।"
+   },
+   {
+    "tone": "count",
+    "text": "नौ।"
+   },
+   {
+    "tone": "count",
+    "text": "दस।"
+   },
+   {
+    "tone": "calm",
+    "text": "रुक जाएं, और शांत खड़े रहें। धीरे-धीरे सांस लें।"
+   },
+   {
+    "tone": "cheerful",
+    "text": "बहुत बढ़िया।"
+   }
+  ],
+  "kn": [
+   {
+    "tone": "serious",
+    "text": "ಗೋಡೆ ಅಥವಾ ಕುರ್ಚಿ ಹತ್ರ ನಿಂತ್ಕೊಳ್ಳಿ, ಬ್ಯಾಲೆನ್ಸ್ ತಪ್ಪಿದ್ರೆ ಅದನ್ನ ಹಿಡ್ಕೊಳ್ಳಿ. ಮಂಡಿ ಅಥವಾ ಸೊಂಟ ನೋವು ಇದ್ರೆ, ಕಾಲನ್ನ ಸ್ವಲ್ಪ ಮಾತ್ರ ಎತ್ತಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ನೇರವಾಗಿ ನಿಂತ್ಕೊಳ್ಳಿ, ಮುಂದೆ ನೋಡ್ತಾ ಇರಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಬಲ ಮಂಡಿನ ನಿಮಗೆ ಎಷ್ಟು ಸುಲಭ ಅನ್ಸುತ್ತೋ ಅಷ್ಟು ಮಾತ್ರ ಮೇಲೆ ಎತ್ತಿ, ಆಮೇಲೆ ಕಾಲು ಕೆಳಗಿಡಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಈಗ ಎಡ ಮಂಡಿನ ಮೇಲೆ ಎತ್ತಿ, ಆಮೇಲೆ ಕಾಲು ಕೆಳಗಿಡಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ನಡೆಯೋವಾಗ ಆಡಿಸೋ ಹಾಗೆ ಕೈಗಳನ್ನ ಆಡಿಸಿ."
+   },
+   {
+    "tone": "warm",
+    "text": "ಈಗ ನನ್ನ ಜೊತೆ ಹತ್ತು ಸಲ ಮಾಡಿ. ಪ್ರತಿ ಸಲ ಮೊದಲು ಬಲ ಮಂಡಿ ಎತ್ತಿ, ಆಮೇಲೆ ಎಡ ಮಂಡಿ ಎತ್ತಿ."
+   },
+   {
+    "tone": "count",
+    "text": "ಒಂದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಎರಡು."
+   },
+   {
+    "tone": "count",
+    "text": "ಮೂರು."
+   },
+   {
+    "tone": "count",
+    "text": "ನಾಲ್ಕು."
+   },
+   {
+    "tone": "count",
+    "text": "ಐದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಆರು."
+   },
+   {
+    "tone": "count",
+    "text": "ಏಳು."
+   },
+   {
+    "tone": "count",
+    "text": "ಎಂಟು."
+   },
+   {
+    "tone": "count",
+    "text": "ಒಂಬತ್ತು."
+   },
+   {
+    "tone": "count",
+    "text": "ಹತ್ತು."
+   },
+   {
+    "tone": "calm",
+    "text": "ನಿಲ್ಲಿಸಿ, ಅಲ್ಲಾಡದೆ ನಿಂತ್ಕೊಳ್ಳಿ. ನಿಧಾನಕ್ಕೆ ಉಸಿರಾಡಿ."
+   },
+   {
+    "tone": "cheerful",
+    "text": "ತುಂಬಾ ಚೆನ್ನಾಗಿ ಮಾಡಿದ್ರಿ."
+   }
+  ]
+ },
+ "chair-squats": {
+  "en": [
+   {
+    "tone": "serious",
+    "text": "If your knees or hips hurt, go down only a little. If you feel dizzy, sit down and rest."
+   },
+   {
+    "tone": "serious",
+    "text": "Put a strong chair against a wall, so that it does not slide."
+   },
+   {
+    "tone": "calm",
+    "text": "Stand in front of the chair, with your feet a little apart."
+   },
+   {
+    "tone": "calm",
+    "text": "Stretch both arms forward, to keep your balance."
+   },
+   {
+    "tone": "calm",
+    "text": "Push your hips back, and slowly go down, until you just touch the seat."
+   },
+   {
+    "tone": "calm",
+    "text": "Press your feet down, and stand up again."
+   },
+   {
+    "tone": "calm",
+    "text": "Now do it eight times with me. Do not hold your breath."
+   },
+   {
+    "tone": "count",
+    "text": "One."
+   },
+   {
+    "tone": "count",
+    "text": "Two."
+   },
+   {
+    "tone": "count",
+    "text": "Three."
+   },
+   {
+    "tone": "count",
+    "text": "Four."
+   },
+   {
+    "tone": "count",
+    "text": "Five."
+   },
+   {
+    "tone": "count",
+    "text": "Six."
+   },
+   {
+    "tone": "count",
+    "text": "Seven."
+   },
+   {
+    "tone": "count",
+    "text": "Eight."
+   },
+   {
+    "tone": "calm",
+    "text": "Lower your arms, and rest."
+   },
+   {
+    "tone": "cheerful",
+    "text": "Well done."
+   }
+  ],
+  "hi": [
+   {
+    "tone": "serious",
+    "text": "अगर घुटनों या कूल्हों में दर्द हो, तो थोड़ा ही नीचे जाएं। अगर चक्कर आए, तो बैठ कर आराम करें।"
+   },
+   {
+    "tone": "serious",
+    "text": "एक मज़बूत कुर्सी को दीवार से सटाकर रखें, ताकि वह खिसके नहीं।"
+   },
+   {
+    "tone": "calm",
+    "text": "कुर्सी के सामने खड़े हों, और पैर थोड़े अलग रखें।"
+   },
+   {
+    "tone": "calm",
+    "text": "दोनों हाथ आगे की ओर फैलाएं, ताकि आप डगमगाएं नहीं।"
+   },
+   {
+    "tone": "calm",
+    "text": "कूल्हों को पीछे ले जाएं, और धीरे-धीरे नीचे जाएं, जब तक आप कुर्सी को बस छू न लें।"
+   },
+   {
+    "tone": "calm",
+    "text": "पैरों से ज़मीन को दबाएं, और फिर से खड़े हो जाएं।"
+   },
+   {
+    "tone": "calm",
+    "text": "अब मेरे साथ इसे आठ बार करें। सांस न रोकें।"
+   },
+   {
+    "tone": "count",
+    "text": "एक।"
+   },
+   {
+    "tone": "count",
+    "text": "दो।"
+   },
+   {
+    "tone": "count",
+    "text": "तीन।"
+   },
+   {
+    "tone": "count",
+    "text": "चार।"
+   },
+   {
+    "tone": "count",
+    "text": "पांच।"
+   },
+   {
+    "tone": "count",
+    "text": "छह।"
+   },
+   {
+    "tone": "count",
+    "text": "सात।"
+   },
+   {
+    "tone": "count",
+    "text": "आठ।"
+   },
+   {
+    "tone": "calm",
+    "text": "हाथ नीचे करें, और आराम करें।"
+   },
+   {
+    "tone": "cheerful",
+    "text": "बहुत अच्छा किया।"
+   }
+  ],
+  "kn": [
+   {
+    "tone": "serious",
+    "text": "ಮಂಡಿ ಅಥವಾ ಸೊಂಟ ನೋವು ಇದ್ರೆ, ಸ್ವಲ್ಪ ಮಾತ್ರ ಕೆಳಗೆ ಹೋಗಿ. ತಲೆ ತಿರುಗಿದ್ರೆ, ಕೂತ್ಕೊಂಡು ರೆಸ್ಟ್ ಮಾಡಿ."
+   },
+   {
+    "tone": "serious",
+    "text": "ಗಟ್ಟಿಯಾಗಿರೋ ಕುರ್ಚಿನ ಗೋಡೆಗೆ ಒರಗಿಸಿ ಇಡಿ, ಆಗ ಅದು ಜಾರಲ್ಲ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಕುರ್ಚಿ ಮುಂದೆ ನಿಲ್ಲಿ, ಕಾಲುಗಳನ್ನ ಸ್ವಲ್ಪ ದೂರ ಇಟ್ಕೊಳ್ಳಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಬ್ಯಾಲೆನ್ಸ್ ತಪ್ಪದೇ ಇರೋಕೆ, ಎರಡೂ ಕೈಗಳನ್ನ ಮುಂದಕ್ಕೆ ಚಾಚಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಸೊಂಟನ ಹಿಂದಕ್ಕೆ ತಳ್ಳಿ, ಸೀಟ್ ಸ್ವಲ್ಪ ತಾಗೋವರೆಗೂ ನಿಧಾನಕ್ಕೆ ಕೆಳಗೆ ಹೋಗಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಪಾದಗಳನ್ನ ನೆಲಕ್ಕೆ ಒತ್ತಿ, ಮತ್ತೆ ಎದ್ದು ನಿಂತ್ಕೊಳ್ಳಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಈಗ ನನ್ನ ಜೊತೆ ಎಂಟು ಸಲ ಮಾಡಿ. ಉಸಿರು ಹಿಡ್ಕೋಬೇಡಿ."
+   },
+   {
+    "tone": "count",
+    "text": "ಒಂದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಎರಡು."
+   },
+   {
+    "tone": "count",
+    "text": "ಮೂರು."
+   },
+   {
+    "tone": "count",
+    "text": "ನಾಲ್ಕು."
+   },
+   {
+    "tone": "count",
+    "text": "ಐದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಆರು."
+   },
+   {
+    "tone": "count",
+    "text": "ಏಳು."
+   },
+   {
+    "tone": "count",
+    "text": "ಎಂಟು."
+   },
+   {
+    "tone": "calm",
+    "text": "ಕೈಗಳನ್ನ ಕೆಳಗೆ ಇಳಿಸಿ, ರೆಸ್ಟ್ ಮಾಡಿ."
+   },
+   {
+    "tone": "cheerful",
+    "text": "ಸೂಪರ್, ಚೆನ್ನಾಗಿ ಮಾಡಿದ್ರಿ."
+   }
+  ]
+ },
+ "leg-lifts": {
+  "en": [
+   {
+    "tone": "serious",
+    "text": "If your hips or back hurt, or you had a hip operation, ask your doctor before you do this."
+   },
+   {
+    "tone": "calm",
+    "text": "Sit on a mat, and slowly lie down on your right side. Rest on your right elbow."
+   },
+   {
+    "tone": "calm",
+    "text": "Keep both legs straight, one on top of the other."
+   },
+   {
+    "tone": "calm",
+    "text": "Slowly lift your left leg, and bring it down. It does not have to go high."
+   },
+   {
+    "tone": "calm",
+    "text": "Now do it six times with me."
+   },
+   {
+    "tone": "count",
+    "text": "One."
+   },
+   {
+    "tone": "count",
+    "text": "Two."
+   },
+   {
+    "tone": "count",
+    "text": "Three."
+   },
+   {
+    "tone": "count",
+    "text": "Four."
+   },
+   {
+    "tone": "count",
+    "text": "Five."
+   },
+   {
+    "tone": "count",
+    "text": "Six."
+   },
+   {
+    "tone": "calm",
+    "text": "Slowly sit up, and turn to the other side."
+   },
+   {
+    "tone": "calm",
+    "text": "Lie down on your left side. Now lift your right leg, six times."
+   },
+   {
+    "tone": "count",
+    "text": "One."
+   },
+   {
+    "tone": "count",
+    "text": "Two."
+   },
+   {
+    "tone": "count",
+    "text": "Three."
+   },
+   {
+    "tone": "count",
+    "text": "Four."
+   },
+   {
+    "tone": "count",
+    "text": "Five."
+   },
+   {
+    "tone": "count",
+    "text": "Six."
+   },
+   {
+    "tone": "calm",
+    "text": "Slowly sit up, and rest."
+   },
+   {
+    "tone": "cheerful",
+    "text": "Well done."
+   }
+  ],
+  "hi": [
+   {
+    "tone": "serious",
+    "text": "अगर कूल्हे या पीठ में दर्द है, या कूल्हे का ऑपरेशन हुआ है, तो यह करने से पहले अपने डॉक्टर से पूछ लें।"
+   },
+   {
+    "tone": "calm",
+    "text": "चटाई पर बैठें, और धीरे-धीरे दाईं करवट लेट जाएं। दाईं कोहनी पर सहारा लें।"
+   },
+   {
+    "tone": "calm",
+    "text": "दोनों पैर सीधे रखें, एक पैर दूसरे के ऊपर रखें।"
+   },
+   {
+    "tone": "calm",
+    "text": "धीरे-धीरे बायां पैर उठाएं, और नीचे लाएं। इसे बहुत ऊपर ले जाने की ज़रूरत नहीं है।"
+   },
+   {
+    "tone": "calm",
+    "text": "अब मेरे साथ इसे छह बार करें।"
+   },
+   {
+    "tone": "count",
+    "text": "एक।"
+   },
+   {
+    "tone": "count",
+    "text": "दो।"
+   },
+   {
+    "tone": "count",
+    "text": "तीन।"
+   },
+   {
+    "tone": "count",
+    "text": "चार।"
+   },
+   {
+    "tone": "count",
+    "text": "पांच।"
+   },
+   {
+    "tone": "count",
+    "text": "छह।"
+   },
+   {
+    "tone": "calm",
+    "text": "धीरे-धीरे उठकर बैठें, और दूसरी तरफ घूम जाएं।"
+   },
+   {
+    "tone": "calm",
+    "text": "बाईं करवट लेट जाएं। अब दायां पैर उठाएं, छह बार।"
+   },
+   {
+    "tone": "count",
+    "text": "एक।"
+   },
+   {
+    "tone": "count",
+    "text": "दो।"
+   },
+   {
+    "tone": "count",
+    "text": "तीन।"
+   },
+   {
+    "tone": "count",
+    "text": "चार।"
+   },
+   {
+    "tone": "count",
+    "text": "पांच।"
+   },
+   {
+    "tone": "count",
+    "text": "छह।"
+   },
+   {
+    "tone": "calm",
+    "text": "धीरे-धीरे उठकर बैठें, और आराम करें।"
+   },
+   {
+    "tone": "cheerful",
+    "text": "बहुत अच्छा किया।"
+   }
+  ],
+  "kn": [
+   {
+    "tone": "serious",
+    "text": "ಸೊಂಟ ಅಥವಾ ಬೆನ್ನು ನೋವು ಇದ್ರೆ, ಇಲ್ಲಾ ಸೊಂಟದ ಆಪರೇಷನ್ ಆಗಿದ್ರೆ, ಇದನ್ನ ಮಾಡೋಕೆ ಮುಂಚೆ ಡಾಕ್ಟರ್ ಹತ್ರ ಕೇಳಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಚಾಪೆ ಮೇಲೆ ಕೂತ್ಕೊಂಡು, ನಿಧಾನಕ್ಕೆ ಬಲಗಡೆ ಮಗ್ಗುಲಾಗಿ ಮಲ್ಕೊಳ್ಳಿ. ಬಲ ಮೊಣಕೈ ಮೇಲೆ ಒರಗಿಕೊಳ್ಳಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಎರಡೂ ಕಾಲು ನೇರವಾಗಿ ಇಟ್ಕೊಳ್ಳಿ, ಒಂದರ ಮೇಲೆ ಒಂದು ಇರ್ಲಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಎಡಗಾಲನ್ನ ನಿಧಾನಕ್ಕೆ ಮೇಲೆ ಎತ್ತಿ, ಆಮೇಲೆ ಕೆಳಗೆ ಇಳಿಸಿ. ಜಾಸ್ತಿ ಮೇಲೆ ಎತ್ತೋದು ಬೇಡ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಈಗ ನನ್ನ ಜೊತೆ ಆರು ಸಲ ಮಾಡಿ."
+   },
+   {
+    "tone": "count",
+    "text": "ಒಂದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಎರಡು."
+   },
+   {
+    "tone": "count",
+    "text": "ಮೂರು."
+   },
+   {
+    "tone": "count",
+    "text": "ನಾಲ್ಕು."
+   },
+   {
+    "tone": "count",
+    "text": "ಐದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಆರು."
+   },
+   {
+    "tone": "calm",
+    "text": "ನಿಧಾನಕ್ಕೆ ಎದ್ದು ಕೂತ್ಕೊಂಡು, ಇನ್ನೊಂದು ಕಡೆ ತಿರುಗಿ."
+   },
+   {
+    "tone": "calm",
+    "text": "ಎಡಗಡೆ ಮಗ್ಗುಲಾಗಿ ಮಲ್ಕೊಳ್ಳಿ. ಈಗ ಬಲಗಾಲನ್ನ ಮೇಲೆ ಎತ್ತಿ, ಆರು ಸಲ."
+   },
+   {
+    "tone": "count",
+    "text": "ಒಂದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಎರಡು."
+   },
+   {
+    "tone": "count",
+    "text": "ಮೂರು."
+   },
+   {
+    "tone": "count",
+    "text": "ನಾಲ್ಕು."
+   },
+   {
+    "tone": "count",
+    "text": "ಐದು."
+   },
+   {
+    "tone": "count",
+    "text": "ಆರು."
+   },
+   {
+    "tone": "calm",
+    "text": "ನಿಧಾನಕ್ಕೆ ಎದ್ದು ಕೂತ್ಕೊಂಡು, ರೆಸ್ಟ್ ಮಾಡಿ."
+   },
+   {
+    "tone": "cheerful",
+    "text": "ಸೂಪರ್, ಚೆನ್ನಾಗಿ ಮಾಡಿದ್ರಿ."
+   }
+  ]
  }
 }

@@ -1,5 +1,6 @@
 import { SarvamAIClient, SarvamAIError } from "sarvamai";
 import { INTENTS, PERIODS, type Entry, type Heard } from "./conversation";
+import { GUIDES } from "./guides";
 import { ACTIVITIES, type Activity, type Lang } from "./types";
 
 // Server only. The key must never reach the browser.
@@ -63,12 +64,14 @@ intent, choose one:
 - help: anything else.
 
 entries: one per activity, only for log, correct and start, else [].
-- activity: walk, yoga, badminton, table_tennis, cycling or other.
+- activity: walk, yoga, badminton, table_tennis, cycling, exercise or other. exercise is a workout such as squats, arm raises, leg lifts, stretching, push-ups or skipping, or when they only say exercise. Farm work and house work are other.
 - minutes: a number only if a time was spoken, else null. An hour is 60, half an hour 30, one and a half hours 90. Steps and kilometres are not minutes.
 - day: yesterday only if they say so, else today.
 - note: for other, two or three words for the activity in their own language, else "".
 activity: for time, the activity only if this sentence names it, else null.
-period: for time, today, yesterday, week or all. Use today if they don't say.`;
+period: for time, today, yesterday, week or all. Use today if they don't say.
+guide: the id of the one guided video below that this sentence names or describes, in any language or by its Sanskrit name, else null. "Let us do Surya Namaskar now" is start with guide sun-salutation. "Show me", "open" or "how to do" a video below, or only its name, is videos with its guide. Marching on the spot in any words is marching-in-place, and lifting the arms or dumbbells is arm-raises. Never guess: null for only yoga, exercise or walking, for a pose or exercise not below, and for "yes".
+${GUIDES.map((g) => `- ${g.id}: ${Object.values(g.name).join(", ")}`).join("\n")}`;
 
 /** What the model returns. `unwell` is asked separately, because "I walked, and now my chest hurts" is also a log. */
 type Raw = Omit<Heard, "text"> & { unwell: boolean };
@@ -85,6 +88,7 @@ const EXAMPLES: [string, Raw, Turn?][] = [
   ],
   ["मैं 15 मिनट टहलने जा रही हूँ", { unwell: false, intent: "start", entries: [{ activity: "walk", minutes: 15, day: "today", note: "" }], activity: null, period: "today" }],
   ["ಈ ವಾರ ಎಷ್ಟು ಹೊತ್ತು ಯೋಗ ಮಾಡಿದ್ದೀನಿ?", { unwell: false, intent: "time", entries: [], activity: "yoga", period: "week" }],
+  ["ಈಗ ತ್ರಿಕೋಣಾಸನ ಮಾಡೋಣ", { unwell: false, intent: "start", entries: [{ activity: "yoga", minutes: null, day: "today", note: "" }], activity: null, period: "today", guide: "triangle-pose" }],
   ["आज कितने मिनट हुए?", { unwell: false, intent: "time", entries: [], activity: null, period: "today" }],
 ];
 
@@ -108,6 +112,7 @@ const SCHEMA = object({
   },
   activity: { type: ["string", "null"], enum: [...ACTIVITIES, null] },
   period: { type: "string", enum: PERIODS },
+  guide: { type: ["string", "null"], enum: [...GUIDES.map((g) => g.id), null] },
 });
 
 function ask(text: string, history: Turn[]): string {
@@ -115,27 +120,31 @@ function ask(text: string, history: Turn[]): string {
   return `${before && `Earlier:\n${before}\n`}Sort this sentence: ${text}`;
 }
 
+/** Sarvam-105B misses some Hindi and Kannada video names. It knows the English ones. */
+const englishNames = (text: string) =>
+  GUIDES.reduce((said, { name }) => said.replaceAll(name.hi, name.en).replaceAll(name.kn, name.en), text);
+
 /** Sarvam-105B: works out what the person meant. `history` lets "no, 20 minutes" make sense. */
 export async function understand(text: string, history: Turn[]): Promise<Heard> {
   const send = () => sarvam().chat.completionsV2(
     {
       model: "sarvam-105b",
       temperature: 0,
-      max_tokens: 1000,
-      stop: ["\n"],
+      max_tokens: 600,
+      stop: ["\n\n"],
       messages: [
         { role: "system", content: SYSTEM },
         ...EXAMPLES.flatMap(([said, meant, after]) => [
           { role: "user" as const, content: ask(said, after ? [after] : []) },
-          { role: "assistant" as const, content: JSON.stringify(meant) },
+          { role: "assistant" as const, content: JSON.stringify({ ...meant, guide: meant.guide ?? null }) },
         ]),
-        { role: "user", content: ask(text, history) },
+        { role: "user", content: ask(englishNames(text), history) },
       ],
       response_format: { type: "json_schema", json_schema: { name: "kadam", strict: true, schema: SCHEMA } },
     },
     LIMITS,
   );
-  // About one reply in four is "{" and then only blank lines. `stop` ends those at once, and asking again works.
+  // A reply can be one line or many. Some are "{" and then only blank lines. `stop` ends those, and asking again works.
   let reply = "";
   for (let i = 0; i < 5 && !reply.endsWith("}"); i++) reply = (await send()).choices[0].message.content ?? "";
   return check(text, JSON.parse(reply));
@@ -163,6 +172,7 @@ function check(text: string, raw: Raw): Heard {
     // "How much did I do?" sometimes comes back as something else, which would hide everything they did.
     activity: known(raw.activity) && raw.activity !== "other" ? raw.activity : null,
     period: PERIODS.includes(raw.period) ? raw.period : "today",
+    guide: GUIDES.find((g) => g.id === raw.guide)?.id ?? null,
   };
 }
 

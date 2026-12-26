@@ -8,11 +8,11 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from common import OUT, client, load_poses, pick
+from common import COUNTS, OUT, client, load_poses, pick
 
 TONES = ["warm", "calm", "cheerful", "serious"]
 TONE_RULE = "Choose one tone per line: warm for getting ready, calm for movement, holding and breathing, cheerful for praise, serious only for safety warnings. Put the tone only in the tone field."
-WHO = "You prepare spoken yoga instructions for people aged 45 to 70 in Indian villages and small towns, who listen while moving. Keep left, right, inhale and exhale exactly as given. Keep the exact meaning of every line. Do not add or drop anything. "
+WHO = "You prepare spoken yoga and exercise instructions for people aged 45 to 70 in Indian villages and small towns, who listen while moving. Keep left, right, inhale and exhale exactly as given. Keep the exact meaning of every line. Do not add or drop anything. "
 
 # The request sits in the user turn: with it only in the system prompt, the model answered in English.
 LANGUAGES = {
@@ -54,7 +54,8 @@ def numbered(values):
 
 def write(pose, code):
     lang = LANGUAGES[code]
-    english = [line[0] for line in poses[pose]["lines"]]
+    lines = [line[0] for line in poses[pose]["lines"]]
+    english = [line for line in lines if line not in COUNTS["en"]]
     keys = list(numbered(english))
     line = {
         "type": "object",
@@ -97,7 +98,8 @@ def write(pose, code):
             if not said["text"].strip() or re.search(lang["wrong_script"], said["text"]) or (code == "en" and said["text"] != asked)
         ]
         if not bad:
-            return script
+            written = iter(script)
+            return [{"tone": "count", "text": COUNTS[code][COUNTS["en"].index(x)]} if x in COUNTS["en"] else next(written) for x in lines]
         problem = f"lines {bad} failed the checks"
     raise SystemExit(f"{pose} {code}: {problem}")
 

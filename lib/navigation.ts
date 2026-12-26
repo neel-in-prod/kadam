@@ -1,8 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { Guide } from "./guides";
 
-export type Screen = "" | "settings" | "yesterday";
+export type Screen = "" | "settings" | "yesterday" | "explore" | Guide["id"];
 
 function subscribe(listener: () => void) {
   window.addEventListener("popstate", listener);
