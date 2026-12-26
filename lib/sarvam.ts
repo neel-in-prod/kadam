@@ -29,10 +29,9 @@ export async function speak(text: string, lang: Lang): Promise<Buffer> {
     {
       text,
       language_code: LANGUAGE[lang],
-      model: "bulbul:v4-flash",
+      model: "bulbul:v4-pro",
       speaker: VOICE[lang],
       pace: 0.95,
-      temperature: 0.6,
       output_audio_codec: "mp3",
     },
     LIMITS,
