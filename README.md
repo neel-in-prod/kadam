@@ -6,7 +6,7 @@ Kadam is a free activity diary for moms and pops in India's villages and small t
 
 Built for the Sarvam Year-End Hackathon, December 2026.
 
-> **Status:** Day 1 is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Data stays on the phone. Voice, groups and guided moves are planned.
+> **Status:** Day 1 is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Data stays on the phone. The code that makes the guided yoga videos and voices is in [`guides/`](guides/), but the app does not play them yet. Voice in the app and groups are planned.
 
 ## What it does, and will do
 
@@ -18,13 +18,24 @@ Built for the Sarvam Year-End Hackathon, December 2026.
 - **Groups are optional.** Find one nearby or join through an organiser's link.
 - **Learn** guides people through 5 gentle moves, with drawings and a voice in English, Hindi or Kannada.
 
-## How it will use Sarvam
+## How it uses Sarvam
+
+**Working now, in [`guides/`](guides/):** code that makes the guided yoga videos.
+
+| Product | Job |
+| --- | --- |
+| Document AI | Reads the yoga manual we start from |
+| Sarvam-105B (chat) | Writes the scripts in Hindi and Kannada from our English steps |
+| Bulbul (text to speech) | Speaks the guides in English, Hindi and Kannada |
+| Saaras (speech to text) | Checks that each recording says what the script says |
+
+**Planned, inside the app:**
 
 | Product | Job |
 | --- | --- |
 | Saaras (speech to text) | Understands spoken Hindi and Kannada |
-| Sarvam-105B (chat) | Turns a sentence into activity entries, which the person confirms. Writes the guided-move scripts in Hindi and Kannada from our English steps |
-| Bulbul (text to speech) | Reads screens and confirmations aloud, and speaks the guided moves |
+| Sarvam-105B (chat) | Turns a sentence into activity entries, which the person confirms |
+| Bulbul (text to speech) | Reads screens and confirmations aloud |
 | Mayura (translation) | Translates group announcements |
 
 Tapping, streaks and groups are designed to work even when voice is unavailable.
