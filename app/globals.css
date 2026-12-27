@@ -457,14 +457,106 @@ html {
 
 /* Community */
 
-.soon {
+.no-board {
   display: grid;
   justify-items: center;
-  gap: 8px;
+  gap: 16px;
   margin: auto 0;
+  text-align: center;
+}
+
+.no-board svg {
   color: var(--rest);
+}
+
+.my-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+
+.my-place > p {
+  flex: 1 1 9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.my-place strong {
+  display: block;
+  color: var(--ink);
   font-size: 1.2rem;
+}
+
+.ranks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.rank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 64px;
+  padding: 8px 12px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.rank[data-me] {
+  border-color: var(--main);
+  background: #dcebdf;
+}
+
+.place {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  min-width: 2em;
+  height: 2em;
+  border-radius: 1em;
+  font-weight: 700;
+}
+
+.place[data-top] {
+  background: var(--voice);
+}
+
+.rank-name {
+  flex: 1 1 5rem;
+  min-width: 0;
   font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.rank small {
+  color: var(--rest);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+/* One line, however many groups are shared */
+.rank-name small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rank-streak {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--main);
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 
 .with-icon {
@@ -847,6 +939,20 @@ html {
   padding: 8px;
   border: 2px solid var(--rest);
   background: var(--card);
+}
+
+/* Each button as wide as its words need, so a long one keeps its icon */
+.by-words {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.by-words button {
+  flex: 1 1 auto;
+}
+
+.by-words svg {
+  flex-shrink: 0;
 }
 
 .switch [aria-pressed="true"] {

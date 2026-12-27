@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Heard } from "../../lib/conversation";
 import type { Lang, State } from "../../lib/types";
 import { messages } from "../../messages";
+import { community } from "../../messages/community";
 import { replyText } from "../../messages/replies";
 
 // Sarvam is replaced here, so these are free. npm run test:voice checks the real one.
@@ -218,4 +219,32 @@ test("the server refuses wrong requests and never speaks free text", async ({ re
   expect((await request.get(`/api/speak?lang=en&say=${encodeURIComponent('{"key":"hello","text":"Buy now"}')}`)).status()).toBe(502); // no key in tests
   expect((await request.get("/api/speak?lang=en&say=Buy+now")).status()).toBe(400);
   expect((await request.post("/api/voice", { multipart: { lang: "en" } })).status()).toBe(400);
+});
+
+for (const lang of ["en", "hi", "kn"] as const) {
+  test(`${lang}: asking for my rank opens the leaderboard and says it`, async ({ page }) => {
+    const { spoken } = await open(page, [{ ...nothing, text: "What is my rank?", intent: "leaderboard" }], { lang });
+    const person = (name: string, streak: number, place: number, me = false) => ({ id: name, name, streak, place, me, groups: ["Walkers"] });
+    await page.route("**/api/leaderboard", (route) => route.fulfill({ json: [person("Ramesh", 9, 1), person("Savitri", 4, 2, true), person("Meena", 1, 3)] }));
+    await page.route("**/api/me", (route) => route.fulfill({ json: { inGroup: true, news: false } }));
+    await page.evaluate(() => localStorage.setItem("kadam.inGroup", "1"));
+    const say = page.waitForRequest("**/api/speak?*");
+    await speak(page);
+    await expect(page.locator(".rank")).toHaveCount(3);
+    await expect(page.getByText(community[lang].place(2, 3))).toBeVisible();
+    expect(JSON.parse(new URL((await say).url()).searchParams.get("say")!)).toEqual({ key: "leaderboard", place: 2, count: 3 });
+    expect(spoken).toEqual(["leaderboard"]);
+    await page.goBack();
+    await expect(mic(page)).toBeVisible();
+  });
+}
+
+test("asking for the leaderboard without a group explains it, and sends nothing about the person", async ({ page }) => {
+  const { spoken } = await open(page, [{ ...nothing, text: "Show me the leaderboard", intent: "leaderboard" }]);
+  let asked = false;
+  await page.route("**/api/leaderboard", (route) => ((asked = true), route.abort()));
+  await speak(page);
+  await expect(page.getByText(community.en.boardEmpty)).toBeVisible();
+  await expect.poll(() => spoken).toEqual(["leaderboard"]);
+  expect(asked).toBe(false);
 });

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { answer, type Heard, type Say } from "@/lib/conversation";
+import { loadLeaderboard } from "@/lib/communityClient";
+import { answer, type Heard, type Say, type Standing } from "@/lib/conversation";
 import { openScreen } from "@/lib/navigation";
 import { recordSpeech, speakAloud, stopSpeaking, wakeSound } from "@/lib/sound";
-import { greetOnce, update } from "@/lib/store";
+import { greetOnce, read, update } from "@/lib/store";
 import type { State } from "@/lib/types";
 import type { Messages } from "@/messages";
 import { replyText } from "@/messages/replies";
@@ -92,11 +93,19 @@ export function Voice({ state, today, t }: Props) {
       return response.json();
     }
 
+    /** If it can't be loaded, the leaderboard still opens, and says why. */
+    async function findStanding(): Promise<Standing | undefined> {
+      const people = await loadLeaderboard(read()!, today).catch(() => null);
+      return people ? { place: people.find((p) => p.me)?.place ?? null, count: people.length } : undefined;
+    }
+
     /** Does what was asked and replies. True if Kadam asked something back. */
     async function respond(heard: Heard): Promise<boolean> {
+      const standing = heard.intent === "leaderboard" ? await findStanding() : undefined;
+      if (cancelled()) return false;
       let result: ReturnType<typeof answer>;
       update((latest) => {
-        result = answer(latest, heard, lastAdded.current, today, Date.now());
+        result = answer(latest, heard, lastAdded.current, today, Date.now(), standing);
         return result.change;
       });
       const { say: what, ask, open } = result!;

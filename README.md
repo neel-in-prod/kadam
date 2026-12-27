@@ -8,7 +8,7 @@ Kadam is a free activity diary for moms and pops in India's villages and small t
 
 Built for the Sarvam Year-End Hackathon, December 2026.
 
-> **Status:** The personal app is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all three languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. **Community** has groups with a chat that everyone reads in their own language.
+> **Status:** The personal app is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all three languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. **Community** has groups with a chat that everyone reads in their own language, and a leaderboard ranked by streak.
 
 ## See the app
 
@@ -73,7 +73,7 @@ The whole app, its voice and its videos work in Hindi, English and Kannada. You 
 - **Kadam replies aloud,** says exactly what it added, and takes "no, 20 minutes" as a correction.
 - **Groups are optional.** Create one, ask to join a public one, or open a link from its admin, who accepts each person. Members see each other's minutes for today.
 - **A chat for every language.** Type or speak a message, and each person reads it in the language they use Kadam in. The original is one tap away.
-- **A leaderboard** is planned.
+- **A leaderboard** ranks everyone in your groups by their current streak. Equal streaks share a place, and nobody is shown as last.
 - **Explore** has 15 yoga poses and 6 gentle exercises for older people, each an animated video with a voice in English, Hindi or Kannada. Finishing one adds its minutes to your day.
 - **Ask for a guided video.** "Let us do Surya Namaskar now" opens it, and it plays when you tap Start. "Tell me an exercise for my knees" opens a suggestion from a fixed list. If you mention pain, Kadam tells you to rest and see a doctor instead.
 

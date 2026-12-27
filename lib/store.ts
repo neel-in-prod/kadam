@@ -9,7 +9,7 @@ const listeners = new Set<() => void>();
 let cachedText: string | null = null;
 let cachedState: State | null = null;
 
-function read(): State | null {
+export function read(): State | null {
   const text = localStorage.getItem(KEY);
   if (text !== cachedText) {
     cachedText = text;

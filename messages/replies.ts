@@ -1,6 +1,7 @@
 import type { Entry, Part, Say } from "@/lib/conversation";
 import { GUIDES, type Guide } from "@/lib/guides";
 import type { Activity, Lang } from "@/lib/types";
+import { community } from "./community";
 
 // What Kadam says aloud. Everyday speech, so it differs from the labels in index.ts.
 // Drafts. A native speaker of Hindi and of Kannada must review these before launch.
@@ -71,6 +72,14 @@ const en: Sayer = {
   undone: () => "Okay, I've removed it.",
   nothingToUndo: () => "I haven't added anything just now. You can tap Undo under a picture.",
   yesterdayScreen: () => "Tap what you did yesterday.",
+  leaderboard: ({ place, count }) =>
+    count === null || (place && count === 1)
+      ? "Here is the leaderboard."
+      : !count
+        ? "The leaderboard shows the people in your groups. First join a group, or create your own."
+        : place
+          ? `${community.en.place(place, count)} on the leaderboard.`
+          : "Here is the leaderboard. Do an activity today, and you will get a place.",
   settingsScreen: () => "Here you can change your name, activities and daily goal.",
   guide: ({ guide }) => `Here is ${guideName(guide, "en")}. Tap Start when you are ready.`,
   try: ({ part }) => `For ${PART.en[part]}, try this. Tap Start when you are ready.`,
@@ -123,6 +132,14 @@ const hi: Sayer = {
   undone: () => "ठीक है, हटा दिया है।",
   nothingToUndo: () => "अभी मैंने कुछ नहीं जोड़ा है। तस्वीर के नीचे वापस लें दबा सकते हैं।",
   yesterdayScreen: () => "कल जो किया था, उस तस्वीर को दबाइए।",
+  leaderboard: ({ place, count }) =>
+    count === null || (place && count === 1)
+      ? "लीडरबोर्ड यहाँ है।"
+      : !count
+        ? "लीडरबोर्ड में आपके ग्रुप के लोग दिखते हैं। पहले किसी ग्रुप में जुड़िए या अपना बनाइए।"
+        : place
+          ? `लीडरबोर्ड में ${count} लोगों में आप ${place} नंबर पर हैं।`
+          : "लीडरबोर्ड यहाँ है। आज कुछ कीजिए, तो आपका भी नंबर आएगा।",
   settingsScreen: () => "यहाँ आप अपना नाम, काम और रोज़ का लक्ष्य बदल सकते हैं।",
   guide: ({ guide }) => `${guideName(guide, "hi")} खुल गया है। तैयार हों, तो शुरू करें दबाइए।`,
   try: ({ part }) => `${PART.hi[part]} के लिए यह कीजिए। तैयार हों, तो शुरू करें दबाइए।`,
@@ -175,6 +192,14 @@ const kn: Sayer = {
   undone: () => "ಸರಿ, ತೆಗೆದು ಹಾಕಿದ್ದೀನಿ.",
   nothingToUndo: () => "ಈಗ ನಾನು ಏನೂ ಸೇರಿಸಿಲ್ಲ. ಚಿತ್ರದ ಕೆಳಗೆ ರದ್ದು ಮಾಡಿ ಒತ್ತಬಹುದು.",
   yesterdayScreen: () => "ನಿನ್ನೆ ಏನ್ ಮಾಡಿದ್ರೋ, ಆ ಚಿತ್ರ ಒತ್ತಿ.",
+  leaderboard: ({ place, count }) =>
+    count === null || (place && count === 1)
+      ? "ಲೀಡರ್‌ಬೋರ್ಡ್ ಇಲ್ಲಿದೆ."
+      : !count
+        ? "ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಗ್ರೂಪ್‌ನವರು ಕಾಣ್ತಾರೆ. ಮೊದಲು ಒಂದು ಗ್ರೂಪ್‌ಗೆ ಸೇರಿ, ಅಥವಾ ನೀವೇ ಮಾಡಿ."
+        : place
+          ? `ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ${count} ಜನರಲ್ಲಿ ನಿಮ್ಮ ಸ್ಥಾನ ${place}.`
+          : "ಲೀಡರ್‌ಬೋರ್ಡ್ ಇಲ್ಲಿದೆ. ಇವತ್ತು ಏನಾದ್ರೂ ಮಾಡಿ, ನಿಮಗೂ ಒಂದು ಸ್ಥಾನ ಸಿಗುತ್ತೆ.",
   settingsScreen: () => "ಇಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರು, ಚಟುವಟಿಕೆ, ದಿನದ ಗುರಿ ಬದಲಾಯಿಸಬಹುದು.",
   guide: ({ guide }) => `${guideName(guide, "kn")} ಇಲ್ಲಿದೆ. ರೆಡಿ ಆದ್ಮೇಲೆ, ಶುರು ಮಾಡಿ ಅನ್ನೋದನ್ನ ಒತ್ತಿ.`,
   try: ({ part }) => `${PART.kn[part]} ಇದನ್ನ ಮಾಡಿ ನೋಡಿ. ರೆಡಿ ಆದ್ಮೇಲೆ, ಶುರು ಮಾಡಿ ಅನ್ನೋದನ್ನ ಒತ್ತಿ.`,

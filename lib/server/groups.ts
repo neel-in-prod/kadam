@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import {
-  isForeign, MAX_GROUPS, MAX_MEMBERS, MESSAGE_LENGTH, MIN_MEMBERS, NAME_LENGTH, PAGE,
-  type GroupAction, type GroupCard, type GroupDetails, type Member, type Message, type NewGroup, type Person, type Report, type Status,
+  isForeign, MAX_GROUPS, MAX_MEMBERS, MESSAGE_LENGTH, MIN_MEMBERS, NAME_LENGTH, PAGE, rank,
+  type Fellow, type GroupAction, type GroupCard, type GroupDetails, type Member, type Message, type NewGroup, type Person, type Ranked, type Report, type Status,
 } from "@/lib/community";
 import { todayInIndia } from "@/lib/streak";
 import { ACTIVITIES, type Lang } from "@/lib/types";
@@ -91,6 +91,21 @@ export async function groupDetails(me: string | undefined, key: string): Promise
       },
     }),
   };
+}
+
+/** Everyone in this person's groups, once each, ranked by streak. */
+export async function leaderboard(me: string): Promise<Ranked[]> {
+  const people = await query<Fellow>(
+    `select p.id, p.name, case when p.streak_ends >= $2 then p.streak else 0 end as streak,
+       json_agg(g.name order by g.name) as groups, p.id = $1 as me
+     from members mine
+     join members m on m.group_id = mine.group_id and m.status = 'member'
+     join people p on p.id = m.person_id
+     join groups g on g.id = m.group_id
+     where mine.person_id = $1 and mine.status = 'member' group by p.id`,
+    [me, todayInIndia()],
+  );
+  return rank(people);
 }
 
 export function readNewGroup(value: Record<string, unknown>): NewGroup {

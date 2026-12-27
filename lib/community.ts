@@ -9,8 +9,13 @@ export const MESSAGE_LENGTH = 500;
 /** Messages loaded at a time. Only the newest page is translated without asking. */
 export const PAGE = 30;
 
-/** What the group sees about someone, sent from their phone. `date` stops yesterday's minutes counting as today's. */
-export type Profile = { name: string; lang: Lang; goal: number; minutes: number; date: string };
+/**
+ * What the group sees about someone, sent from their phone. `date` stops yesterday's minutes counting as today's,
+ * and `streakEnds` stops a streak from outliving its last day when the phone is never opened again.
+ */
+export type Profile = {
+  name: string; lang: Lang; goal: number; minutes: number; date: string; streak: number; streakEnds: string;
+};
 
 export type NewGroup = { name: string; activity: Activity; area: string; max: number; public: boolean };
 
@@ -27,6 +32,10 @@ export type GroupCard = NewGroup & {
 
 export type Person = { id: string; name: string };
 export type Member = Person & { minutes: number; goal: number; admin: boolean; me: boolean };
+/** Someone in at least one of the reader's groups. `groups` names the ones they share. */
+export type Fellow = Person & { streak: number; groups: string[]; me: boolean };
+/** Without a streak there is no place, so nobody is shown as last. */
+export type Ranked = Fellow & { place?: number };
 export type Report = { id: number; text: string; by: Person };
 
 export type GroupDetails = GroupCard & {
@@ -55,6 +64,13 @@ export type GroupAction = "ask" | "leave" | "accept" | "decline" | "remove" | "b
 /** Why the server said no. Each has a sentence in messages/community.ts. */
 export const PROBLEMS = ["full", "tooMany", "blocked", "gone", "handOverFirst", "dailyLimit", "invalid", "server"] as const;
 export type Problem = (typeof PROBLEMS)[number];
+
+/** Longest streak first. Equal streaks share a place, and the next one is skipped: 3rd, 3rd, 5th. */
+export function rank(people: Fellow[]): Ranked[] {
+  return people
+    .toSorted((a, b) => b.streak - a.streak || a.name.localeCompare(b.name))
+    .map((p) => (p.streak ? { ...p, place: 1 + people.filter((other) => other.streak > p.streak).length } : p));
+}
 
 /** True if the reader may need a translation. Hindi typed in English letters counts, so the sender's language matters. */
 export function isForeign(text: string, sender: Lang, reader: Lang): boolean {

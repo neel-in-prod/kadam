@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { Guide } from "./guides";
 
-export type Screen = "" | "settings" | "yesterday" | "explore" | "community" | "new-group" | `group=${string}` | Guide["id"];
+export type Screen = "" | "settings" | "yesterday" | "explore" | "community" | "leaderboard" | "new-group" | `group=${string}` | Guide["id"];
 
 function subscribe(listener: () => void) {
   window.addEventListener("popstate", listener);

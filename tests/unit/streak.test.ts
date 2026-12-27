@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  activeDays, addDays, addLog, clock, elapsed, minutesOn, pauseOrResume, removeLatest, streakStatus, timerLog, todayInIndia, weekStart,
+  activeDays, addDays, addLog, clock, elapsed, minutesOn, pauseOrResume, removeLatest, streakEnds, streakStatus, timerLog, todayInIndia, weekStart,
 } from "@/lib/streak";
 import type { Activity, Log } from "@/lib/types";
 
@@ -146,5 +146,19 @@ describe("timer", () => {
 
   it("shows minutes and seconds, and hours when needed", () => {
     expect([-5000, 0, 65_000, 3_600_000].map(clock)).toEqual(["0:00", "0:00", "1:05", "1:00:00"]);
+  });
+});
+
+describe("the last day of a streak", () => {
+  it("is this Sunday until the week has 4 active days, then next Sunday", () => {
+    expect(streakEnds(days(MON, 3), FRI)).toBe("2026-12-27");
+    expect(streakEnds(days(MON, 4), FRI)).toBe("2027-01-03");
+  });
+
+  it("matches the streak the phone would show, day by day", () => {
+    for (const logs of [days(MON, 3), days(MON, 4), [log(FRI)], [...days("2026-12-14", 5), log(MON)]]) {
+      const last = streakEnds(logs, FRI);
+      for (let day = FRI; day < "2027-01-20"; day = addDays(day, 1)) expect(dayStreak(logs, day) > 0, day).toBe(day <= last);
+    }
   });
 });

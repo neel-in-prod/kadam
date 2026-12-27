@@ -69,6 +69,12 @@ export function streakStatus(logs: Log[], today: string): { streak: number; best
   return { streak, best, needed: atRisk ? missing : 0 };
 }
 
+/** The last day the streak lasts without another active day. */
+export function streakEnds(logs: Log[], today: string): string {
+  const start = weekStart(today);
+  return addDays(start, streakStatus(logs, addDays(start, 7)).streak ? 13 : 6);
+}
+
 export function minutesOn(logs: Log[], date: string, activity?: Activity): number {
   return logs
     .filter((l) => l.date === date && (!activity || l.activity === activity))

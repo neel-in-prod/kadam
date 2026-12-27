@@ -101,12 +101,96 @@ test("the tabs are pictures with names for screen readers, and Back always retur
   expect(await tabs.allInnerTexts()).toEqual(["", "", ""]);
   await tabs.nth(1).tap();
   await page.getByRole("button", { name: "Leaderboard" }).tap();
-  await expect(page.getByText("Coming soon")).toBeVisible();
+  await expect(page.getByText(community.en.boardEmpty)).toBeVisible();
   await settle(page);
   await tabs.nth(2).tap();
   await expect(page.getByRole("heading", { name: "Explore" })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("heading", { name: messages.en.greeting("Savitri") })).toBeVisible();
+});
+
+/** Joins and is accepted through the server, to fill a group quickly. */
+async function addMember(browser: Browser, admin: Page, id: string, invite: string, name: string, streak: number, streakEnds = todayInIndia()) {
+  const { request } = await browser.newContext({ baseURL: "http://localhost:3210" });
+  const profile = { name, lang: "en", goal: 20, minutes: 0, date: todayInIndia(), streak, streakEnds };
+  expect((await request.post(`/api/groups/${invite}`, { data: { action: "ask", profile } })).status()).toBe(200);
+  const { admin: desk } = await (await admin.request.get(`/api/groups/${id}`)).json();
+  const person = desk.requests.find((p: { name: string }) => p.name === name).id;
+  await admin.request.post(`/api/groups/${id}`, { data: { action: "accept", person } });
+  return { request, profile };
+}
+const inviteOf = (link: string) => link.split("=")[1];
+
+for (const lang of ["en", "hi", "kn"] as const) {
+  test(`${lang}: the leaderboard ranks everyone in my groups by streak`, async ({ browser }) => {
+    const w = community[lang];
+    const me = await phone(browser, "Savitri", lang, 5); // a 1 day streak
+    const walk = await createGroup(me, "Walkers", { lang });
+    const board = me.locator(".rank");
+    const openBoard = async () => {
+      await me.goto("/");
+      await openCommunity(me, lang);
+      await me.getByRole("button", { name: w.leaderboard }).tap();
+    };
+    await openBoard();
+    await expect(me.getByText(w.boardAlone)).toBeVisible();
+
+    await addMember(browser, me, walk.id, inviteOf(walk.link), "Ramesh", 14);
+    await addMember(browser, me, walk.id, inviteOf(walk.link), "Meena", 1);
+    await addMember(browser, me, walk.id, inviteOf(walk.link), "Lapsed", 30, "2026-01-01"); // it ended while the phone was off
+    await openBoard();
+    await expect(board).toHaveCount(4);
+    await expect(board.nth(0)).toContainText("Ramesh");
+    await expect(me.locator(".place")).toHaveText(["1", "2", "2", ""]);
+    await expect(me.locator(".rank[data-me]")).toContainText(w.you);
+    await expect(me.getByText(w.place(2, 4))).toBeVisible();
+    await expect(board.nth(3)).toContainText(w.notStarted);
+    await expect(board.nth(0)).not.toContainText("Walkers"); // one group, so no names
+
+    await me.goto("/");
+    const yoga = await createGroup(me, "Morning Yoga in Jayanagar 4th Block Park", { lang });
+    await addMember(browser, me, yoga.id, inviteOf(yoga.link), "Zoya", 40);
+    await openBoard();
+    await expect(board).toHaveCount(5); // me once, though I'm in both
+    await expect(board.nth(0)).toContainText("Morning Yoga");
+    await expect(board.nth(1)).toContainText("Walkers");
+    const fits = () => me.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    expect(await fits()).toBe(true);
+    await me.setViewportSize({ width: 320, height: 568 });
+    await me.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    expect(await fits()).toBe(true);
+  });
+}
+
+test("the leaderboard shows ten and me, then everyone, and only to members", async ({ browser }) => {
+  const me = await phone(browser, "Savitri", "en", 5);
+  const { id, link } = await createGroup(me, `Big ${Date.now()}`);
+  const added = [];
+  for (let i = 1; i <= 12; i++) added.push(await addMember(browser, me, id, inviteOf(link), `Walker ${i}`, i + 1));
+  const waiting = await phone(browser, "Waiting", "en", 5);
+  await join(waiting, link);
+
+  await me.goto("/");
+  await openCommunity(me);
+  await me.getByRole("button", { name: "Leaderboard" }).tap();
+  await expect(me.locator(".rank")).toHaveCount(11);
+  await expect(me.locator(".rank").last()).toHaveAttribute("data-me", "true");
+  await me.getByRole("button", { name: "Show everyone" }).tap();
+  await expect(me.locator(".rank")).toHaveCount(13);
+  await expect(me.getByText("Waiting")).toBeHidden(); // not accepted yet
+
+  await waiting.goto("/");
+  await openCommunity(waiting);
+  await waiting.getByRole("button", { name: "Leaderboard" }).tap();
+  await expect(waiting.getByText(community.en.boardEmpty)).toBeVisible();
+
+  // Removed people lose it at once, and nobody can claim a streak that never ends.
+  const { request, profile } = added[0];
+  const ask = (data: object) => request.post("/api/leaderboard", { data });
+  expect(await (await ask({ profile })).json()).toHaveLength(13);
+  expect((await ask({ profile: { ...profile, streakEnds: "2099-01-01" } })).status()).toBe(400);
+  await request.post(`/api/groups/${id}`, { data: { action: "leave" } });
+  expect(await (await ask({ profile })).json()).toEqual([]);
 });
 
 test("a private group is only reachable by its link, which also works before setup", async ({ browser }) => {
@@ -148,7 +232,7 @@ test("the admin can remove, block and unblock, and nobody else can", async ({ br
   await expect(admin.getByRole("button", { name: "Unblock, Ramesh" })).toBeVisible();
   await lookAgain(other);
   await expect(other.getByText("You can't join this group.")).toBeVisible({ timeout: 15_000 });
-  expect((await (await post(other, { action: "ask", profile: { name: "Ramesh", lang: "en", goal: 20, minutes: 0, date: todayInIndia() } })).json()).problem).toBe("blocked");
+  expect((await (await post(other, { action: "ask", profile: { name: "Ramesh", lang: "en", goal: 20, minutes: 0, date: todayInIndia(), streak: 0, streakEnds: todayInIndia() } })).json()).problem).toBe("blocked");
   expect((await post(other, { action: "send", text: "hi", lang: "en" }, "/messages")).status()).toBe(404);
   // Leaving must not clear the block.
   await post(other, { action: "leave" });
@@ -189,7 +273,7 @@ test("a full group turns people away, and five groups is the most", async ({ bro
   await b.getByRole("button", { name: "Cancel request" }).tap();
   await expect(b.getByText("This group is full.")).toBeVisible();
 
-  const profile = { name: "Savitri", lang: "en", goal: 20, minutes: 0, date: todayInIndia() };
+  const profile = { name: "Savitri", lang: "en", goal: 20, minutes: 0, date: todayInIndia(), streak: 0, streakEnds: todayInIndia() };
   const make = () => admin.request.post("/api/groups", { data: { name: "More", activity: "walk", area: "Jayanagar", max: 5, public: false, profile } });
   for (let i = 0; i < 4; i++) expect((await make()).status()).toBe(200);
   expect((await (await make()).json()).problem).toBe("tooMany");
@@ -349,6 +433,10 @@ for (const lang of ["en", "hi", "kn"] as const) {
     await page.goBack();
     await expect(page.locator(".group-card").first()).toBeVisible();
     await fits("list");
+    await page.getByRole("button", { name: w.leaderboard }).tap();
+    await expect(page.locator(".rank")).toHaveCount(1);
+    await fits("leaderboard");
+    await page.getByRole("button", { name: w.groups, exact: true }).tap();
     await page.getByRole("button", { name: w.create }).tap();
     await fits("form");
   });

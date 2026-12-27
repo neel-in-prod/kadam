@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { Problem, Profile } from "./community";
-import { minutesOn } from "./streak";
+import type { Problem, Profile, Ranked } from "./community";
+import { minutesOn, streakEnds, streakStatus } from "./streak";
 import type { State } from "./types";
 
 /** "offline" is when the server couldn't be reached at all. */
@@ -28,6 +28,7 @@ export async function call<T>(path: string, data?: unknown): Promise<T> {
 
 export const profileOf = (state: State, today: string): Profile => ({
   name: state.name, lang: state.lang, goal: state.goal, minutes: minutesOn(state.logs, today), date: today,
+  streak: streakStatus(state.logs, today).streak, streakEnds: streakEnds(state.logs, today),
 });
 
 /** Loads something now, and again every few seconds while the app is on screen. */
@@ -77,8 +78,13 @@ export function setNews(value: boolean) {
 export const useNews = () =>
   useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => news, () => false);
 
-/** From here on, this phone tells its groups about today's minutes. Until then, nothing leaves it. */
+/** From here on, this phone tells its groups about today's minutes and the streak. Until then, nothing leaves it. */
 export const joinedGroups = () => localStorage.setItem(KEY, "1");
+const usesGroups = () => localStorage.getItem(KEY) !== null;
+
+/** Everyone in this person's groups, ranked. Empty, without asking the server, for someone who never used groups. */
+export const loadLeaderboard = async (state: State, today: string): Promise<Ranked[]> =>
+  usesGroups() ? call("leaderboard", { profile: profileOf(state, today) }) : [];
 
 /** Keeps the member list right while someone uses the rest of Kadam, and checks for anything new. */
 export function useGroupSync(state: State | null | undefined, today: string) {
@@ -86,7 +92,7 @@ export function useGroupSync(state: State | null | undefined, today: string) {
   useEffect(() => {
     if (!profile) return;
     async function sync() {
-      if (document.visibilityState !== "visible" || !localStorage.getItem(KEY)) return;
+      if (document.visibilityState !== "visible" || !usesGroups()) return;
       try {
         const status = await call<{ inGroup: boolean; news: boolean }>("me", { profile: JSON.parse(profile) });
         if (!status.inGroup) localStorage.removeItem(KEY);

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { answer, PARTS, readSay, type Entry, type Heard, type Part, type Say } from "@/lib/conversation";
+import { answer, asksForLeaderboard, PARTS, readSay, type Entry, type Heard, type Part, type Say } from "@/lib/conversation";
 import { GUIDES } from "@/lib/guides";
 import type { Log, State } from "@/lib/types";
 import { replyText } from "@/messages/replies";
@@ -148,4 +148,37 @@ test("every reply reads as a full sentence in every language", () => {
   expect(replyText("en", says[0])).toBe(
     "I've added 30 minutes of walking and 1 minute of yoga for yesterday. Today's ring is complete, very good! Tell me again after your next one.",
   );
+});
+
+describe("the leaderboard by voice", () => {
+  test("opens it and says the place, or why there is none", () => {
+    const said = (place: number | null, count: number | null) => {
+      const a = answer(state(), heard("leaderboard"), [], TODAY, NOW, { place, count });
+      expect(a.open).toBe("leaderboard");
+      expect(readSay(JSON.stringify(a.say))).toEqual(a.say);
+      return replyText("en", a.say);
+    };
+    expect(said(3, 12)).toBe("You are 3rd of 12 on the leaderboard.");
+    expect(said(null, 12)).toContain("you will get a place");
+    expect(said(null, 0)).toContain("join a group");
+    expect(said(1, 1)).toBe("Here is the leaderboard.");
+    expect(said(null, null)).toBe("Here is the leaderboard.");
+  });
+
+  test("is recognised in all three languages, and not in other sentences", () => {
+    const yes = [
+      "Show me the leaderboard", "Open the leader board", "What is my rank?", "What's my position?", "mera rank kya hai",
+      "लीडरबोर्ड दिखाओ", "लीडर बोर्ड खोलो", "मेरा रैंक क्या है?", "मेरी रैंक बताओ", "मैं कौन से नंबर पर हूँ?",
+      "ಲೀಡರ್‌ಬೋರ್ಡ್ ತೋರಿಸಿ", "ಲೀಡರ್ ಬೋರ್ಡ್ ತೋರಿಸಿ", "ನನ್ನ ಸ್ಥಾನ ಎಷ್ಟು?", "ನನ್ನ ರ‍್ಯಾಂಕ್ ಎಷ್ಟು?", "ನನ್ನ ರ್ಯಾಂಕ್ ಏನು?",
+    ];
+    const no = ["What is my streak?", "Show me the groups", "Frank and I walked", "एक ही जगह पर मार्च करना है", "ನಿಂತಲ್ಲೇ ನಡಿಗೆ", "इस हफ्ते मैंने कितने दिन किया?"];
+    expect(yes.filter((s) => !asksForLeaderboard(s))).toEqual([]);
+    expect(no.filter(asksForLeaderboard)).toEqual([]);
+  });
+
+  test("the server refuses impossible places", () => {
+    for (const say of [{ place: 5, count: 3 }, { place: 0, count: 3 }, { place: 1, count: null }, { place: "1", count: 3 }]) {
+      expect(readSay(JSON.stringify({ key: "leaderboard", ...say }))).toBeNull();
+    }
+  });
 });

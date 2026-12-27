@@ -29,7 +29,7 @@ export type Entry = { activity: Activity; minutes: number | null; day: "today" |
 /** What Sarvam-105B understood. It never decides numbers or wording. */
 export type Heard = {
   text: string;
-  intent: (typeof INTENTS)[number] | "silence";
+  intent: (typeof INTENTS)[number] | "leaderboard" | "silence";
   entries: Entry[];
   activity: Activity | null;
   period: (typeof PERIODS)[number];
@@ -54,7 +54,11 @@ export type Say =
   | { key: "steps"; minutes: number }
   | { key: "suggest"; activity: Activity; left: number }
   | { key: "guide"; guide: Guide["id"] }
-  | { key: "try"; part: Part };
+  | { key: "try"; part: Part }
+  | ({ key: "leaderboard" } & Standing);
+
+/** Where this person is on the leaderboard. `place` is null without a streak, and `count` when it couldn't be loaded. */
+export type Standing = { place: number | null; count: number | null };
 
 export type Answer = {
   say: Say;
@@ -63,11 +67,26 @@ export type Answer = {
   added: number[];
   /** Kadam asked something, so it listens again. */
   ask: boolean;
-  open?: "yesterday" | "settings" | "explore" | "community" | Guide["id"];
+  open?: "yesterday" | "settings" | "explore" | "community" | "leaderboard" | Guide["id"];
 };
 
-/** Decides what to do and say, using only the entries on this phone. */
-export function answer(state: State, heard: Heard, lastAdded: number[], today: string, now: number): Answer {
+/**
+ * True for "Show me the leaderboard" and "What is my rank?". Found by its words and not by Sarvam-105B,
+ * because one more intent in its instructions made it fail on "I am doing yoga for 10 mins".
+ */
+export function asksForLeaderboard(text: string): boolean {
+  const words = text.replace(/[\u200b-\u200d]/g, ""); // invisible joiners, which vary in Kannada
+  return [
+    /leader ?board|\brank(ing)?\b|\bwhat.* my (place|position)\b/i,
+    /लीडर ?बोर्ड|र[ैे]ंक|मेरा स्थान|(किस|कौन ?से|कितने) नंबर पर/,
+    /ಲೀಡರ್ ?ಬೋರ್ಡ್|ರ್ಯಾಂಕ್|ನನ್ನ ಸ್ಥಾನ|ಎಷ್ಟನೇ ಸ್ಥಾನ/,
+  ].some((pattern) => pattern.test(words));
+}
+
+/** Decides what to do and say, using only the entries on this phone. Only the leaderboard comes from the server. */
+export function answer(
+  state: State, heard: Heard, lastAdded: number[], today: string, now: number, standing: Standing = { place: null, count: null },
+): Answer {
   const reply = (say: Say, more: Partial<Answer> = {}): Answer => ({ say, change: {}, added: [], ask: false, ...more });
   const yesterday = addDays(today, -1);
   const left = (logs: Log[]) => Math.max(0, state.goal - minutesOn(logs, today));
@@ -141,6 +160,8 @@ export function answer(state: State, heard: Heard, lastAdded: number[], today: s
       return reply({ key: "videos" }, { open: "explore" });
     case "groups":
       return reply({ key: "groups" }, { open: "community" });
+    case "leaderboard":
+      return reply({ key: "leaderboard", ...standing }, { open: "leaderboard" });
     case "hello":
       return reply({ key: "hello" }, { ask: true });
     default:
@@ -189,7 +210,8 @@ export function readSay(json: string): Say | null {
       (s.key === "steps" && count(s.minutes)) ||
       (s.key === "suggest" && activity(s.activity) && count(s.left)) ||
       (s.key === "guide" && GUIDES.some((g) => g.id === s.guide)) ||
-      (s.key === "try" && Object.hasOwn(PARTS, s.part));
+      (s.key === "try" && Object.hasOwn(PARTS, s.part)) ||
+      (s.key === "leaderboard" && (s.count === null ? s.place === null : count(s.count) && (s.place === null || (count(s.place) && s.place >= 1 && s.place <= s.count))));
     return ok ? s : null;
   } catch {
     return null;

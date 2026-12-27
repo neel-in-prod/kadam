@@ -1,12 +1,20 @@
 import { MAX_GROUPS, MAX_MEMBERS, MIN_MEMBERS, type Problem } from "@/lib/community";
 import type { Lang } from "@/lib/types";
 
+const plural = new Intl.PluralRules("en", { type: "ordinal" });
+const ordinal = (n: number) => n + { one: "st", two: "nd", few: "rd", other: "th", zero: "th", many: "th" }[plural.select(n)];
+
 // Drafts. A native speaker of Hindi and of Kannada must review these before launch.
 const en = {
   title: "Community",
   groups: "Groups",
   leaderboard: "Leaderboard",
-  soon: "Coming soon",
+  boardEmpty: "Join or create a group. Everyone in your groups appears here, ranked by streak.",
+  boardAlone: "Others appear here when they join your group.",
+  seeGroups: "See groups",
+  place: (place: number, count: number) => `You are ${ordinal(place)} of ${count}`,
+  notStarted: "Not started yet",
+  showAll: "Show everyone",
   news: "Something new",
   create: "Create a group",
   yours: "Your groups",
@@ -36,7 +44,7 @@ const en = {
   areaExample: "Village, town or part of the city",
   missing: "Please fill in the name, activity and area.",
   notice:
-    "Members see your first name, today's minutes and your daily goal, and what you write. This is stored online. Messages are sent to Sarvam to be translated. If you change phones or clear your browser data, you lose your groups.",
+    "Members see your first name, today's minutes, daily goal and streak, and what you write. This is stored online. Messages are sent to Sarvam to be translated. If you change phones or clear your browser data, you lose your groups.",
   // Joining
   ask: "Ask to join",
   cancelAsk: "Cancel request",
@@ -106,7 +114,12 @@ const hi: typeof en = {
   title: "कम्युनिटी",
   groups: "ग्रुप",
   leaderboard: "लीडरबोर्ड",
-  soon: "जल्दी आ रहा है",
+  boardEmpty: "किसी ग्रुप में जुड़िए या नया बनाइए। आपके ग्रुप के सब लोग यहाँ सिलसिले के हिसाब से दिखेंगे।",
+  boardAlone: "जब कोई आपके ग्रुप में जुड़ेगा, तो यहाँ दिखेगा।",
+  seeGroups: "ग्रुप देखिए",
+  place: (place, count) => `${count} लोगों में आपका स्थान: ${place}`,
+  notStarted: "अभी शुरू नहीं किया",
+  showAll: "सबको दिखाइए",
   news: "कुछ नया है",
   create: "ग्रुप बनाइए",
   yours: "आपके ग्रुप",
@@ -135,7 +148,7 @@ const hi: typeof en = {
   areaExample: "गाँव, कस्बा या मोहल्ला",
   missing: "नाम, गतिविधि और इलाका भरिए।",
   notice:
-    "सदस्यों को आपका नाम, आज के मिनट, रोज़ का लक्ष्य और आपके संदेश दिखेंगे। यह जानकारी ऑनलाइन रखी जाती है। अनुवाद के लिए संदेश Sarvam को भेजे जाते हैं। फ़ोन बदलने या ब्राउज़र का डेटा मिटाने पर आपके ग्रुप चले जाएँगे।",
+    "सदस्यों को आपका नाम, आज के मिनट, रोज़ का लक्ष्य, सिलसिला और आपके संदेश दिखेंगे। यह जानकारी ऑनलाइन रखी जाती है। अनुवाद के लिए संदेश Sarvam को भेजे जाते हैं। फ़ोन बदलने या ब्राउज़र का डेटा मिटाने पर आपके ग्रुप चले जाएँगे।",
   ask: "जुड़ने के लिए पूछिए",
   cancelAsk: "अनुरोध वापस लें",
   you: "आप",
@@ -202,7 +215,12 @@ const kn: typeof en = {
   title: "ಕಮ್ಯುನಿಟಿ",
   groups: "ಗ್ರೂಪ್",
   leaderboard: "ಲೀಡರ್‌ಬೋರ್ಡ್",
-  soon: "ಬೇಗ ಬರುತ್ತದೆ",
+  boardEmpty: "ಗ್ರೂಪ್‌ಗೆ ಸೇರಿ ಅಥವಾ ಹೊಸದು ಮಾಡಿ. ನಿಮ್ಮ ಗ್ರೂಪ್‌ಗಳ ಎಲ್ಲರೂ ಸರಣಿಯ ಪ್ರಕಾರ ಇಲ್ಲಿ ಕಾಣುತ್ತಾರೆ.",
+  boardAlone: "ಯಾರಾದರೂ ನಿಮ್ಮ ಗ್ರೂಪ್‌ಗೆ ಸೇರಿದಾಗ ಇಲ್ಲಿ ಕಾಣುತ್ತಾರೆ.",
+  seeGroups: "ಗ್ರೂಪ್ ನೋಡಿ",
+  place: (place, count) => `${count} ಜನರಲ್ಲಿ ನಿಮ್ಮ ಸ್ಥಾನ: ${place}`,
+  notStarted: "ಇನ್ನೂ ಶುರು ಮಾಡಿಲ್ಲ",
+  showAll: "ಎಲ್ಲರನ್ನೂ ತೋರಿಸಿ",
   news: "ಹೊಸದು ಇದೆ",
   create: "ಗ್ರೂಪ್ ಮಾಡಿ",
   yours: "ನಿಮ್ಮ ಗ್ರೂಪ್‌ಗಳು",
@@ -231,7 +249,7 @@ const kn: typeof en = {
   areaExample: "ಊರು, ಪಟ್ಟಣ ಅಥವಾ ಬಡಾವಣೆ",
   missing: "ಹೆಸರು, ಚಟುವಟಿಕೆ ಮತ್ತು ಪ್ರದೇಶ ತುಂಬಿ.",
   notice:
-    "ಸದಸ್ಯರಿಗೆ ನಿಮ್ಮ ಹೆಸರು, ಇವತ್ತಿನ ನಿಮಿಷ, ದಿನದ ಗುರಿ ಮತ್ತು ನೀವು ಬರೆಯುವ ಸಂದೇಶ ಕಾಣುತ್ತದೆ. ಈ ಮಾಹಿತಿ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಇರುತ್ತದೆ. ಅನುವಾದಕ್ಕಾಗಿ ಸಂದೇಶಗಳನ್ನು Sarvam ಗೆ ಕಳುಹಿಸುತ್ತೇವೆ. ಫೋನ್ ಬದಲಿಸಿದರೆ ಅಥವಾ ಬ್ರೌಸರ್ ಡೇಟಾ ಅಳಿಸಿದರೆ ನಿಮ್ಮ ಗ್ರೂಪ್‌ಗಳು ಹೋಗುತ್ತವೆ.",
+    "ಸದಸ್ಯರಿಗೆ ನಿಮ್ಮ ಹೆಸರು, ಇವತ್ತಿನ ನಿಮಿಷ, ದಿನದ ಗುರಿ, ಸರಣಿ ಮತ್ತು ನೀವು ಬರೆಯುವ ಸಂದೇಶ ಕಾಣುತ್ತದೆ. ಈ ಮಾಹಿತಿ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಇರುತ್ತದೆ. ಅನುವಾದಕ್ಕಾಗಿ ಸಂದೇಶಗಳನ್ನು Sarvam ಗೆ ಕಳುಹಿಸುತ್ತೇವೆ. ಫೋನ್ ಬದಲಿಸಿದರೆ ಅಥವಾ ಬ್ರೌಸರ್ ಡೇಟಾ ಅಳಿಸಿದರೆ ನಿಮ್ಮ ಗ್ರೂಪ್‌ಗಳು ಹೋಗುತ್ತವೆ.",
   ask: "ಸೇರಲು ಕೇಳಿ",
   cancelAsk: "ವಿನಂತಿ ರದ್ದು ಮಾಡಿ",
   you: "ನೀವು",

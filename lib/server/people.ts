@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import type { Problem, Profile } from "@/lib/community";
-import { todayInIndia } from "@/lib/streak";
+import { addDays, todayInIndia } from "@/lib/streak";
 import { query } from "./db";
 
 const COOKIE = "kadam_id";
@@ -40,7 +40,7 @@ export async function enrol(profile: Profile): Promise<string> {
   const id = randomUUID();
   const token = randomBytes(32).toString("base64url");
   await query(
-    "insert into people (id, token_hash, name, lang, goal, minutes, minutes_on) values ($1, $2, $3, $4, $5, $6, $7)",
+    "insert into people (id, token_hash, name, lang, goal, minutes, minutes_on, streak, streak_ends) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
     [id, hash(token), ...values(profile)],
   );
   const secure = (await headers()).get("x-forwarded-proto")?.startsWith("https") ?? false;
@@ -49,10 +49,13 @@ export async function enrol(profile: Profile): Promise<string> {
 }
 
 export async function saveProfile(me: string, profile: Profile) {
-  await query("update people set name = $2, lang = $3, goal = $4, minutes = $5, minutes_on = $6 where id = $1", [me, ...values(profile)]);
+  await query(
+    "update people set name = $2, lang = $3, goal = $4, minutes = $5, minutes_on = $6, streak = $7, streak_ends = $8 where id = $1",
+    [me, ...values(profile)],
+  );
 }
 
-const values = (p: Profile) => [p.name, p.lang, p.goal, p.minutes, p.date];
+const values = (p: Profile) => [p.name, p.lang, p.goal, p.minutes, p.date, p.streak, p.streakEnds];
 
 export function readProfile(value: unknown): Profile {
   const p = (value ?? {}) as Profile;
@@ -61,7 +64,11 @@ export function readProfile(value: unknown): Profile {
   if (!name || !["en", "hi", "kn"].includes(p.lang) || !whole(p.goal, 60) || !whole(p.minutes, 100_000) || p.date !== todayInIndia()) {
     throw new Refused("invalid", 400);
   }
-  return { name, lang: p.lang, goal: p.goal, minutes: Math.min(p.minutes, 24 * 60), date: p.date };
+  // No streak can last beyond the end of next week without another active day.
+  if (!whole(p.streak, 100_000) || !/^\d{4}-\d\d-\d\d$/.test(p.streakEnds) || p.streakEnds > addDays(p.date, 13)) {
+    throw new Refused("invalid", 400);
+  }
+  return { name, lang: p.lang, goal: p.goal, minutes: Math.min(p.minutes, 24 * 60), date: p.date, streak: p.streak, streakEnds: p.streakEnds };
 }
 
 /** Plain text without line breaks at the ends or invisible direction marks, which can disguise a name. */

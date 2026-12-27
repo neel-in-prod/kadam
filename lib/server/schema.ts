@@ -11,6 +11,9 @@ export const SCHEMA = [
     minutes_on text not null default '',
     created_at timestamptz not null default now()
   )`,
+  // `streak_ends` is the last day the streak lasts without another active day.
+  `alter table people add column if not exists streak int not null default 0,
+     add column if not exists streak_ends text not null default ''`,
   `create table if not exists groups (
     id uuid primary key,
     admin_id uuid not null references people(id),

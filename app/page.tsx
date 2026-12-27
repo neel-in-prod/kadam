@@ -38,7 +38,7 @@ export default function Page() {
   if (screen === "settings") return <Settings state={state} />;
   if (screen === "yesterday") return <Yesterday state={state} today={today} />;
   if (screen === "explore") return <Explore state={state} />;
-  if (screen === "community") return <Community state={state} />;
+  if (screen === "community" || screen === "leaderboard") return <Community part={screen} state={state} today={today} />;
   if (screen === "new-group") return <NewGroup state={state} today={today} />;
   if (screen.startsWith("group=")) return <Group key={screen} id={screen.slice(6)} state={state} today={today} />;
   const guide = GUIDES.find((g) => g.id === screen);
