@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { answer, asksForLeaderboard, PARTS, readSay, type Entry, type Heard, type Part, type Say } from "@/lib/conversation";
+import { answer, asksForLeaderboard, isDoingNow, PARTS, readSay, type Entry, type Heard, type Part, type Say } from "@/lib/conversation";
 import { GUIDES } from "@/lib/guides";
 import type { Log, State } from "@/lib/types";
 import { replyText } from "@/messages/replies";
@@ -181,6 +181,13 @@ describe("the leaderboard by voice", () => {
       expect(readSay(JSON.stringify({ key: "leaderboard", ...say }))).toBeNull();
     }
   });
+});
+
+test("I am walking is about to happen, not done", () => {
+  const yes = ["I am walking for 15 minutes.", "I'm walking for 20 minutes.", "I’m doing yoga", "I am now playing badminton for half an hour."];
+  const no = ["I was walking for 15 minutes.", "I have been walking for 15 minutes.", "I walked for 15 minutes.", "I am walking since 15 minutes.", "I am back from a walk.", "I walked and now I am going home."];
+  expect(yes.filter((s) => !isDoingNow(s))).toEqual([]);
+  expect(no.filter(isDoingNow)).toEqual([]);
 });
 
 test("how many steps: today's counted steps, or an honest none", () => {

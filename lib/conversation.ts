@@ -83,6 +83,14 @@ export function asksForLeaderboard(text: string): boolean {
   ].some((pattern) => pattern.test(words));
 }
 
+/**
+ * True for "I am walking for 15 minutes." Sarvam-105B often takes it as already done when it ends with a full stop,
+ * which Saaras adds. "I am walking since morning" is left to the model.
+ */
+export function isDoingNow(text: string): boolean {
+  return /\bI(['’]m| am) (now |just )?(walking|doing|playing|cycling|exercising|going)\b/i.test(text) && !/\b(since|yesterday|did|walked|played|cycled|done|finished)\b/i.test(text);
+}
+
 /** Decides what to do and say, using only the entries on this phone. Only the leaderboard comes from the server. */
 export function answer(
   state: State, heard: Heard, lastAdded: number[], today: string, now: number, standing: Standing = { place: null, count: null },

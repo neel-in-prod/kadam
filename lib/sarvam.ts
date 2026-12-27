@@ -1,5 +1,5 @@
 import { SarvamAIClient, SarvamAIError } from "sarvamai";
-import { asksForLeaderboard, INTENTS, PARTS, PERIODS, type Entry, type Heard, type Part } from "./conversation";
+import { asksForLeaderboard, INTENTS, isDoingNow, PARTS, PERIODS, type Entry, type Heard, type Part } from "./conversation";
 import { GUIDES } from "./guides";
 import { ACTIVITIES, type Activity, type Lang } from "./types";
 
@@ -97,6 +97,7 @@ const EXAMPLES: [string, Raw, Turn?][] = [
     { unwell: false, intent: "start", entries: [{ activity: "cycling", minutes: null, day: "today", note: "" }], activity: null, period: "today" },
     { you: "Which exercise is good for me today?", kadam: "How about some cycling today? Shall I start the timer?" },
   ],
+  ["I am cycling for 20 minutes", { unwell: false, intent: "start", entries: [{ activity: "cycling", minutes: 20, day: "today", note: "" }], activity: null, period: "today" }],
   ["मैं 15 मिनट टहलने जा रही हूँ", { unwell: false, intent: "start", entries: [{ activity: "walk", minutes: 15, day: "today", note: "" }], activity: null, period: "today" }],
   ["ಈ ವಾರ ಎಷ್ಟು ಹೊತ್ತು ಯೋಗ ಮಾಡಿದ್ದೀನಿ?", { unwell: false, intent: "time", entries: [], activity: "yoga", period: "week" }],
   ["ಈಗ ತ್ರಿಕೋಣಾಸನ ಮಾಡೋಣ", { unwell: false, intent: "start", entries: [{ activity: "yoga", minutes: null, day: "today", note: "" }], activity: null, period: "today", guide: "triangle-pose" }],
@@ -180,7 +181,7 @@ function check(text: string, raw: Raw): Heard {
     text,
     // Health comes before everything else.
     // "I walked 3000 steps" tells us about a walk. "How many steps did I walk?" has no number, and must add nothing.
-    intent: raw.unwell ? "health" : !entries.length && asksForLeaderboard(text) ? "leaderboard" : raw.intent === "steps" && entries.length && /\p{Nd}/u.test(text) ? "log" : raw.intent,
+    intent: raw.unwell ? "health" : !entries.length && asksForLeaderboard(text) ? "leaderboard" : raw.intent === "steps" && entries.length && /\p{Nd}/u.test(text) ? "log" : raw.intent === "log" && entries.length === 1 && isDoingNow(text) ? "start" : raw.intent,
     entries,
     // "How much did I do?" sometimes comes back as something else, which would hide everything they did.
     activity: known(raw.activity) && raw.activity !== "other" ? raw.activity : null,

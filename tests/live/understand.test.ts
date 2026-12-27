@@ -40,6 +40,17 @@ const CASES: Case[] = [
   // About to
   ["I am going for a walk", "start", [["walk", null]], { guide: null }],
   ["I am doing yoga for 10 mins", "start", [["yoga", 10]]],
+  ["I am walking for 15 minutes", "start", [["walk", 15]]],
+  // Saaras ends sentences with a full stop, which changes some answers
+  ["I am walking for 15 minutes.", "start", [["walk", 15]]],
+  ["I'm walking for 20 minutes.", "start", [["walk", 20]]],
+  ["I am playing badminton for half an hour.", "start", [["badminton", 30]]],
+  ["I have been walking for 15 minutes.", "log", [["walk", 15]]],
+  ["I was walking for 15 minutes.", "log", [["walk", 15]]],
+  ["मैं 10 मिनट योग कर रहा हूँ।", "start", [["yoga", 10]]],
+  ["मैं 15 मिनट टहलने जा रही हूँ।", "start", [["walk", 15]]],
+  ["ನಾನು ಹತ್ತು ನಿಮಿಷ ಯೋಗ ಮಾಡ್ತೀನಿ.", "start", [["yoga", 10]]],
+  ["ಅರ್ಧ ಗಂಟೆ ವಾಕಿಂಗ್ ಹೋಗ್ತಾ ಇದ್ದೀನಿ.", "start", [["walk", 30]]],
   ["I will walk for half an hour", "start", [["walk", 30]]],
   ["मैं 10 मिनट योग कर रहा हूँ", "start", [["yoga", 10]]],
   ["बीस मिनट बैडमिंटन खेलने जा रही हूँ", "start", [["badminton", 20]]],
