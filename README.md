@@ -37,7 +37,7 @@ Everything for the day is here. Large text and large buttons make it easier to r
 | 5 | **Added today** | Shows what you've done, with Undo for mistakes |
 | 6 | **Tap to start** | Counts 3, 2, 1, Go, then starts a timer for that activity |
 | 7 | **Forgot to add yesterday?** | Adds something you did the day before |
-| 8 | **Community** | Opens your groups, and public ones you can join |
+| 8 | **Community** | Opens your groups, and public ones within 10 km that you can join |
 | 9 | **Explore** | Opens the guided yoga and exercise videos |
 
 ### Talking to Kadam
@@ -72,7 +72,7 @@ The whole app, its voice and its videos work in Hindi, English and Kannada. You 
 - **A streak of active days** leaves room for 3 rest days a week. Any movement counts.
 - **Talk to Kadam** in English, Hindi or Kannada. "I walked 30 minutes and played badminton" adds both. "I am going for a walk" starts the timer, and "I am doing yoga for 10 minutes" counts down from 10. Both begin with 3, 2, 1, Go. "How much did I do this week?" gets an answer.
 - **Kadam replies aloud,** says exactly what it added, and takes "no, 20 minutes" as a correction.
-- **Groups are optional.** Create one, ask to join a public one, or open a link from its admin, who accepts each person. Members see each other's minutes for today.
+- **Groups are optional.** Create one, ask to join a public one within 10 km, or open a link from its admin, who accepts each person. Members see each other's minutes for today.
 - **A chat for every language.** Type or speak a message, and each person reads it in the language they use Kadam in. The original is one tap away.
 - **A leaderboard** ranks everyone in your groups by their current streak. Equal streaks share a place, and nobody is shown as last.
 - **Explore** has 15 yoga poses and 6 gentle exercises for older people, each an animated video with a voice in English, Hindi or Kannada. Finishing one adds its minutes to your day.
@@ -119,7 +119,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. To use the mic, put your [Sarvam](https://dashboard.sarvam.ai) key in `.env.local` as `SARVAM_API_KEY=...`. Everything else works without it, except translation. Groups are kept in a test database in `.data`. To use [Neon](https://neon.com) instead, set `DATABASE_URL` and run `npm run db:setup` once. Talking to Kadam has no usage limits yet, so don't host it publicly with your key.
+Open http://localhost:3000. To use the mic, put your [Sarvam](https://dashboard.sarvam.ai) key in `.env.local` as `SARVAM_API_KEY=...`. Everything else works without it, except translation. Places come from [OpenStreetMap](https://www.openstreetmap.org/copyright). Groups are kept in a test database in `.data`. To use [Neon](https://neon.com) instead, set `DATABASE_URL` and run `npm run db:setup` once. Talking to Kadam has no usage limits yet, so don't host it publicly with your key.
 
 | Check | Command |
 | --- | --- |

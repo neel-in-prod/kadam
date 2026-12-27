@@ -25,6 +25,10 @@ export const SCHEMA = [
     invite text not null unique,
     created_at timestamptz not null default now()
   )`,
+  // Where the admin's chosen place is. Groups made before this have none, and aren't in the public list.
+  `alter table groups add column if not exists lat double precision, add column if not exists lon double precision`,
+  // One row: when the map service may be asked again.
+  `create table if not exists map_turn (id int primary key, free_at timestamptz not null)`,
   // `read_id` is the newest message this person has seen. Null means they haven't opened the group since joining.
   `create table if not exists members (
     group_id uuid not null references groups(id) on delete cascade,

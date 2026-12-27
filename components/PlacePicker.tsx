@@ -1,0 +1,109 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { type Place, type Position } from "@/lib/community";
+import { call, type Trouble } from "@/lib/communityClient";
+import { locate } from "@/lib/near";
+import type { Lang } from "@/lib/types";
+import { community } from "@/messages/community";
+import { troubleText } from "./Community";
+import { Icon } from "./Icon";
+
+type Props = {
+  id: string;
+  lang: Lang;
+  /** What the location button says. */
+  button: string;
+  onPick: (place: Place) => void;
+  /** Takes the phone's position as it is. Without this, its neighbourhood is looked up and offered. */
+  onPosition?: (position: Position) => void;
+  invalid?: boolean;
+};
+
+/** Shares the phone's location, or finds a place on the map by name. It searches on a tap, because the map service forbids it while typing. */
+export function PlacePicker({ id, lang, button, onPick, onPosition, invalid }: Props) {
+  const [text, setText] = useState("");
+  const [places, setPlaces] = useState<Place[]>();
+  const [busy, setBusy] = useState(false);
+  const [trouble, setTrouble] = useState<Trouble | "off">();
+  const input = useRef<HTMLInputElement>(null);
+  const w = community[lang];
+
+  async function run(work: () => Promise<Place[] | undefined>) {
+    if (busy) return;
+    setBusy(true);
+    setTrouble(undefined);
+    setPlaces(undefined);
+    try {
+      setPlaces(await work());
+    } catch (error) {
+      setTrouble(error as Trouble | "off");
+    }
+    setBusy(false);
+  }
+
+  const share = () =>
+    run(async () => {
+      const position = await locate().catch(() => Promise.reject("off"));
+      if (!onPosition) return call<Place[]>("places", { ...position, lang });
+      onPosition(position);
+    });
+
+  function find() {
+    if (!text.trim()) return input.current?.focus();
+    input.current?.blur(); // closes the keyboard, so the places can be seen
+    void run(() => call<Place[]>("places", { text, lang }));
+  }
+
+  return (
+    <div className="picker">
+      <button type="button" className="quiet" aria-disabled={busy} onClick={share}>
+        <Icon name="location" size={32} />
+        {button}
+      </button>
+      <label htmlFor={id}>{w.orSearch}</label>
+      <div className="find">
+        <input
+          ref={input}
+          id={id}
+          maxLength={80}
+          placeholder={w.areaExample}
+          autoComplete="off"
+          enterKeyHint="search"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            e.preventDefault(); // it may be inside a form
+            find();
+          }}
+          aria-invalid={invalid}
+        />
+        <button type="button" className="quiet" aria-disabled={busy} onClick={find}>
+          {w.find}
+        </button>
+      </div>
+      <p role="status">
+        {busy ? w.loading : trouble === "off" ? w.locationOff : trouble ? troubleText(trouble, w) : places && (places.length ? w.choosePlace : w.noPlace)}
+      </p>
+      {places && places.length > 0 && (
+        <ul className="places">
+          {places.map((p) => (
+            <li key={`${p.lat} ${p.lon}`}>
+              <button type="button" onClick={() => onPick(p)}>
+                <Icon name="location" size={28} />
+                <span>
+                  {p.area}
+                  {p.detail && <small>{p.detail}</small>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <a className="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+        © OpenStreetMap
+      </a>
+    </div>
+  );
+}

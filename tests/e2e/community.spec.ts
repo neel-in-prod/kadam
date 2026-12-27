@@ -4,13 +4,18 @@ import { todayInIndia } from "../../lib/streak";
 import { messages } from "../../messages";
 import { community } from "../../messages/community";
 
-/** A separate phone, already set up. */
+// The map service is replaced here. tests/unit/places.test.ts checks how its answers are read.
+const JAYANAGAR = { area: "Jayanagar, Bengaluru", detail: "Karnataka", lat: 12.93, lon: 77.58 };
+
+/** A separate phone, already set up, that looks for groups in Jayanagar. */
 async function phone(browser: Browser, name: string, lang: Lang = "en", minutes = 0): Promise<Page> {
   const context = await browser.newContext();
+  await context.route("**/api/places", (route) => route.fulfill({ json: [JAYANAGAR] }));
   const page = await context.newPage();
   const logs = minutes ? [{ id: "1", activity: "walk", minutes, date: todayInIndia(), at: Date.now() }] : [];
   await page.addInitScript((state) => {
     if (!localStorage.getItem("kadam.v2")) localStorage.setItem("kadam.v2", JSON.stringify(state));
+    localStorage.setItem("kadam.near", JSON.stringify({ lat: 12.93, lon: 77.58, area: "Jayanagar" }));
   }, { lang, name, activities: ["walk"], goal: 20, logs });
   await page.goto("/");
   return page;
@@ -31,7 +36,9 @@ async function createGroup(page: Page, name: string, { lang = "en" as Lang, open
   await page.getByRole("button", { name: w.create }).tap();
   await page.getByLabel(w.name).fill(name);
   await page.getByRole("button", { name: messages[lang].activity.walk }).tap();
-  await page.getByLabel(w.area).fill("Jayanagar");
+  await page.getByLabel(w.orSearch).fill("Jayanagar");
+  await page.getByRole("button", { name: w.find, exact: true }).tap();
+  await page.getByRole("button", { name: JAYANAGAR.area }).tap();
   await page.getByLabel(w.max).fill(String(max));
   if (!open) await page.getByRole("button", { name: w.private }).tap();
   await expect(page.getByText(w.notice)).toBeVisible();
@@ -274,7 +281,7 @@ test("a full group turns people away, and five groups is the most", async ({ bro
   await expect(b.getByText("This group is full.")).toBeVisible();
 
   const profile = { name: "Savitri", lang: "en", goal: 20, minutes: 0, date: todayInIndia(), streak: 0, streakEnds: todayInIndia() };
-  const make = () => admin.request.post("/api/groups", { data: { name: "More", activity: "walk", area: "Jayanagar", max: 5, public: false, profile } });
+  const make = () => admin.request.post("/api/groups", { data: { name: "More", activity: "walk", area: "Jayanagar", lat: 12.93, lon: 77.58, max: 5, public: false, profile } });
   for (let i = 0; i < 4; i++) expect((await make()).status()).toBe(200);
   expect((await (await make()).json()).problem).toBe("tooMany");
   expect((await a.request.get(`/api/groups/${id}`)).status()).toBe(200);

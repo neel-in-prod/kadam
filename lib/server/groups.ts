@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import {
-  isForeign, MAX_GROUPS, MAX_MEMBERS, MESSAGE_LENGTH, MIN_MEMBERS, NAME_LENGTH, PAGE, rank,
-  type Fellow, type GroupAction, type GroupCard, type GroupDetails, type Member, type Message, type NewGroup, type Person, type Ranked, type Report, type Status,
+  AREA_LENGTH, inIndia, isForeign, MAX_GROUPS, MAX_MEMBERS, MESSAGE_LENGTH, MIN_MEMBERS, NAME_LENGTH, NEAR_KM, PAGE, rank,
+  type Fellow, type GroupAction, type GroupCard, type GroupDetails, type Member, type Message, type NewGroup, type Person, type Position, type Ranked, type Report, type Status,
 } from "@/lib/community";
 import { todayInIndia } from "@/lib/streak";
 import { ACTIVITIES, type Lang } from "@/lib/types";
@@ -13,7 +13,7 @@ type Group = GroupCard & { admin_id: string; invite: string };
 
 /** One group as one person sees it. $1 is that person, or null. */
 const GROUP = `
-  select g.id, g.name, g.activity, g.area, g.max_members as max, g.public, g.admin_id, g.invite,
+  select g.id, g.name, g.activity, g.area, g.max_members as max, g.public, g.admin_id, g.invite, g.lat, g.lon,
     (select count(*)::int from members where group_id = g.id and status = 'member') as count,
     coalesce(m.status, 'none') as status,
     coalesce(m.status = 'member' and (
@@ -29,13 +29,28 @@ const GROUP = `
 const card = ({ id, name, activity, area, max, public: open, count, status, news }: Group): GroupCard =>
   ({ id, name, activity, area, max, public: open, count, status, news });
 
-/** This person's groups, then the public ones they could join. */
-export async function listGroups(me: string | undefined): Promise<{ mine: GroupCard[]; open: GroupCard[] }> {
-  const groups = await query<Group>(
-    `${GROUP} where m.status in ('pending', 'member') or (g.public and m.status is null) order by g.created_at desc limit 100`,
-    [me ?? null],
+export async function myGroups(me: string | undefined): Promise<GroupCard[]> {
+  if (!me) return [];
+  return (await query<Group>(`${GROUP} where m.status in ('pending', 'member') order by g.created_at desc`, [me])).map(card);
+}
+
+/** Public groups this person could join, nearest first. */
+export async function groupsNear(me: string | undefined, { lat, lon }: Position): Promise<GroupCard[]> {
+  const groups = await query<Group & { km: number }>(
+    `select * from (
+       select *, 12742 * asin(sqrt(least(1, power(sin(radians(lat - $2::float8) / 2), 2)
+         + cos(radians(lat)) * cos(radians($2::float8)) * power(sin(radians(lon - $3::float8) / 2), 2)))) as km
+       from (${GROUP} where g.public and m.status is null and g.lat is not null) open
+     ) near where km <= $4 order by km limit 100`,
+    [me ?? null, lat, lon, NEAR_KM],
   );
-  return { mine: groups.filter((g) => g.status !== "none").map(card), open: groups.filter((g) => g.status === "none").map(card) };
+  return groups.map((g) => ({ ...card(g), km: Math.max(1, Math.round(g.km)) })); // positions are rounded to about 1 km
+}
+
+export function readPosition(value: Record<string, unknown>): Position {
+  const { lat, lon } = value as Position;
+  if (typeof lat !== "number" || typeof lon !== "number" || !inIndia({ lat, lon })) throw new Refused("invalid", 400);
+  return { lat, lon };
 }
 
 export async function hasNews(me: string): Promise<{ inGroup: boolean; news: boolean }> {
@@ -110,11 +125,11 @@ export async function leaderboard(me: string): Promise<Ranked[]> {
 
 export function readNewGroup(value: Record<string, unknown>): NewGroup {
   const name = cleanText(value.name, NAME_LENGTH);
-  const area = cleanText(value.area, NAME_LENGTH);
+  const area = cleanText(value.area, AREA_LENGTH);
   const { activity, max } = value as NewGroup;
   const ok = name && area && ACTIVITIES.includes(activity) && Number.isInteger(max) && max >= MIN_MEMBERS && max <= MAX_MEMBERS;
   if (!ok || typeof value.public !== "boolean") throw new Refused("invalid", 400);
-  return { name, area, activity, max, public: value.public };
+  return { name, area, activity, max, public: value.public, ...readPosition(value) };
 }
 
 /** Only if this person has room for another group. */
@@ -124,11 +139,11 @@ export async function createGroup(me: string, g: NewGroup): Promise<{ id: string
   const id = randomUUID();
   const [made] = await query(
     `with made as (
-       insert into groups (id, admin_id, name, activity, area, max_members, public, invite)
-       select $1::uuid, $2::uuid, $3, $4, $5, $6::int, $7::boolean, $8 where ${HAS_ROOM} returning id
+       insert into groups (id, admin_id, name, activity, area, max_members, public, invite, lat, lon)
+       select $1::uuid, $2::uuid, $3, $4, $5, $6::int, $7::boolean, $8, $9::float8, $10::float8 where ${HAS_ROOM} returning id
      )
      insert into members (group_id, person_id, status, read_id) select id, $2::uuid, 'member', 0 from made returning group_id`,
-    [id, me, g.name, g.activity, g.area, g.max, g.public, randomBytes(16).toString("base64url")],
+    [id, me, g.name, g.activity, g.area, g.max, g.public, randomBytes(16).toString("base64url"), g.lat, g.lon],
   );
   if (!made) throw new Refused("tooMany");
   return { id };

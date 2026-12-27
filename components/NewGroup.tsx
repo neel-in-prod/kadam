@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { MAX_MEMBERS, MIN_MEMBERS, NAME_LENGTH } from "@/lib/community";
+import { MAX_MEMBERS, MIN_MEMBERS, NAME_LENGTH, type Place } from "@/lib/community";
 import { call, joinedGroups, profileOf, type Trouble } from "@/lib/communityClient";
 import { closeScreen, replaceScreen } from "@/lib/navigation";
 import type { Activity, State } from "@/lib/types";
@@ -11,6 +11,7 @@ import { ActivityPicker } from "./ActivityPicker";
 import { troubleText } from "./Community";
 import { Heading } from "./Heading";
 import { Icon } from "./Icon";
+import { PlacePicker } from "./PlacePicker";
 
 const clamp = (n: number) => Math.min(MAX_MEMBERS, Math.max(MIN_MEMBERS, Math.round(n) || MIN_MEMBERS));
 
@@ -19,26 +20,26 @@ export function NewGroup({ state, today }: { state: State; today: string }) {
   const [activity, setActivity] = useState<Activity>();
   const [max, setMax] = useState("20"); // text, so it can be empty while someone types
   const [open, setOpen] = useState(true);
-  const [area, setArea] = useState("");
+  const [place, setPlace] = useState<Place>();
   const [problem, setProblem] = useState<Trouble | "missing">();
   const [busy, setBusy] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
-  const areaRef = useRef<HTMLInputElement>(null);
   const t = messages[state.lang];
   const w = community[state.lang];
 
   async function create() {
     if (busy) return;
-    if (!name.trim() || !activity || !area.trim()) {
+    if (!name.trim() || !activity || !place) {
       setProblem("missing");
       if (!name.trim()) nameRef.current?.focus();
-      else if (activity) areaRef.current?.focus();
+      else if (activity) document.getElementById("group-area")?.focus();
       return;
     }
     setBusy(true);
     setProblem(undefined);
     try {
-      const group = { name, activity, area, max: clamp(Number(max)), public: open };
+      const { area, lat, lon } = place;
+      const group = { name, activity, area, lat, lon, max: clamp(Number(max)), public: open };
       const { id } = await call<{ id: string }>("groups", { ...group, profile: profileOf(state, today) });
       joinedGroups();
       replaceScreen(`group=${id}`);
@@ -84,20 +85,21 @@ export function NewGroup({ state, today }: { state: State; today: string }) {
         <h2>{w.activity}</h2>
         <ActivityPicker t={t} selected={activity ? [activity] : []} onChange={(all) => setActivity(all.find((a) => a !== activity))} />
 
-        <h2>
-          <label htmlFor="group-area">{w.area}</label>
-        </h2>
-        <input
-          ref={areaRef}
-          id="group-area"
-          maxLength={NAME_LENGTH}
-          placeholder={w.areaExample}
-          autoComplete="off"
-          enterKeyHint="done"
-          value={area}
-          onChange={(e) => setArea(e.target.value)}
-          aria-invalid={problem === "missing" && !area.trim()}
-        />
+        <h2>{w.area}</h2>
+        {place ? (
+          <div className="chosen">
+            <Icon name="location" size={28} />
+            <span>{place.area}</span>
+            <button type="button" className="quiet" onClick={() => setPlace(undefined)}>
+              {w.change}
+            </button>
+          </div>
+        ) : (
+          <>
+            <p>{w.areaHint}</p>
+            <PlacePicker id="group-area" lang={state.lang} button={w.useLocation} onPick={setPlace} invalid={problem === "missing"} />
+          </>
+        )}
 
         <h2>
           <label htmlFor="group-max">{w.max}</label>

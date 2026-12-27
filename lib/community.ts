@@ -5,6 +5,9 @@ export const MAX_GROUPS = 5; // that one person can be in or waiting for
 export const MIN_MEMBERS = 2;
 export const MAX_MEMBERS = 50;
 export const NAME_LENGTH = 40;
+export const AREA_LENGTH = 100;
+/** How far away a public group may be. */
+export const NEAR_KM = 10;
 export const MESSAGE_LENGTH = 500;
 /** Messages loaded at a time. Only the newest page is translated without asking. */
 export const PAGE = 30;
@@ -17,13 +20,21 @@ export type Profile = {
   name: string; lang: Lang; goal: number; minutes: number; date: string; streak: number; streakEnds: string;
 };
 
-export type NewGroup = { name: string; activity: Activity; area: string; max: number; public: boolean };
+export type Position = { lat: number; lon: number };
+/** A place from the map. `detail` tells it from others with the same name. */
+export type Place = Position & { area: string; detail: string };
+
+export const inIndia = ({ lat, lon }: Position) => lat >= 6 && lat <= 38 && lon >= 68 && lon <= 98;
+
+export type NewGroup = Position & { name: string; activity: Activity; area: string; max: number; public: boolean };
 
 /** "none" is someone who can see the group but hasn't asked to join. */
 export type Status = "none" | "pending" | "member" | "blocked";
 
-export type GroupCard = NewGroup & {
+export type GroupCard = Omit<NewGroup, keyof Position> & {
   id: string;
+  /** Only in the list of groups nearby. */
+  km?: number;
   count: number;
   status: Status;
   /** New messages, or requests waiting for the admin. */

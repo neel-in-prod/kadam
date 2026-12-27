@@ -1134,6 +1134,100 @@ html {
   font-size: min(3.6rem, 22vw);
 }
 
+.by-words button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Finding a place, and the one chosen */
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.picker .quiet {
+  justify-content: center;
+}
+
+.picker .quiet svg {
+  flex-shrink: 0;
+}
+
+.picker p:empty {
+  display: none;
+}
+
+.find {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.find input {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.find .quiet {
+  align-self: stretch;
+}
+
+.places {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.places button,
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 14px;
+  border: 2px solid var(--main);
+  border-radius: 16px;
+  background: var(--card);
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.chosen {
+  flex-wrap: wrap;
+  border-color: transparent;
+}
+
+.places svg,
+.chosen svg {
+  flex-shrink: 0;
+  color: var(--main);
+}
+
+.places span,
+.chosen span {
+  flex: 1 1 5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.places small {
+  display: block;
+  color: var(--rest);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.credit {
+  justify-self: end;
+  color: var(--rest);
+  font-size: 0.8rem;
+}
+
 /* The last activities on Home */
 .recent {
   margin-top: 8px;

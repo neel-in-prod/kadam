@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { GroupCard, Ranked } from "@/lib/community";
+import { refreshNear, saveNear, useNear, type Near } from "@/lib/near";
 import { call, loadLeaderboard, setNews, useLive } from "@/lib/communityClient";
 import { openScreen, replaceScreen } from "@/lib/navigation";
 import type { State } from "@/lib/types";
@@ -9,9 +10,10 @@ import { messages } from "@/messages";
 import { community, type Words } from "@/messages/community";
 import { Heading } from "./Heading";
 import { Icon } from "./Icon";
+import { PlacePicker } from "./PlacePicker";
 import { Tabs } from "./Tabs";
 
-const load = () => call<{ mine: GroupCard[]; open: GroupCard[] }>("groups");
+const load = () => call<GroupCard[]>("groups");
 
 /** Groups to walk, play or do yoga with. Nobody needs one to use Kadam. */
 export function Community({ part, state, today }: { part: "community" | "leaderboard"; state: State; today: string }) {
@@ -42,31 +44,8 @@ function Groups({ state, w }: { state: State; w: Words }) {
   const { data, trouble, refresh } = useLive(load, 15_000);
 
   useEffect(() => {
-    if (data) setNews(data.mine.some((g) => g.news));
+    if (data) setNews(data.some((g) => g.news));
   }, [data]);
-
-  const list = (groups: GroupCard[], none: string) =>
-    groups.length ? (
-      <ul className="groups">
-        {groups.map((g) => (
-          <li key={g.id}>
-            <button className="group-card" onClick={() => openScreen(`group=${g.id}`)}>
-              <Icon name={g.activity} size={48} />
-              <span className="group-words">
-                {g.name}
-                <small>{g.area}</small>
-                <small>
-                  {g.status === "pending" ? w.waitingShort : g.status === "none" && g.count >= g.max ? w.full : w.count(g.count, g.max)}
-                </small>
-              </span>
-              {g.news && <span className="dot" role="img" aria-label={w.news} />}
-            </button>
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p>{none}</p>
-    );
 
   return (
     <>
@@ -77,14 +56,70 @@ function Groups({ state, w }: { state: State; w: Words }) {
       {data ? (
         <>
           <h2>{w.yours}</h2>
-          {list(data.mine, w.noneYours)}
+          <GroupList groups={data} none={w.noneYours} w={w} />
           <h2>{w.open}</h2>
-          {list(data.open, w.noneOpen)}
+          <Nearby state={state} w={w} />
         </>
       ) : (
         <Loading trouble={trouble} w={w} retry={refresh} />
       )}
     </>
+  );
+}
+
+/** Public groups within 10 km, once the person shares where they are or searches for their area. */
+function Nearby({ state, w }: { state: State; w: Words }) {
+  const near = useNear();
+  useEffect(() => void refreshNear(), []);
+
+  if (near === undefined) return null;
+  if (near) return <NearList key={`${near.lat} ${near.lon}`} near={near} w={w} />;
+  return (
+    <>
+      <p>{w.whyLocation}</p>
+      <PlacePicker id="near-area" lang={state.lang} button={w.showNear} onPosition={saveNear} onPick={({ lat, lon, area }) => saveNear({ lat, lon, area })} />
+    </>
+  );
+}
+
+function NearList({ near, w }: { near: Near; w: Words }) {
+  const { lat, lon } = near;
+  const load = useCallback(() => call<GroupCard[]>("groups/near", { lat, lon }), [lat, lon]);
+  const { data, trouble, refresh } = useLive(load, 60_000);
+  return (
+    <>
+      <div className="chosen">
+        <Icon name="location" size={28} />
+        <span>{near.area ?? w.yourLocation}</span>
+        <button className="quiet" onClick={() => saveNear(null)}>
+          {w.change}
+        </button>
+      </div>
+      {data ? <GroupList groups={data} none={w.noneOpen} w={w} /> : <Loading trouble={trouble} w={w} retry={refresh} />}
+    </>
+  );
+}
+
+function GroupList({ groups, none, w }: { groups: GroupCard[]; none: string; w: Words }) {
+  if (!groups.length) return <p>{none}</p>;
+  return (
+    <ul className="groups">
+      {groups.map((g) => (
+        <li key={g.id}>
+          <button className="group-card" onClick={() => openScreen(`group=${g.id}`)}>
+            <Icon name={g.activity} size={48} />
+            <span className="group-words">
+              {g.name}
+              <small>{g.km ? `${g.area} · ${w.km(g.km)}` : g.area}</small>
+              <small>
+                {g.status === "pending" ? w.waitingShort : g.status === "none" && g.count >= g.max ? w.full : w.count(g.count, g.max)}
+              </small>
+            </span>
+            {g.news && <span className="dot" role="img" aria-label={w.news} />}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
