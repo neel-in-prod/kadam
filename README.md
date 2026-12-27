@@ -1,4 +1,4 @@
-<img width="1372" height="523" alt="image" src="https://github.com/user-attachments/assets/8087561e-742f-4f09-82c2-3dcf85864f6b" /># Kadam
+# Kadam
 
 ![Three Kadam screens side by side: a group chat with translated messages, the home screen with a 5-day streak, and an exercise in progress](docs/screenshots/cover.png)
 
