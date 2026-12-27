@@ -4,9 +4,10 @@ import { useRef } from "react";
 import { closeScreen, openScreen } from "@/lib/navigation";
 import { update } from "@/lib/store";
 import {
-  activeDays, addDays, addLog, COUNTDOWN_MS, latestLog, minutesOn, removeLatest, streakStatus, weekDates, weekStart,
+  activeDays, addDays, addLog, COUNTDOWN_MS, latestLog, minutesOn, recentLogs, removeLatest, streakStatus, weekDates, weekStart,
 } from "@/lib/streak";
 import { ACTIVITIES, type Activity, type State } from "@/lib/types";
+import { allowSteps } from "@/lib/useSteps";
 import { messages, type Messages } from "@/messages";
 import { Heading } from "./Heading";
 import { Icon } from "./Icon";
@@ -21,6 +22,11 @@ type Props = { state: State; today: string };
 
 export function Today({ state, today }: Props) {
   const t = messages[state.lang];
+
+  async function start(activity: Activity) {
+    if (activity === "walk") await allowSteps().catch(() => {}); // the 3, 2, 1 waits for the answer
+    update(() => ({ timer: { activity, startedAt: Date.now() + COUNTDOWN_MS, note: "" } }));
+  }
 
   return (
     <main className="screen">
@@ -39,8 +45,9 @@ export function Today({ state, today }: Props) {
         date={today}
         t={t}
         playable
-        onPick={(activity) => update(() => ({ timer: { activity, startedAt: Date.now() + COUNTDOWN_MS, note: "" } }))}
+        onPick={start}
       />
+      <Recent state={state} today={today} t={t} />
       <button className="link" onClick={() => openScreen("yesterday")}>
         {t.forgot}
       </button>
@@ -70,6 +77,36 @@ export function Yesterday({ state, today }: Props) {
         {t.save}
       </button>
     </main>
+  );
+}
+
+/** The last three entries of any kind, with the steps and pace of a walk. */
+function Recent({ state, today, t }: Props & { t: Messages }) {
+  const logs = recentLogs(state.logs, 3);
+  if (!logs.length) return null;
+  return (
+    <section>
+      <h2>{t.recent}</h2>
+      <ul className="recent">
+        {logs.map((l) => (
+          <li key={l.at}>
+            <Icon name={l.activity} size={36} />
+            <p>
+              <b>{l.note || t.activity[l.activity]}</b>
+              <small>
+                {t.day(l.date, today)} · {l.minutes ? t.minutes(l.minutes) : t.done}
+              </small>
+            </p>
+            {l.steps && (
+              <p className="recent-steps">
+                <b>{t.steps(l.steps)}</b>
+                {l.pace !== undefined && <small>{t.pace(l.pace)}</small>}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

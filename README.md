@@ -67,6 +67,7 @@ The whole app, its voice and its videos work in Hindi, English and Kannada. You 
 ## What it does, and will do
 
 - **Tap to start a timer** for a usual activity, and tap Finish to add the minutes. Pause any time.
+- **A walk counts your steps** while Kadam is open, and shows your steps and pace at the end. Home lists your last three activities.
 - **A Move Ring** adds up short walks through the day. You choose the daily minutes that complete it.
 - **A streak of active days** leaves room for 3 rest days a week. Any movement counts.
 - **Talk to Kadam** in English, Hindi or Kannada. "I walked 30 minutes and played badminton" adds both. "I am going for a walk" starts the timer, and "I am doing yoga for 10 minutes" counts down from 10. Both begin with 3, 2, 1, Go. "How much did I do this week?" gets an answer.

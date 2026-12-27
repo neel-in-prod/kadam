@@ -182,3 +182,14 @@ describe("the leaderboard by voice", () => {
     }
   });
 });
+
+test("how many steps: today's counted steps, or an honest none", () => {
+  const steps = (logs: State["logs"]) => {
+    const { say } = answer({ ...state(), logs }, heard("steps"), [], TODAY, NOW);
+    expect(readSay(JSON.stringify(say))).toEqual(say);
+    return replyText("en", say);
+  };
+  const walk = { at: 1, activity: "walk", date: TODAY, minutes: 10 } as const;
+  expect(steps([{ ...walk, steps: 1000 }, { ...walk, at: 2, steps: 200 }, { ...walk, at: 3, date: "2026-01-01", steps: 9 }])).toBe("I counted 1200 steps today.");
+  expect(steps([walk])).toContain("haven't counted any today");
+});

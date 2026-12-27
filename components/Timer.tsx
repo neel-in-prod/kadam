@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { speakAloud, stopSpeaking } from "@/lib/sound";
 import { update } from "@/lib/store";
 import { clock, elapsed, minutesOn, pauseOrResume, timerLog } from "@/lib/streak";
+import { useSteps } from "@/lib/useSteps";
 import type { Log, State, Timer as RunningTimer } from "@/lib/types";
 import { messages } from "@/messages";
 import { Heading } from "./Heading";
@@ -21,7 +22,8 @@ export function Timer({ state, timer }: { state: State; timer: RunningTimer }) {
   const starting = spent < 0;
   const left = timer.minutes === undefined ? undefined : timer.minutes * 60_000 - spent;
   const over = left !== undefined && left <= 0;
-  const countingDown = left !== undefined && !paused;
+  const steps = useSteps(timer.activity === "walk" && !starting && !paused);
+  const awake = !paused && (left !== undefined || timer.walk !== undefined);
   const { date } = timerLog(timer, now);
 
   useEffect(() => {
@@ -39,9 +41,9 @@ export function Timer({ state, timer }: { state: State; timer: RunningTimer }) {
     changedAt.current = Date.now();
   }, [starting]);
 
-  // Keeps the screen on, because a locked phone couldn't say that the time is over.
+  // Keeps the screen on, because a locked phone couldn't count steps or say that the time is over.
   useEffect(() => {
-    if (!countingDown) return;
+    if (!awake) return;
     let lock: WakeLockSentinel | undefined;
     let ended = false;
     const hold = async () => {
@@ -56,7 +58,7 @@ export function Timer({ state, timer }: { state: State; timer: RunningTimer }) {
       document.removeEventListener("visibilitychange", hold);
       void lock?.release();
     };
-  }, [countingDown]);
+  }, [awake]);
 
   useEffect(() => {
     if (!over) return;
@@ -68,11 +70,12 @@ export function Timer({ state, timer }: { state: State; timer: RunningTimer }) {
   }, [over]);
 
   function finish(): Log | undefined {
+    steps.flush.current();
     let added: Log | undefined;
     update((s) => {
       if (!s.timer) return {};
       added = timerLog(s.timer, Date.now());
-      return { timer: undefined, logs: [...s.logs, added] };
+      return { timer: undefined, logs: [...s.logs, added], result: added.steps ? added.at : undefined };
     });
     return added;
   }
@@ -134,7 +137,14 @@ export function Timer({ state, timer }: { state: State; timer: RunningTimer }) {
         <p className={paused ? "clock paused" : "clock"} role="timer">
           {clock(left === undefined ? spent : Math.ceil(left / 1000) * 1000)}
         </p>
+        {timer.walk && <p className="live-steps">{t.steps(timer.walk.steps)}</p>}
         <MoveRing minutes={minutesOn(state.logs, date) + Math.max(0, Math.floor(spent / 60_000))} goal={state.goal} t={t} />
+        {timer.walk && !paused && <p className="hint">{t.keepOpen}</p>}
+        {steps.ask && (
+          <button className="quiet" onClick={steps.ask}>
+            {t.countSteps}
+          </button>
+        )}
       </div>
       <button className="quiet pause" onClick={() => once(togglePause)}>
         <Icon name={paused ? "play" : "pause"} size={32} />

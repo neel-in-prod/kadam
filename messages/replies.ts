@@ -64,7 +64,10 @@ const en: Sayer = {
     return period === "today" ? "Nothing yet today. Even ten minutes is good." : `Nothing is noted ${when}.`;
   },
   days: ({ week, streak }) => `You were active on ${enDays(week)} this week.${streak ? ` Your streak is ${enDays(streak)}.` : ""}`,
-  steps: ({ minutes }) => `I can't count steps, but I count minutes. You have done ${enMinutes(minutes)} today.`,
+  steps: ({ minutes, steps }) =>
+    steps
+      ? `I counted ${steps} steps today.`
+      : `I count steps when you start a walk here. I haven't counted any today. You have done ${enMinutes(minutes)}.`,
   suggest: ({ activity, left }) =>
     left
       ? `How about some ${EN[activity]} today? ${enMinutes(left)} will complete your ring. Shall I start the timer?`
@@ -124,7 +127,10 @@ const hi: Sayer = {
     return period === "today" ? "आज अभी कुछ नहीं लिखा है। दस मिनट भी काफ़ी हैं।" : `${when} कुछ नहीं लिखा है।`;
   },
   days: ({ week, streak }) => `इस हफ़्ते आपने ${week} दिन किया है।${streak ? ` आपका सिलसिला ${streak} दिन का है।` : ""}`,
-  steps: ({ minutes }) => `मैं कदम नहीं गिन सकती, पर मिनट गिनती हूँ। आज ${minutes} मिनट हुए हैं।`,
+  steps: ({ minutes, steps }) =>
+    steps
+      ? `आज मैंने आपके ${steps} कदम गिने।`
+      : `यहाँ से टहलना शुरू करने पर मैं कदम गिनती हूँ। आज अभी कोई कदम नहीं गिना। आज ${minutes} मिनट हुए हैं।`,
   suggest: ({ activity, left }) =>
     left
       ? `आज ${HI[activity]} कैसा रहेगा? ${left} मिनट में घेरा पूरा हो जाएगा। टाइमर शुरू करूँ?`
@@ -184,7 +190,10 @@ const kn: Sayer = {
     return period === "today" ? "ಇವತ್ತು ಇನ್ನೂ ಏನೂ ಬರೆದಿಲ್ಲ. ಹತ್ತು ನಿಮಿಷ ಮಾಡಿದ್ರೂ ಸಾಕು." : `${when} ಏನೂ ಬರೆದಿಲ್ಲ.`;
   },
   days: ({ week, streak }) => `ಈ ವಾರ ನೀವು ${week} ದಿನ ಮಾಡಿದ್ದೀರ.${streak ? ` ನಿಮ್ಮ ಸರಣಿ ${streak} ದಿನ ಆಗಿದೆ.` : ""}`,
-  steps: ({ minutes }) => `ನನಗೆ ಹೆಜ್ಜೆ ಎಣಿಸೋಕೆ ಆಗಲ್ಲ, ಆದ್ರೆ ನಿಮಿಷ ಎಣಿಸ್ತೀನಿ. ಇವತ್ತು ${minutes} ನಿಮಿಷ ಆಗಿದೆ.`,
+  steps: ({ minutes, steps }) =>
+    steps
+      ? `ಇವತ್ತು ನಿಮ್ಮ ${steps} ಹೆಜ್ಜೆ ಎಣಿಸಿದ್ದೀನಿ.`
+      : `ಇಲ್ಲಿಂದ ನಡಿಗೆ ಶುರು ಮಾಡಿದ್ರೆ ನಾನು ಹೆಜ್ಜೆ ಎಣಿಸ್ತೀನಿ. ಇವತ್ತು ಇನ್ನೂ ಎಣಿಸಿಲ್ಲ. ಇವತ್ತು ${minutes} ನಿಮಿಷ ಆಗಿದೆ.`,
   suggest: ({ activity, left }) =>
     left
       ? `ಇವತ್ತು ${KN[activity]} ಮಾಡಬಹುದಾ? ${left} ನಿಮಿಷ ಮಾಡಿದ್ರೆ ಉಂಗುರ ಪೂರ್ತಿ ಆಗುತ್ತೆ. ಟೈಮರ್ ಶುರು ಮಾಡ್ಲಾ?`

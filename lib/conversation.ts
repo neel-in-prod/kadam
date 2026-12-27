@@ -51,7 +51,7 @@ export type Say =
   | { key: "timeUp"; activity: Activity; minutes: number; left: number }
   | { key: "time"; activity: Activity | null; period: Heard["period"]; minutes: number; active: boolean }
   | { key: "days"; week: number; streak: number }
-  | { key: "steps"; minutes: number }
+  | { key: "steps"; minutes: number; steps: number }
   | { key: "suggest"; activity: Activity; left: number }
   | { key: "guide"; guide: Guide["id"] }
   | { key: "try"; part: Part }
@@ -149,7 +149,11 @@ export function answer(
     case "days":
       return reply({ key: "days", week: activeDays(state.logs, weekStart(today)), streak: streakStatus(state.logs, today).streak });
     case "steps":
-      return reply({ key: "steps", minutes: minutesOn(state.logs, today) });
+      return reply({
+        key: "steps",
+        minutes: minutesOn(state.logs, today),
+        steps: state.logs.reduce((sum, l) => sum + (l.date === today ? (l.steps ?? 0) : 0), 0),
+      });
     case "suggest":
       return reply(suggest(state, today), { ask: true });
     case "yesterday_screen":
@@ -207,7 +211,7 @@ export function readSay(json: string): Say | null {
       (s.key === "timeUp" && activity(s.activity) && count(s.minutes) && count(s.left)) ||
       (s.key === "time" && (s.activity === null || activity(s.activity)) && PERIODS.includes(s.period) && count(s.minutes)) ||
       (s.key === "days" && count(s.week) && count(s.streak)) ||
-      (s.key === "steps" && count(s.minutes)) ||
+      (s.key === "steps" && count(s.minutes) && count(s.steps)) ||
       (s.key === "suggest" && activity(s.activity) && count(s.left)) ||
       (s.key === "guide" && GUIDES.some((g) => g.id === s.guide)) ||
       (s.key === "try" && Object.hasOwn(PARTS, s.part)) ||

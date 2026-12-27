@@ -1,3 +1,4 @@
+import { walked } from "./steps";
 import type { Activity, Log, Timer } from "./types";
 
 /** Active days that keep a streak going, which leaves 3 rest days a week. */
@@ -108,9 +109,16 @@ export function pauseOrResume(timer: Timer, now: number): Timer {
 /** The entry a finished timer adds, on the day it was started. Any activity earns at least a minute. */
 export function timerLog(timer: Timer, now: number): Log {
   const { activity, startedAt, note } = timer;
-  const minutes = Math.min(timer.minutes ?? MAX_TIMER_MINUTES, Math.max(1, Math.round(elapsed(timer, now) / 60_000)));
+  const most = timer.minutes ?? MAX_TIMER_MINUTES;
+  const spent = elapsed(timer, now);
+  const minutes = Math.min(most, Math.max(1, Math.round(spent / 60_000)));
   const date = todayInIndia(new Date(startedAt));
-  return { at: now, activity, date, minutes, ...(note.trim() && { note: note.trim() }) };
+  return { at: now, activity, date, minutes, ...(note.trim() && { note: note.trim() }), ...walked(timer, Math.min(spent, most * 60_000)) };
+}
+
+/** The latest entries, newest day first. */
+export function recentLogs(logs: Log[], count: number): Log[] {
+  return logs.toSorted((a, b) => b.date.localeCompare(a.date) || b.at - a.at).slice(0, count);
 }
 
 /** 65 seconds is "1:05", an hour is "1:00:00". */

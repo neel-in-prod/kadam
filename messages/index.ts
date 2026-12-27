@@ -1,5 +1,16 @@
-import { DAYS_PER_WEEK } from "@/lib/streak";
+import { addDays, DAYS_PER_WEEK } from "@/lib/streak";
 import type { Activity, Lang } from "@/lib/types";
+
+const number = (n: number) => n.toLocaleString("en-IN");
+
+/** "Today", "Yesterday", "Friday", and from a week ago "12 December". */
+function day(date: string, today: string, lang: Lang, words: [today: string, yesterday: string]): string {
+  if (date === today) return words[0];
+  if (date === addDays(today, -1)) return words[1];
+  return new Intl.DateTimeFormat(`${lang}-IN`, {
+    timeZone: "UTC", numberingSystem: "latn", ...(date > addDays(today, -7) ? { weekday: "long" } : { day: "numeric", month: "long" }),
+  }).format(new Date(`${date}T00:00:00Z`));
+}
 
 // Drafts. A native speaker of Hindi and of Kannada must review these before launch.
 const hi = {
@@ -55,6 +66,18 @@ const hi = {
   back: "वापस",
   again: "फिर से करें",
   videoError: "वीडियो नहीं चल रहा। इंटरनेट देखकर फिर कोशिश कीजिए।",
+  number,
+  recent: "पिछली गतिविधियाँ",
+  day: (date: string, today: string) => day(date, today, "hi", ["आज", "कल"]),
+  steps: (steps: number) => `${number(steps)} कदम`,
+  pace: (pace: number) => `1 मिनट में ${pace}`,
+  stepsWord: (_steps: number) => "कदम", // after a large number, like the next two
+  minutesWord: (_minutes: number) => "मिनट",
+  paceWord: "कदम हर मिनट",
+  wellDone: (name: string) => `बहुत बढ़िया, ${name}!`,
+  keepOpen: "कदम गिनने के लिए यह ऐप खुला रखिए",
+  countSteps: "मेरे कदम गिनिए",
+  stepsMissing: "कुछ कदम छूट गए होंगे, क्योंकि ऐप पूरे समय खुला नहीं था।",
   weekdays: ["सो", "मं", "बु", "गु", "शु", "श", "र"],
   activity: {
     walk: "टहलना",
@@ -120,6 +143,18 @@ const kn: typeof hi = {
   back: "ಹಿಂದೆ",
   again: "ಮತ್ತೆ ಮೊದಲಿಂದ",
   videoError: "ವಿಡಿಯೋ ಬರುತ್ತಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ನೋಡಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  number,
+  recent: "ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆಗಳು",
+  day: (date, today) => day(date, today, "kn", ["ಇವತ್ತು", "ನಿನ್ನೆ"]),
+  steps: (steps) => `${number(steps)} ಹೆಜ್ಜೆ`,
+  pace: (pace) => `ನಿಮಿಷಕ್ಕೆ ${pace}`,
+  stepsWord: () => "ಹೆಜ್ಜೆ",
+  minutesWord: () => "ನಿಮಿಷ",
+  paceWord: "ಹೆಜ್ಜೆ ಪ್ರತಿ ನಿಮಿಷ",
+  wellDone: (name) => `ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ, ${name}!`,
+  keepOpen: "ಹೆಜ್ಜೆ ಎಣಿಸಲು ಈ ಆ್ಯಪ್ ತೆರೆದಿಡಿ",
+  countSteps: "ನನ್ನ ಹೆಜ್ಜೆ ಎಣಿಸಿ",
+  stepsMissing: "ಆ್ಯಪ್ ಪೂರ್ತಿ ಸಮಯ ತೆರೆದಿರಲಿಲ್ಲ, ಹಾಗಾಗಿ ಕೆಲವು ಹೆಜ್ಜೆ ಬಿಟ್ಟುಹೋಗಿರಬಹುದು.",
   weekdays: ["ಸೋ", "ಮಂ", "ಬು", "ಗು", "ಶು", "ಶ", "ಭಾ"],
   activity: {
     walk: "ನಡಿಗೆ",
@@ -185,6 +220,18 @@ const en: typeof hi = {
   back: "Back",
   again: "Start again",
   videoError: "The video isn't playing. Check your internet and try again.",
+  number,
+  recent: "Your last activities",
+  day: (date, today) => day(date, today, "en", ["Today", "Yesterday"]),
+  steps: (steps) => `${number(steps)} ${steps === 1 ? "step" : "steps"}`,
+  pace: (pace) => `${pace} a minute`,
+  stepsWord: (steps) => (steps === 1 ? "step" : "steps"),
+  minutesWord: (minutes) => (minutes === 1 ? "minute" : "minutes"),
+  paceWord: "steps a minute",
+  wellDone: (name) => `Well done, ${name}!`,
+  keepOpen: "Keep Kadam open to count your steps",
+  countSteps: "Count my steps",
+  stepsMissing: "Some steps may be missing, because Kadam wasn't open the whole time.",
   weekdays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
   activity: {
     walk: "Walk",

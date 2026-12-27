@@ -72,6 +72,7 @@ h1 {
 h2 {
   font-size: 1.2rem;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .screen,
@@ -1083,6 +1084,100 @@ html {
 
 .timer .stat {
   color: var(--ink);
+}
+
+.live-steps {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.timer .hint {
+  color: var(--ink);
+}
+
+/* Steps on top, minutes and pace below, or stacked when text is enlarged */
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: auto 0;
+  color: var(--main);
+  text-align: center;
+}
+
+.result p {
+  flex: 1 1 6.5rem;
+  min-width: 0;
+  padding: 18px 12px;
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.result svg,
+.result p:first-of-type {
+  flex-basis: 100%;
+}
+
+.result strong {
+  display: block;
+  color: var(--main);
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+
+.result p:first-of-type strong {
+  font-size: min(3.6rem, 22vw);
+}
+
+/* The last activities on Home */
+.recent {
+  margin-top: 8px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: var(--card);
+  list-style: none;
+}
+
+.recent li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 0;
+  line-height: 1.35;
+}
+
+.recent li + li {
+  border-top: 2px solid var(--bg);
+}
+
+.recent svg {
+  flex-shrink: 0;
+  color: var(--main);
+}
+
+.recent p {
+  flex: 1 1 5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.recent small {
+  display: block;
+  color: var(--rest);
+  font-size: 0.85rem;
+}
+
+.recent .recent-steps {
+  flex: 0 1 auto;
+  margin-left: auto;
+  color: var(--main);
+  text-align: right;
 }
 
 /* The week's path */

@@ -4,7 +4,12 @@ export const ACTIVITIES = ["walk", "yoga", "badminton", "table_tennis", "cycling
 export type Activity = (typeof ACTIVITIES)[number];
 
 /** One entry. `date` is "YYYY-MM-DD" in Indian time; `at` is when it was added, and identifies it. */
-export type Log = { at: number; activity: Activity; date: string; minutes: number; note?: string };
+export type Log = { at: number; activity: Activity; date: string; minutes: number; note?: string;
+  /** Counted during a walk, if the phone could. */
+  steps?: number;
+  /** Steps a minute. Missing when some steps were. */
+  pace?: number;
+};
 
 /** A running activity. Time is worked out from these moments, so locking the phone or reloading can't lose any. */
 export type Timer = {
@@ -17,6 +22,8 @@ export type Timer = {
   pausedAt?: number;
   /** Total milliseconds of earlier pauses. */
   paused?: number;
+  /** Steps so far, how far into the walk the sensor was last heard (ms), and whether it was silent for a part. */
+  walk?: { steps: number; seen: number; missed?: true };
 };
 
 export type State = {
@@ -27,4 +34,6 @@ export type State = {
   goal: number;
   logs: Log[];
   timer?: Timer;
+  /** The walk just finished, by its `at`, until its result is closed. */
+  result?: number;
 };
