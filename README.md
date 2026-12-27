@@ -1,4 +1,4 @@
-# Kadam
+<img width="1372" height="523" alt="image" src="https://github.com/user-attachments/assets/8087561e-742f-4f09-82c2-3dcf85864f6b" /># Kadam
 
 ![Three Kadam screens side by side: a group chat with translated messages, the home screen with a 5-day streak, and an exercise in progress](docs/screenshots/cover.png)
 
@@ -7,6 +7,7 @@
 Kadam is a free activity diary for moms and pops in India's villages and small towns. It is for people who walk, do yoga or play badminton, and find gyms unfamiliar.
 
 Built for the Sarvam Year-End Hackathon, December 2026.
+https://kadam-sarvam.vercel.app/
 
 > **Status:** The personal app is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all three languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. **Community** has groups with a chat that everyone reads in their own language, and a leaderboard ranked by streak.
 
