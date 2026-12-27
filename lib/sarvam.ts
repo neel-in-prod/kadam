@@ -133,9 +133,9 @@ function ask(text: string, history: Turn[]): string {
   return `${before && `Earlier:\n${before}\n`}Sort this sentence: ${text}`;
 }
 
-/** Sarvam-105B misses some Hindi and Kannada video names. It knows the English ones. */
-const englishNames = (text: string) =>
-  GUIDES.reduce((said, { name }) => said.replaceAll(name.hi, name.en).replaceAll(name.kn, name.en), text);
+/** Sarvam-105B misses some Hindi and Kannada video names, but knows the English ones. "10 mins" often breaks its reply, and "10 minutes" doesn't. */
+const clearer = (text: string) =>
+  GUIDES.reduce((said, { name }) => said.replaceAll(name.hi, name.en).replaceAll(name.kn, name.en), text.replace(/\bmins?\b/gi, "minutes"));
 
 /** Sarvam-105B: works out what the person meant. `history` lets "no, 20 minutes" make sense. */
 export async function understand(text: string, history: Turn[]): Promise<Heard> {
@@ -151,7 +151,7 @@ export async function understand(text: string, history: Turn[]): Promise<Heard> 
           { role: "user" as const, content: ask(said, after ? [after] : []) },
           { role: "assistant" as const, content: JSON.stringify({ ...meant, guide: meant.guide ?? null, part: meant.part ?? null }) },
         ]),
-        { role: "user", content: ask(englishNames(text), history) },
+        { role: "user", content: ask(clearer(text), history) },
       ],
       response_format: { type: "json_schema", json_schema: { name: "kadam", strict: true, schema: SCHEMA } },
     },

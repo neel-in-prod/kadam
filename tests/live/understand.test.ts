@@ -9,7 +9,13 @@ type Case = [said: string, intent: Heard["intent"], entries?: E[], more?: Partia
 
 const asked = (you: string, kadam: string): Turn => ({ you, kadam });
 
+// Every sentence on the sheet we share, "What you can say to Kadam", is in this list. Add new ones here first.
 const CASES: Case[] = [
+  ["मैंने 30 मिनट वॉक किया", "log", [["walk", 30]]],
+  ["मेरे पास के ग्रुप दिखाओ", "groups"],
+  ["ನಿನ್ನೆಯದು ಸೇರಿಸೋಕೆ ಮರೆತೆ", "yesterday_screen"],
+  ["ಇಲ್ಲ, 20 ನಿಮಿಷ", "correct", [["walk", 20]], {}, asked("ನಾನು 30 ನಿಮಿಷ ನಡೆದೆ", "30 ನಿಮಿಷ ವಾಕಿಂಗ್ ಸೇರಿಸಿದ್ದೀನಿ.")],
+  ["इसे हटा दो", "undo", [], {}, asked("मैंने 30 मिनट वॉक किया", "30 मिनट टहलना जोड़ दिया है।")],
   // Did something
   ["I walked for 30 minutes", "log", [["walk", 30]]],
   ["Did half an hour of yoga this morning and played badminton", "log", [["yoga", 30], ["badminton", null]]],

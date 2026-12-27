@@ -75,7 +75,7 @@ export function Voice({ state, today, t }: Props) {
     } catch (error) {
       if (cancelled()) return;
       const refused = error instanceof DOMException && ["NotAllowedError", "NotFoundError"].includes(error.name);
-      setKadam(refused ? t.micBlocked : t.voiceDown);
+      setKadam(refused ? t.micBlocked : error === "limit" ? t.voiceLimit : t.voiceDown);
     }
     if (!cancelled()) setPhase("idle");
 
@@ -89,6 +89,7 @@ export function Voice({ state, today, t }: Props) {
         body: form,
         signal: AbortSignal.any([cancel.signal, AbortSignal.timeout(12_000)]),
       });
+      if (response.status === 429) throw "limit";
       if (!response.ok) throw new Error("Voice failed");
       return response.json();
     }

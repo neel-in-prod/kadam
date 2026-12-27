@@ -63,6 +63,14 @@ export const SCHEMA = [
     created_at timestamptz not null default now(),
     primary key (message_id, person_id)
   )`,
+  // Uses of voice and place search by internet connection, for people without an ID. Only today's are kept.
+  `create table if not exists visits (
+    day text not null,
+    visitor text not null,
+    kind text not null,
+    used int not null,
+    primary key (day, visitor, kind)
+  )`,
   `create table if not exists usage (
     day text not null,
     person_id uuid not null references people(id) on delete cascade,

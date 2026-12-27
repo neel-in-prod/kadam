@@ -183,6 +183,18 @@ test("when Sarvam is down, it says so and tapping still works", async ({ page })
   await expect(page.getByRole("timer")).toBeVisible();
 });
 
+for (const lang of ["en", "hi", "kn"] as const) {
+  test(`${lang}: says when today's talking is used up, and tapping still works`, async ({ page }) => {
+    const { t } = await open(page, [], { lang });
+    await page.route("**/api/voice", (route) => route.fulfill({ status: 429 }));
+    await speak(page);
+    await expect(page.getByText(t.voiceLimit)).toBeVisible();
+    await page.clock.setFixedTime(new Date(`${TODAY}T06:01:00Z`)); // past the double-tap guard
+    await page.locator(".activity > button:first-child").first().tap();
+    await expect(page.getByRole("timer")).toBeVisible();
+  });
+}
+
 test("explains a blocked microphone", async ({ page }) => {
   const { t } = await open(page, []);
   await page.evaluate(() => {

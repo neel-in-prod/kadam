@@ -1,5 +1,7 @@
 import type { Heard } from "@/lib/conversation";
 import { listen, reason, understand, type Turn } from "@/lib/sarvam";
+import { Refused } from "@/lib/server/people";
+import { countVisit } from "@/lib/server/visits";
 import type { Lang } from "@/lib/types";
 
 const MAX_BYTES = 2_000_000; // 25 seconds is far smaller
@@ -13,12 +15,14 @@ export async function POST(request: Request) {
     return new Response(null, { status: 400 });
   }
   try {
+    await countVisit(request, "voice");
     const text = await listen(audio, lang);
     const heard: Heard = text
       ? await understand(text, readHistory(form!.get("history")))
       : { text, intent: "silence", entries: [], activity: null, period: "today" };
     return Response.json(heard);
   } catch (error) {
+    if (error instanceof Refused) return new Response(null, { status: error.status });
     console.error("voice failed:", reason(error));
     return new Response(null, { status: 502 });
   }

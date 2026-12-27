@@ -12,7 +12,7 @@ Built for the Sarvam Year-End Hackathon, December 2026.
 
 ## See the app
 
-[Your first day](#your-first-day) · [The home screen](#the-home-screen) · [Talking to Kadam](#talking-to-kadam) · [Guided videos](#guided-videos) · [Groups](#groups) · [Three languages](#three-languages)
+[Your first day](#your-first-day) · [The home screen](#the-home-screen) · [A walk](#a-walk) · [Talking to Kadam](#talking-to-kadam) · [Guided videos](#guided-videos) · [Groups](#groups) · [Three languages](#three-languages)
 
 These are real screens from the app. Savitri and the group members are made-up users with sample entries.
 
@@ -20,13 +20,13 @@ These are real screens from the app. Savitri and the group members are made-up u
 
 Setup is one screen, with no account or password. After that, one tap starts an activity, with a 3, 2, 1, Go to get ready.
 
-![Three steps. 1, set up once: language, name and activities. 2, tap and go: a walk timer at 12:34 with Pause and Finish. 3, see it count: the home screen shows 20 of 30 minutes](docs/screenshots/first-day.png)
+![Three steps. 1, set up once: language, name and activities. 2, tap and go: a walk timer at 12:34 with 1,306 steps, Pause and Finish. 3, see it count: the home screen shows 20 of 30 minutes](docs/screenshots/first-day.png)
 
 ### The home screen
 
 Everything for the day is here. Large text and large buttons make it easier to read and tap.
 
-![The home screen with nine numbered labels, explained in the table below](docs/screenshots/home-tour.png)
+![The home screen with ten numbered labels, explained in the table below](docs/screenshots/home-tour.png)
 
 | | Part | What it's for |
 | --- | --- | --- |
@@ -36,13 +36,20 @@ Everything for the day is here. Large text and large buttons make it easier to r
 | 4 | **Speak** | Tap it and say what you did, or ask for something |
 | 5 | **Added today** | Shows what you've done, with Undo for mistakes |
 | 6 | **Tap to start** | Counts 3, 2, 1, Go, then starts a timer for that activity |
-| 7 | **Forgot to add yesterday?** | Adds something you did the day before |
-| 8 | **Community** | Opens your groups, and public ones within 10 km that you can join |
-| 9 | **Explore** | Opens the guided yoga and exercise videos |
+| 7 | **Your last activities** | Lists the last three, with steps and pace for a walk |
+| 8 | **Forgot to add yesterday?** | Adds something you did the day before |
+| 9 | **Community** | Opens your groups, and public ones within 10 km that you can join |
+| 10 | **Explore** | Opens the guided yoga and exercise videos |
+
+### A walk
+
+Start a walk and keep Kadam open. It counts your steps, then shows your steps, minutes and pace.
+
+![Three screens. 1, walk: the timer shows 12:34 and 1,306 steps. 2, see how it went: 2,080 steps, 20 minutes, 104 steps a minute. 3, look back: the last three activities on the home screen](docs/screenshots/walk.png)
 
 ### Talking to Kadam
 
-Tap the yellow button, speak, and tap again when you're done. Kadam shows what it heard, says what it did, and offers Undo.
+Tap the yellow button, speak, and tap again when you're done. Kadam shows what it heard, says what it did, and offers Undo. [See what you can say](https://claude.ai/artifact/6H85TjBvvkqE6tvp9RouTP), in all three languages.
 
 ![Three screens. 1, tap and speak: the button says Listening. 2, it writes it down: "I've added 20 minutes of walking. 10 minutes more will complete today's ring." 3, or ask for help: asking for a knee exercise opens Seated Knee Extensions](docs/screenshots/voice.png)
 
@@ -56,7 +63,11 @@ Choose Yoga or Exercise in Explore, then follow along. A voice explains each ste
 
 Nobody needs a group, but company helps. Find one in Community or create your own. In the chat below, Ramesh wrote in Hindi and Meena in Kannada, and Savitri reads both in English.
 
-![Three screens. 1, find a group: the Community page with your groups and groups you can join. 2, move together: a request to join, and each member's minutes today. 3, chat together: two messages marked Translated, each with See original](docs/screenshots/community.png)
+![Three screens. 1, find a group: the Community page with your groups, and public groups near you with their distance. 2, move together: a request to join, and each member's minutes today. 3, chat together: two messages marked Translated, each with See original](docs/screenshots/community.png)
+
+Public groups are shown only within 10 km. Share your rough location or search for your area, and pick a group's meeting place from the map. The leaderboard then ranks everyone in your groups by streak.
+
+![Three screens. 1, look nearby: a button to show groups near me, or a search. 2, meet somewhere: searching the map for Jayanagar lists places with their states. 3, keep it up: a leaderboard where Ramesh is first with 9 days, and Meena and you share second with 5](docs/screenshots/nearby.png)
 
 ### Three languages
 
@@ -119,12 +130,12 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. To use the mic, put your [Sarvam](https://dashboard.sarvam.ai) key in `.env.local` as `SARVAM_API_KEY=...`. Everything else works without it, except translation. Places come from [OpenStreetMap](https://www.openstreetmap.org/copyright). Groups are kept in a test database in `.data`. To use [Neon](https://neon.com) instead, set `DATABASE_URL` and run `npm run db:setup` once. Talking to Kadam has no usage limits yet, so don't host it publicly with your key.
+Open http://localhost:3000. To use the mic, put your [Sarvam](https://dashboard.sarvam.ai) key in `.env.local` as `SARVAM_API_KEY=...`. Everything else works without it, except translation. Places come from [OpenStreetMap](https://www.openstreetmap.org/copyright). Groups are kept in a test database in `.data`. To use [Neon](https://neon.com) instead, set `DATABASE_URL` and run `npm run db:setup` once. Talking to Kadam is limited to 200 questions and 200 spoken replies a day, to protect your Sarvam credits; set `VOICE_PER_DAY` to change that.
 
 | Check | Command |
 | --- | --- |
 | Streak and date rules | `npm test` |
-| Understanding 109 sentences (uses Sarvam credits) | `npm run test:voice` |
+| Understanding 128 sentences (uses Sarvam credits) | `npm run test:voice` |
 | Types | `npm run typecheck` |
 | Full journeys, using installed Chrome | `npm run test:e2e` |
 
