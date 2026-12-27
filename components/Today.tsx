@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { closeScreen, openScreen } from "@/lib/navigation";
 import { update } from "@/lib/store";
 import {
-  activeDays, addDays, addLog, latestLog, minutesOn, removeLatest, streakStatus, weekDates, weekStart,
+  activeDays, addDays, addLog, COUNTDOWN_MS, latestLog, minutesOn, removeLatest, streakStatus, weekDates, weekStart,
 } from "@/lib/streak";
 import { ACTIVITIES, type Activity, type State } from "@/lib/types";
 import { messages, type Messages } from "@/messages";
@@ -38,7 +38,8 @@ export function Today({ state, today }: Props) {
         state={state}
         date={today}
         t={t}
-        onPick={(activity) => update(() => ({ timer: { activity, startedAt: Date.now(), note: "" } }))}
+        playable
+        onPick={(activity) => update(() => ({ timer: { activity, startedAt: Date.now() + COUNTDOWN_MS, note: "" } }))}
       />
       <button className="link" onClick={() => openScreen("yesterday")}>
         {t.forgot}
@@ -102,10 +103,17 @@ function Progress({ state, today, t }: Props & { t: Messages }) {
   );
 }
 
-type GridProps = { state: State; date: string; t: Messages; onPick: (activity: Activity) => void };
+type GridProps = {
+  state: State;
+  date: string;
+  t: Messages;
+  /** Shows a play sign, because tapping starts the activity. */
+  playable?: boolean;
+  onPick: (activity: Activity) => void;
+};
 
 /** One day's activity buttons, each with its total and Undo. */
-function ActivityGrid({ state, date, t, onPick }: GridProps) {
+function ActivityGrid({ state, date, t, playable, onPick }: GridProps) {
   // Also set on opening, because Finish may have been double-tapped on the screen before.
   const changedAt = useRef(Date.now());
 
@@ -133,6 +141,11 @@ function ActivityGrid({ state, date, t, onPick }: GridProps) {
         return (
           <div key={a} className={latest ? "activity done" : "activity"}>
             <button onClick={() => once(() => onPick(a))}>
+              {playable && (
+                <span className="play">
+                  <Icon name="play" size={26} />
+                </span>
+              )}
               <Icon name={a} size={latest ? 36 : 64} />
               <span>{name}</span>
               {latest && (

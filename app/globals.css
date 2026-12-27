@@ -283,6 +283,24 @@ select {
   gap: 4px;
 }
 
+.play {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--main);
+}
+
+.activity.done .play {
+  background: var(--main);
+  color: #fff;
+}
+
 .undo {
   color: var(--ink);
   font-size: 0.9rem;
@@ -543,6 +561,16 @@ html {
   line-height: 1.2;
 }
 
+/* As tall as the clock, ring and second button that replace it, so the picture stays still */
+.count {
+  display: grid;
+  place-items: center;
+  min-height: calc(10.6rem + 100px);
+  font-size: min(8rem, 26vw);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .clock.paused {
   color: var(--rest);
 }
@@ -652,6 +680,17 @@ html {
   @keyframes think {
     to {
       opacity: 0.5;
+    }
+  }
+
+  .count span {
+    animation: count 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  @keyframes count {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
     }
   }
 

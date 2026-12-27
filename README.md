@@ -18,7 +18,7 @@ These are real screens from the app. Savitri is a made-up user with sample entri
 
 ### Your first day
 
-Setup is one screen, with no account or password. After that, one tap starts an activity.
+Setup is one screen, with no account or password. After that, one tap starts an activity, with a 3, 2, 1, Go to get ready.
 
 ![Three steps. 1, set up once: language, name and activities. 2, tap and go: a walk timer at 12:34 with Pause and Finish. 3, see it count: the home screen shows 20 of 30 minutes](docs/screenshots/first-day.png)
 
@@ -35,7 +35,7 @@ Everything for the day is here. Large text and large buttons make it easier to r
 | 3 | **Your week** | A pair of footprints marks each day you moved |
 | 4 | **Speak** | Tap it and say what you did, or ask for something |
 | 5 | **Added today** | Shows what you've done, with Undo for mistakes |
-| 6 | **Tap to start** | Starts a timer for that activity |
+| 6 | **Tap to start** | Counts 3, 2, 1, Go, then starts a timer for that activity |
 | 7 | **Forgot to add yesterday?** | Adds something you did the day before |
 | 8 | **Explore** | Opens the guided yoga and exercise videos |
 
@@ -62,7 +62,7 @@ The whole app, its voice and its videos work in Hindi, English and Kannada. You 
 - **Tap to start a timer** for a usual activity, and tap Finish to add the minutes. Pause any time.
 - **A Move Ring** adds up short walks through the day. You choose the daily minutes that complete it.
 - **A streak of active days** leaves room for 3 rest days a week. Any movement counts.
-- **Talk to Kadam** in English, Hindi or Kannada. "I walked 30 minutes and played badminton" adds both. "I am going for a walk" starts the timer, and "I am doing yoga for 10 minutes" counts down. "How much did I do this week?" gets an answer.
+- **Talk to Kadam** in English, Hindi or Kannada. "I walked 30 minutes and played badminton" adds both. "I am going for a walk" starts the timer, and "I am doing yoga for 10 minutes" counts down from 10. Both begin with 3, 2, 1, Go. "How much did I do this week?" gets an answer.
 - **Kadam replies aloud,** says exactly what it added, and takes "no, 20 minutes" as a correction.
 - **Groups are optional** (planned). Find one nearby or join through an organiser's link.
 - **Explore** has 15 yoga poses and 6 gentle exercises for older people, each an animated video with a voice in English, Hindi or Kannada. Finishing one adds its minutes to your day.

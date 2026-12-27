@@ -66,7 +66,7 @@ test("what is left depends on the person's own goal", () => {
 describe("starting and asking", () => {
   test("starts the timer", () => {
     const a = run(state(), heard("start", { entries: [entry("walk", null)] }));
-    expect(a).toMatchObject({ say: { key: "started", activity: "walk" }, change: { timer: { activity: "walk", startedAt: NOW } } });
+    expect(a).toMatchObject({ say: { key: "started", activity: "walk" }, change: { timer: { activity: "walk", startedAt: NOW + 4000 } } });
     expect(a.change.timer).not.toHaveProperty("minutes");
   });
 

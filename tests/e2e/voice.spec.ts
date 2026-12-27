@@ -75,8 +75,10 @@ test("Kadam asks for missing minutes, listens again and completes the same entry
 test("saying you are going starts the timer and tells you so", async ({ page }) => {
   const { t, spoken } = await open(page, [{ ...walked(null), intent: "start" }]);
   await speak(page);
-  await expect(page.getByRole("timer")).toBeVisible();
+  await expect(page.locator(".count")).toHaveText("3");
   await expect(page.getByRole("heading", { name: t.activity.walk })).toBeVisible();
+  await page.clock.setFixedTime(new Date(`${TODAY}T06:00:04Z`));
+  await expect(page.locator(".clock")).toHaveText("0:00");
   expect(spoken).toEqual(["started"]);
 });
 
@@ -84,16 +86,21 @@ test("saying how long counts down, then adds it, tells you and goes Home", async
   const { t, spoken } = await open(page, [{ ...walked(10), text: "I am walking for 10 minutes", intent: "start" }]);
   const at = (time: string) => page.clock.setFixedTime(new Date(`${TODAY}T${time}Z`));
   await speak(page);
-  await expect(page.getByRole("timer")).toHaveText("10:00");
-  await at("06:04:00");
+  for (const [time, text] of [["06:00:00", "3"], ["06:00:01", "2"], ["06:00:02", "1"], ["06:00:03", t.go]]) {
+    await at(time);
+    await expect(page.locator(".count")).toHaveText(text);
+  }
+  await at("06:00:04");
+  await expect(page.locator(".clock")).toHaveText("10:00");
+  await at("06:04:04");
   await expect(page.getByRole("timer")).toHaveText("6:00");
   await page.getByRole("button", { name: t.pause }).tap();
-  await at("06:30:00");
+  await at("06:30:04");
   await page.getByRole("button", { name: t.resume }).tap();
   await expect(page.getByRole("timer")).toHaveText("6:00");
-  await at("06:35:59");
+  await at("06:36:03");
   await expect(page.getByRole("timer")).toHaveText("0:01");
-  await at("06:36:00");
+  await at("06:36:04");
   await expect(page.getByText(t.ringDone(10))).toBeVisible();
   await expect(page.getByRole("timer")).toBeHidden();
   expect(spoken).toEqual(["started", "timeUp"]);
@@ -117,7 +124,9 @@ test("agreeing to Kadam's offer doesn't pass on its minutes, so the timer counts
   await expect(mic(page)).toHaveClass(/listening/);
   await page.waitForTimeout(300);
   await mic(page).tap();
-  await expect(page.getByRole("timer")).toHaveText("0:00");
+  await expect(page.locator(".count")).toHaveText("3");
+  await page.clock.setFixedTime(new Date(`${TODAY}T06:00:04Z`));
+  await expect(page.locator(".clock")).toHaveText("0:00");
   expect(JSON.parse(histories[1])[0].kadam).not.toMatch(/\d/);
 });
 

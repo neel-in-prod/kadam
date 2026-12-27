@@ -1,5 +1,5 @@
 import {
-  activeDays, addDays, addLog, minutesOn, streakStatus, weekDates, weekStart,
+  activeDays, addDays, addLog, COUNTDOWN_MS, minutesOn, streakStatus, weekDates, weekStart,
 } from "./streak";
 import { GUIDES, type Guide } from "./guides";
 import { ACTIVITIES, type Activity, type Log, type State } from "./types";
@@ -117,7 +117,7 @@ export function answer(state: State, heard: Heard, lastAdded: number[], today: s
       if (!activity) return reply(suggest(state, today));
       const note = activity === "other" ? (heard.entries[0]?.note ?? "") : "";
       const minutes = heard.entries[0]?.minutes ?? null;
-      const timer = { activity, startedAt: now, note, ...(minutes && { minutes }) };
+      const timer = { activity, startedAt: now + COUNTDOWN_MS, note, ...(minutes && { minutes }) };
       return reply({ key: "started", activity, minutes }, { change: { timer } });
     }
     case "time": {

@@ -4,6 +4,7 @@ import { messages, type Messages } from "../../messages";
 
 const FRIDAY = new Date("2026-12-25T06:00:00Z");
 const MONDAY = new Date("2026-12-28T06:00:00Z");
+const COUNTDOWN_MS = 4000;
 
 async function setUp(page: Page, lang: Lang = "en", time = FRIDAY, goal = 10) {
   const t = messages[lang];
@@ -23,12 +24,19 @@ async function setUp(page: Page, lang: Lang = "en", time = FRIDAY, goal = 10) {
 /** Times an activity by moving the page's clock forward. */
 async function add(page: Page, t: Messages, name: string, minutes: number) {
   await settle(page);
-  await activity(page, name).tap();
-  await expect(page.getByRole("timer")).toBeVisible();
+  await start(page, name);
   await page.clock.fastForward(minutes * 60_000);
   await page.getByRole("button", { name: t.finish }).tap();
   await expect(page.getByRole("timer")).toBeHidden();
   await settle(page);
+}
+
+/** Taps a card and waits out 3, 2, 1, Go. */
+async function start(page: Page, name: string) {
+  await activity(page, name).tap();
+  await expect(page.locator(".count")).toBeVisible();
+  await page.clock.fastForward(COUNTDOWN_MS);
+  await expect(page.locator(".clock")).toBeVisible();
 }
 
 /** Moves past the double-tap guard. */
@@ -88,7 +96,7 @@ test("short activities add up to complete the ring, and Undo removes the latest"
 
 test("the timer counts up, fills the ring and survives a reload", async ({ page }) => {
   const t = await setUp(page);
-  await activity(page, t.activity.walk).tap();
+  await start(page, t.activity.walk);
   await page.clock.fastForward(125_000);
   await expect(page.getByRole("timer")).toHaveText(/^2:0\d$/);
   await expect(page.getByText(t.ring(2, 10))).toBeVisible();
@@ -101,9 +109,41 @@ test("the timer counts up, fills the ring and survives a reload", async ({ page 
   await expect(page.getByText(`1 ${t.streak}`)).toBeVisible();
 });
 
-test("Pause stops the clock, also after a reload, and pauses add no minutes", async ({ page }) => {
+for (const lang of ["en", "hi", "kn"] as const) {
+  test(`${lang}: a card counts 3, 2, 1, Go before the timer starts at zero`, async ({ page }) => {
+    const t = await setUp(page, lang);
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.pauseAt(now + 5000);
+    await expect(activity(page, t.activity.walk).locator(".play")).toBeVisible();
+    await activity(page, t.activity.walk).tap();
+    for (const text of ["3", "2", "1", t.go]) {
+      await expect(page.locator(".count")).toHaveText(text);
+      await expect(page.getByRole("button", { name: t.finish })).toHaveCount(0);
+      await page.clock.runFor(1000);
+    }
+    await expect(page.locator(".clock")).toHaveText("0:00");
+    await page.clock.runFor(1000);
+    await expect(page.locator(".clock")).toHaveText("0:01");
+  });
+}
+
+test("the countdown survives a reload, and Back leaves it without adding anything", async ({ page }) => {
   const t = await setUp(page);
   await activity(page, t.activity.walk).tap();
+  await expect(page.locator(".count")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".count")).toBeVisible();
+  await settle(page);
+  await page.getByRole("button", { name: t.back, exact: true }).tap();
+  await expect(page.getByRole("heading", { name: t.greeting("Savitri") })).toBeVisible();
+  await expect(page.getByText(t.noStreak)).toBeVisible();
+  await page.clock.fastForward(60_000);
+  await expect(page.getByRole("timer")).toHaveCount(0);
+});
+
+test("Pause stops the clock, also after a reload, and pauses add no minutes", async ({ page }) => {
+  const t = await setUp(page);
+  await start(page, t.activity.walk);
   await page.clock.fastForward(180_000);
   await page.getByRole("button", { name: t.pause }).tap();
   await page.clock.fastForward(3600_000);
@@ -120,7 +160,7 @@ test("Pause stops the clock, also after a reload, and pauses add no minutes", as
 
 test("a wrong tap is removed with Finish and Undo", async ({ page }) => {
   const t = await setUp(page);
-  await activity(page, t.activity.walk).tap();
+  await start(page, t.activity.walk);
   await settle(page);
   await page.getByRole("button", { name: t.finish }).tap();
   await settle(page);
@@ -138,7 +178,9 @@ test("double taps start, finish and undo only once", async ({ page }) => {
     await page.touchscreen.tap(x, y);
   };
   await twice(activity(page, t.activity.walk));
-  await expect(page.getByRole("timer")).toBeVisible();
+  await expect(page.locator(".count")).toBeVisible();
+  await page.clock.fastForward(COUNTDOWN_MS);
+  await expect(page.locator(".clock")).toBeVisible();
   await page.clock.fastForward(5 * 60_000);
   await twice(page.getByRole("button", { name: t.finish }));
   await expect(page.getByText(t.ring(5, 10))).toBeVisible();
@@ -252,7 +294,7 @@ test("something else can be named, or left blank", async ({ page }) => {
   await page.getByRole("button", { name: t.save }).tap();
   await add(page, t, t.activity.other, 5);
   await expect(activity(page, t.activity.other)).toContainText(t.minutes(5));
-  await activity(page, t.activity.other).tap();
+  await start(page, t.activity.other);
   await page.getByLabel(t.otherNote).fill("Farm work");
   await page.clock.fastForward(30 * 60_000);
   await page.getByRole("button", { name: t.finish }).tap();
@@ -293,7 +335,13 @@ test("nothing overflows at 320px with 200% text", async ({ page }) => {
   await big();
   expect(await width()).toBeLessThanOrEqual(320);
   await activity(page, t.activity.walk).tap();
-  await expect(page.getByRole("timer")).toBeVisible();
+  await expect(page.locator(".count")).toBeVisible();
+  expect(await width()).toBeLessThanOrEqual(320);
+  await page.clock.fastForward(3500);
+  await expect(page.locator(".count")).toHaveText(t.go);
+  expect(await width()).toBeLessThanOrEqual(320);
+  await page.clock.fastForward(1000);
+  await expect(page.locator(".clock")).toBeVisible();
   expect(await width()).toBeLessThanOrEqual(320);
 });
 

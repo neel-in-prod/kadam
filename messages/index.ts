@@ -15,6 +15,7 @@ const hi = {
   privacy: "आपकी जानकारी इसी फ़ोन में रहती है। फ़ोन बदलने या ब्राउज़र का डेटा मिटाने पर यह मिट जाएगी। माइक दबाने पर आपकी आवाज़ समझने के लिए Sarvam को भेजी जाती है। हम उसे नहीं रखते।",
   adult: "शुरू करके आप मानते हैं कि आपकी उम्र 18 साल या उससे ज़्यादा है।",
   start: "शुरू करें",
+  go: "चलिए!", // after 3, 2, 1
   greeting: (name: string) => `नमस्ते, ${name}`,
   streak: "दिन का सिलसिला", // after a large number
   noStreak: "हर कदम गिना जाता है",
@@ -77,6 +78,7 @@ const kn: typeof hi = {
   privacy: "ನಿಮ್ಮ ಮಾಹಿತಿ ಈ ಫೋನ್‌ನಲ್ಲೇ ಇರುತ್ತದೆ. ಫೋನ್ ಬದಲಿಸಿದರೆ ಅಥವಾ ಬ್ರೌಸರ್ ಡೇಟಾ ಅಳಿಸಿದರೆ ಅದು ಅಳಿಸಿಹೋಗುತ್ತದೆ. ಮೈಕ್ ಒತ್ತಿದಾಗ ನಿಮ್ಮ ಧ್ವನಿಯನ್ನು ಅರ್ಥ ಮಾಡಿಕೊಳ್ಳಲು Sarvam ಗೆ ಕಳುಹಿಸುತ್ತೇವೆ. ನಾವು ಅದನ್ನು ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ.",
   adult: "ಶುರು ಮಾಡುವ ಮೂಲಕ ನಿಮ್ಮ ವಯಸ್ಸು 18 ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚು ಎಂದು ಒಪ್ಪುತ್ತೀರಿ.",
   start: "ಶುರು ಮಾಡಿ",
+  go: "ಶುರು!",
   greeting: (name) => `ನಮಸ್ಕಾರ, ${name}`,
   streak: "ದಿನಗಳ ಸರಣಿ",
   noStreak: "ಪ್ರತಿ ಹೆಜ್ಜೆಯೂ ಲೆಕ್ಕಕ್ಕಿದೆ",
@@ -139,6 +141,7 @@ const en: typeof hi = {
   privacy: "Your information stays on this phone. It is lost if you change phones or clear your browser data. When you use the microphone, your voice is sent to Sarvam to be understood. We don't keep it.",
   adult: "By starting, you confirm that you are 18 or older.",
   start: "Start",
+  go: "Go!",
   greeting: (name) => `Hello, ${name}`,
   streak: "day streak",
   noStreak: "Every step counts",

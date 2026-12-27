@@ -5,6 +5,9 @@ export const DAYS_PER_WEEK = 4;
 /** Most a single timer can add, in case someone forgets to finish it. */
 export const MAX_TIMER_MINUTES = 180;
 
+/** 3, 2, 1, Go: a second each before every timer starts. */
+export const COUNTDOWN_MS = 4000;
+
 const indianDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Kolkata",
   year: "numeric",

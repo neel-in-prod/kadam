@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { speakAloud } from "@/lib/sound";
+import { speakAloud, stopSpeaking } from "@/lib/sound";
 import { update } from "@/lib/store";
 import { clock, elapsed, minutesOn, pauseOrResume, timerLog } from "@/lib/streak";
 import type { Log, State, Timer as RunningTimer } from "@/lib/types";
@@ -14,9 +14,11 @@ import { DOUBLE_TAP_MS } from "./Today";
 export function Timer({ state, timer }: { state: State; timer: RunningTimer }) {
   const [now, setNow] = useState(Date.now);
   const t = messages[state.lang];
-  const changedAt = useRef(timer.startedAt); // the tap that started it
+  const changedAt = useRef(0);
   const paused = timer.pausedAt !== undefined;
   const spent = elapsed(timer, now);
+  const count = Math.ceil(-spent / 1000) - 1; // 3, 2, 1, then 0 for "Go!"
+  const starting = spent < 0;
   const left = timer.minutes === undefined ? undefined : timer.minutes * 60_000 - spent;
   const over = left !== undefined && left <= 0;
   const countingDown = left !== undefined && !paused;
@@ -24,13 +26,18 @@ export function Timer({ state, timer }: { state: State; timer: RunningTimer }) {
 
   useEffect(() => {
     const tick = () => setNow(Date.now());
-    const interval = setInterval(tick, 1000);
+    const interval = setInterval(tick, starting ? 100 : 1000);
     document.addEventListener("visibilitychange", tick);
     return () => {
       clearInterval(interval);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, []);
+  }, [starting]);
+
+  // The buttons change under the finger when the screen opens and when the countdown ends.
+  useEffect(() => {
+    changedAt.current = Date.now();
+  }, [starting]);
 
   // Keeps the screen on, because a locked phone couldn't say that the time is over.
   useEffect(() => {
@@ -80,6 +87,29 @@ export function Timer({ state, timer }: { state: State; timer: RunningTimer }) {
   function togglePause() {
     setNow(Date.now());
     update((s) => ({ timer: s.timer && pauseOrResume(s.timer, Date.now()) }));
+  }
+
+  function cancel() {
+    stopSpeaking(); // Kadam may still be saying that it started
+    update(() => ({ timer: undefined }));
+  }
+
+  if (starting) {
+    return (
+      <main className="screen">
+        <Heading>{t.activity[timer.activity]}</Heading>
+        <div className="timer">
+          <Icon name={timer.activity} size={96} />
+          <p className="count" role="timer" aria-live="assertive">
+            <span key={count}>{count || t.go}</span>
+          </p>
+        </div>
+        <button className="quiet pause" onClick={() => once(cancel)}>
+          <Icon name="back" size={32} />
+          {t.back}
+        </button>
+      </main>
+    );
   }
 
   return (
