@@ -7,7 +7,7 @@
 Kadam is a free activity diary for moms and pops in India's villages and small towns. It is for people who walk, do yoga or play badminton, and find gyms unfamiliar.
 
 Built for the Sarvam Year-End Hackathon, December 2026.
-https://kadam-sarvam.vercel.app/
+https://kadam-weld.vercel.app
 
 > **Status:** The personal app is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all three languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. **Community** has groups with a chat that everyone reads in their own language, and a leaderboard ranked by streak.
 
@@ -136,7 +136,7 @@ Open http://localhost:3000. To use the mic, put your [Sarvam](https://dashboard.
 | Check | Command |
 | --- | --- |
 | Streak and date rules | `npm test` |
-| Understanding 128 sentences (uses Sarvam credits) | `npm run test:voice` |
+| Understanding 138 sentences (uses Sarvam credits) | `npm run test:voice` |
 | Types | `npm run typecheck` |
 | Full journeys, using installed Chrome | `npm run test:e2e` |
 
