@@ -63,7 +63,7 @@ export type Answer = {
   added: number[];
   /** Kadam asked something, so it listens again. */
   ask: boolean;
-  open?: "yesterday" | "settings" | "explore" | Guide["id"];
+  open?: "yesterday" | "settings" | "explore" | "community" | Guide["id"];
 };
 
 /** Decides what to do and say, using only the entries on this phone. */
@@ -139,6 +139,8 @@ export function answer(state: State, heard: Heard, lastAdded: number[], today: s
       return reply({ key: "settingsScreen" }, { open: "settings" });
     case "videos":
       return reply({ key: "videos" }, { open: "explore" });
+    case "groups":
+      return reply({ key: "groups" }, { open: "community" });
     case "hello":
       return reply({ key: "hello" }, { ask: true });
     default:

@@ -1,6 +1,6 @@
 # Kadam
 
-![Three Kadam screens side by side: guided yoga videos, the home screen with a 5-day streak, and an exercise in progress](docs/screenshots/cover.png)
+![Three Kadam screens side by side: a group chat with translated messages, the home screen with a 5-day streak, and an exercise in progress](docs/screenshots/cover.png)
 
 **Move a little, your way, every week.**
 
@@ -8,13 +8,13 @@ Kadam is a free activity diary for moms and pops in India's villages and small t
 
 Built for the Sarvam Year-End Hackathon, December 2026.
 
-> **Status:** The personal app is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all three languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. Groups are planned.
+> **Status:** The personal app is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all three languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. **Community** has groups with a chat that everyone reads in their own language.
 
 ## See the app
 
-[Your first day](#your-first-day) · [The home screen](#the-home-screen) · [Talking to Kadam](#talking-to-kadam) · [Guided videos](#guided-videos) · [Three languages](#three-languages)
+[Your first day](#your-first-day) · [The home screen](#the-home-screen) · [Talking to Kadam](#talking-to-kadam) · [Guided videos](#guided-videos) · [Groups](#groups) · [Three languages](#three-languages)
 
-These are real screens from the app. Savitri is a made-up user with sample entries.
+These are real screens from the app. Savitri and the group members are made-up users with sample entries.
 
 ### Your first day
 
@@ -26,7 +26,7 @@ Setup is one screen, with no account or password. After that, one tap starts an 
 
 Everything for the day is here. Large text and large buttons make it easier to read and tap.
 
-![The home screen with eight numbered labels, explained in the table below](docs/screenshots/home-tour.png)
+![The home screen with nine numbered labels, explained in the table below](docs/screenshots/home-tour.png)
 
 | | Part | What it's for |
 | --- | --- | --- |
@@ -37,7 +37,8 @@ Everything for the day is here. Large text and large buttons make it easier to r
 | 5 | **Added today** | Shows what you've done, with Undo for mistakes |
 | 6 | **Tap to start** | Counts 3, 2, 1, Go, then starts a timer for that activity |
 | 7 | **Forgot to add yesterday?** | Adds something you did the day before |
-| 8 | **Explore** | Opens the guided yoga and exercise videos |
+| 8 | **Community** | Opens your groups, and public ones you can join |
+| 9 | **Explore** | Opens the guided yoga and exercise videos |
 
 ### Talking to Kadam
 
@@ -50,6 +51,12 @@ Tap the yellow button, speak, and tap again when you're done. Kadam shows what i
 Choose Yoga or Exercise in Explore, then follow along. A voice explains each step and counts with you.
 
 ![Three steps. 1, pick one from the Exercise list. 2, do it along: the video counts 4, with Pause, Start again and Finish. 3, done: 1 minute of exercise is added, making 21 of 30](docs/screenshots/guided.png)
+
+### Groups
+
+Nobody needs a group, but company helps. Find one in Community or create your own. In the chat below, Ramesh wrote in Hindi and Meena in Kannada, and Savitri reads both in English.
+
+![Three screens. 1, find a group: the Community page with your groups and groups you can join. 2, move together: a request to join, and each member's minutes today. 3, chat together: two messages marked Translated, each with See original](docs/screenshots/community.png)
 
 ### Three languages
 
@@ -64,7 +71,9 @@ The whole app, its voice and its videos work in Hindi, English and Kannada. You 
 - **A streak of active days** leaves room for 3 rest days a week. Any movement counts.
 - **Talk to Kadam** in English, Hindi or Kannada. "I walked 30 minutes and played badminton" adds both. "I am going for a walk" starts the timer, and "I am doing yoga for 10 minutes" counts down from 10. Both begin with 3, 2, 1, Go. "How much did I do this week?" gets an answer.
 - **Kadam replies aloud,** says exactly what it added, and takes "no, 20 minutes" as a correction.
-- **Groups are optional** (planned). Find one nearby or join through an organiser's link.
+- **Groups are optional.** Create one, ask to join a public one, or open a link from its admin, who accepts each person. Members see each other's minutes for today.
+- **A chat for every language.** Type or speak a message, and each person reads it in the language they use Kadam in. The original is one tap away.
+- **A leaderboard** is planned.
 - **Explore** has 15 yoga poses and 6 gentle exercises for older people, each an animated video with a voice in English, Hindi or Kannada. Finishing one adds its minutes to your day.
 - **Ask for a guided video.** "Let us do Surya Namaskar now" opens it, and it plays when you tap Start. "Tell me an exercise for my knees" opens a suggestion from a fixed list. If you mention pain, Kadam tells you to rest and see a doctor instead.
 
@@ -77,6 +86,7 @@ The whole app, its voice and its videos work in Hindi, English and Kannada. You 
 | Saaras (speech to text) | Turns speech in English, Hindi or Kannada into text |
 | Sarvam-105B (chat) | Works out what the person meant. Kadam's own code does the sums and picks the reply, so the AI can't invent numbers or health advice |
 | Bulbul (text to speech) | Speaks the replies |
+| Mayura (translation) | Translates group messages into each reader's language |
 
 **Working now, in [`guides/`](guides/):** code that made the guided videos in Explore.
 
@@ -87,13 +97,7 @@ The whole app, its voice and its videos work in Hindi, English and Kannada. You 
 | Bulbul (text to speech) | Speaks the videos in English, Hindi and Kannada |
 | Saaras (speech to text) | Checked that each recording says what the script says |
 
-**Planned, inside the app:**
-
-| Product | Job |
-| --- | --- |
-| Mayura (translation) | Translates group announcements |
-
-Tapping, streaks and groups are designed to work even when voice is unavailable.
+Tapping and streaks work on the phone alone, and groups are designed to work even when voice is unavailable.
 
 ## Plan
 
@@ -101,7 +105,7 @@ Tapping, streaks and groups are designed to work even when voice is unavailable.
 | --- | --- |
 | 25 Dec | Setup, activity timer, Move Ring, streak |
 | 26 Dec | Talking to Kadam, guided videos |
-| 27 Dec | Groups and first user tests |
+| 27 Dec | Groups with a translated chat, first user tests |
 | 28 Dec | Safety, production checks |
 | 29 Dec | Full testing, launch, submission |
 
@@ -114,7 +118,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. To use the mic, put your [Sarvam](https://dashboard.sarvam.ai) key in `.env.local` as `SARVAM_API_KEY=...`. Everything else works without it. There are no usage limits yet, so don't host it publicly with your key.
+Open http://localhost:3000. To use the mic, put your [Sarvam](https://dashboard.sarvam.ai) key in `.env.local` as `SARVAM_API_KEY=...`. Everything else works without it, except translation. Groups are kept in a test database in `.data`. To use [Neon](https://neon.com) instead, set `DATABASE_URL` and run `npm run db:setup` once. Talking to Kadam has no usage limits yet, so don't host it publicly with your key.
 
 | Check | Command |
 | --- | --- |

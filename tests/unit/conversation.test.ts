@@ -64,6 +64,10 @@ test("what is left depends on the person's own goal", () => {
 });
 
 describe("starting and asking", () => {
+  test("asking for a group opens Community", () => {
+    expect(run(state(), heard("groups"))).toMatchObject({ say: { key: "groups" }, open: "community" });
+  });
+
   test("starts the timer", () => {
     const a = run(state(), heard("start", { entries: [entry("walk", null)] }));
     expect(a).toMatchObject({ say: { key: "started", activity: "walk" }, change: { timer: { activity: "walk", startedAt: NOW + 4000 } } });

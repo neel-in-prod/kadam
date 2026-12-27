@@ -418,7 +418,7 @@ html {
   bottom: 0;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin: auto -16px calc(-24px - env(safe-area-inset-bottom, 0px));
   padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
@@ -427,18 +427,407 @@ html {
 }
 
 .tabs button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 4px 8px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 64px;
   color: var(--rest);
-  font-size: min(0.9rem, 6vw); /* both must fit with large text */
-  line-height: 1.4;
 }
 
 .tabs [aria-current] {
   background: var(--main);
   color: #fff;
+}
+
+/* Something new */
+.dot {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--voice);
+}
+
+.tabs .dot {
+  position: absolute;
+  top: 8px;
+  left: calc(50% + 14px);
+}
+
+/* Community */
+
+.soon {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: auto 0;
+  color: var(--rest);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.with-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.with-icon svg {
+  flex-shrink: 0;
+}
+
+.groups,
+.people ul {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.group-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 16px;
+  border: 2px solid var(--main);
+  background: var(--card);
+  text-align: left;
+}
+
+.group-card svg {
+  flex-shrink: 0;
+  color: var(--main);
+}
+
+.group-words {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.group-words small {
+  display: block;
+  color: var(--rest);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.group-about {
+  color: var(--rest);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.group-about svg {
+  margin-right: 4px;
+  vertical-align: -5px;
+}
+
+.top > div {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.notice {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--card);
+  font-size: 0.9rem;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 72px;
+  gap: 12px;
+}
+
+.stepper .quiet {
+  justify-content: center;
+  padding: 0;
+  align-self: stretch;
+  background: var(--card);
+  font-size: 1.5rem;
+}
+
+.stepper input {
+  text-align: center;
+}
+
+.badge {
+  min-width: 1.8em;
+  padding: 0 0.4em;
+  border: 2px solid var(--ink);
+  border-radius: 1em;
+  background: var(--voice);
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.people {
+  display: grid;
+  gap: 12px;
+}
+
+.person {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.person > p {
+  min-width: 0;
+}
+
+.member {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.member p {
+  color: var(--rest);
+  font-size: 0.9rem;
+}
+
+.tag {
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 1em;
+  background: var(--main);
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.bar {
+  display: block;
+  height: 10px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #ded6c5;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--main);
+}
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+  gap: 12px;
+}
+
+.two button {
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px;
+  font-size: 1rem;
+}
+
+.dots {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  padding: 0;
+  color: var(--rest);
+}
+
+.choose {
+  width: min(100% - 32px, 480px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.choose[open] {
+  display: grid;
+  gap: 12px;
+}
+
+.choose::backdrop {
+  background: rgb(31 42 36 / 60%);
+}
+
+.choose .quiet {
+  display: block;
+  width: 100%;
+  background: var(--card);
+  text-align: left;
+}
+
+.choose small {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+/* Chat. The messages scroll, while the title and the writing box stay in place */
+
+.chat-screen {
+  height: 100dvh;
+  gap: 8px;
+}
+
+.chat-screen > * {
+  flex-shrink: 0;
+}
+
+.chat-screen .switch button {
+  min-height: 56px;
+}
+
+.messages {
+  display: flex;
+  flex: 1 0 240px;
+  flex-direction: column;
+  gap: 12px;
+  height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.messages > * {
+  flex-shrink: 0;
+}
+
+.empty {
+  margin: auto;
+  text-align: center;
+}
+
+.older {
+  align-self: center;
+}
+
+.bubble {
+  align-self: flex-start;
+  min-width: min(100%, 12rem);
+  max-width: 90%;
+  padding: 0 0 12px 16px;
+  border-radius: 16px;
+  background: var(--card);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.bubble.mine {
+  align-self: flex-end;
+  background: #dcebdf;
+}
+
+.bubble header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.3;
+}
+
+.bubble time {
+  margin-left: auto;
+  color: var(--rest);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.bubble .dots {
+  flex-shrink: 0;
+  width: 48px;
+}
+
+.bubble > p {
+  padding-right: 16px;
+  white-space: pre-line;
+}
+
+.bubble footer {
+  color: var(--rest);
+  font-size: 0.8rem;
+}
+
+.bubble footer button {
+  min-height: 44px;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.bubble.deleted {
+  padding: 12px 16px;
+  color: var(--rest);
+  font-style: italic;
+}
+
+.composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.composer > p {
+  grid-column: 1 / -1;
+  font-size: 0.9rem;
+}
+
+.composer > p:empty {
+  display: none;
+}
+
+.composer textarea {
+  field-sizing: content;
+  width: 100%;
+  min-height: 64px;
+  max-height: 9rem;
+  padding: 14px 12px;
+  border: 2px solid var(--rest);
+  border-radius: 16px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  resize: none;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  min-height: 64px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.mic-small {
+  border: 3px solid var(--ink);
+  background: var(--voice);
+}
+
+.mic-small.listening {
+  background: var(--ink);
+  color: var(--voice);
+}
+
+.send {
+  background: var(--main);
+  color: #fff;
+}
+
+.send[aria-disabled="true"] {
+  background: #ded6c5;
+  color: var(--rest);
 }
 
 /* Guided videos */

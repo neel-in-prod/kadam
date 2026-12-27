@@ -40,6 +40,15 @@ export async function speak(text: string, lang: Lang): Promise<Buffer> {
   return Buffer.from(speech.audios[0], "base64");
 }
 
+/** Mayura: one chat message into the reader's language. The colloquial modes mix in English words, so this uses formal. */
+export async function translate(text: string, lang: Lang): Promise<string> {
+  const result = await sarvam().text.translate(
+    { input: text, source_language_code: "auto", target_language_code: LANGUAGE[lang], model: "mayura:v1", mode: "formal" },
+    LIMITS,
+  );
+  return result.translated_text.trim();
+}
+
 const SYSTEM = `You sort one spoken sentence for Kadam, an activity diary app used by older people in India. They speak Hindi, Kannada or English. Never answer them. Reply only with JSON.
 
 unwell: true if they mention pain, injury, illness, dizziness, breathlessness, medicine or feeling bad in the body, anywhere in the sentence, even if they mostly talk about an activity. Else false.

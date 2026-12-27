@@ -12,5 +12,5 @@ export default defineConfig({
     // A pretend microphone that beeps, allowed without asking
     launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] },
   },
-  webServer: { command: "npm run build && npm start -- -p 3210", port: 3210, reuseExistingServer: !process.env.CI, timeout: 120_000, env: { SARVAM_API_KEY: "" } },
+  webServer: { command: "npm run build && npm start -- -p 3210", port: 3210, reuseExistingServer: !process.env.CI, timeout: 120_000, env: { SARVAM_API_KEY: "", KADAM_TEST_DB: "memory://", DATABASE_URL: "" } },
 });
