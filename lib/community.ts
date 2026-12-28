@@ -7,7 +7,7 @@ export const MAX_MEMBERS = 50;
 export const NAME_LENGTH = 40;
 export const AREA_LENGTH = 100;
 /** How far away a public group may be. */
-export const NEAR_KM = 10;
+export const NEAR_KM = 20;
 export const MESSAGE_LENGTH = 500;
 /** Messages loaded at a time. Only the newest page is translated without asking. */
 export const PAGE = 30;

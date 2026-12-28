@@ -195,6 +195,24 @@ select {
   font-weight: 400;
 }
 
+/* As tall as the tallest example, so nothing below moves when it changes */
+.mic .examples {
+  display: grid;
+}
+
+.mic .examples > * {
+  grid-area: 1 / 1;
+}
+
+.mic .examples i {
+  font-style: normal;
+  visibility: hidden;
+}
+
+.mic .examples i::before {
+  content: attr(data-say) / "";
+}
+
 .mic.listening {
   background: var(--ink);
   color: #fff;
@@ -358,6 +376,10 @@ select {
   background: var(--card);
 }
 
+.goal-more {
+  grid-column: 1 / -1;
+}
+
 .goal[aria-pressed="true"] {
   border-color: var(--main);
   background: var(--main);
@@ -410,6 +432,11 @@ select {
   font-size: 23px;
   font-weight: 700;
   text-anchor: middle;
+}
+
+/* "100/120" */
+.ring text.small {
+  font-size: 16px;
 }
 
 /* Tabs, always in reach at the bottom of Home and Explore */

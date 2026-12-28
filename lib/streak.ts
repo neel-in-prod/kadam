@@ -1,7 +1,7 @@
 import { walked } from "./steps";
-import type { Activity, Log, Timer } from "./types";
+import type { Activity, Log, State, Timer } from "./types";
 
-/** Active days that keep a streak going, which leaves 3 rest days a week. */
+/** Days with a complete ring that keep a streak going, which leaves 3 rest days a week. */
 export const DAYS_PER_WEEK = 4;
 /** Most a single timer can add, in case someone forgets to finish it. */
 export const MAX_TIMER_MINUTES = 180;
@@ -36,28 +36,39 @@ export function weekDates(start: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));
 }
 
-export function activeDays(logs: Log[], start: string): number {
-  const active = new Set(logs.map((l) => l.date));
-  return weekDates(start).filter((d) => active.has(d)).length;
+type Entries = Pick<State, "logs" | "goal" | "oldGoals">;
+
+/** The days whose Move Ring was completed, each measured against the goal of that day. */
+export function ringDays({ logs, goal, oldGoals = [] }: Entries): Set<string> {
+  const dates = [...new Set(logs.map((l) => l.date))];
+  return new Set(dates.filter((d) => minutesOn(logs, d) >= (oldGoals.find((old) => d <= old.until)?.goal ?? goal)));
+}
+
+/** Changes the goal from today on. Days already done keep the goal they had, so the streak behind them stays. */
+export function changeGoal({ goal: before, oldGoals = [] }: Entries, goal: number, today: string): Pick<State, "goal" | "oldGoals"> {
+  const until = addDays(today, -1);
+  return { goal, oldGoals: oldGoals.at(-1)?.until === until ? oldGoals : [...oldGoals, { until, goal: before }] };
+}
+
+export function ringsInWeek(rings: Set<string>, start: string): number {
+  return weekDates(start).filter((d) => rings.has(d)).length;
 }
 
 /**
- * Counts active days. A finished week with too few of them ends the streak.
- * The current week never ends it, and a week in which the streak began only counts from its first active day.
+ * Counts days with a complete ring. A finished week with too few of them ends the streak.
+ * The current week never ends it, and a week in which the streak began only counts from its first complete ring.
  *
- * `best` is the longest streak so far. `needed` is how many more active days this week the streak depends on,
+ * `best` is the longest streak so far. `needed` is how many more rings this week the streak depends on,
  * given only when at most one more rest day is left and the streak can still be kept. Otherwise it is 0.
  */
-export function streakStatus(logs: Log[], today: string): { streak: number; best: number; needed: number } {
-  if (!logs.length) return { streak: 0, best: 0, needed: 0 };
-  const active = new Set(logs.map((l) => l.date));
-  const first = logs.reduce((min, l) => (l.date < min ? l.date : min), today);
+export function streakStatus(rings: Set<string>, today: string): { streak: number; best: number; needed: number } {
+  const first = [...rings].reduce((min, d) => (d < min ? d : min), today);
   const current = weekStart(today);
   let streak = 0;
   let best = 0;
   let missing = 0;
   for (let week = weekStart(first); week <= current; week = addDays(week, 7)) {
-    const days = weekDates(week).map((d) => active.has(d));
+    const days = weekDates(week).map((d) => rings.has(d));
     const count = days.filter(Boolean).length;
     const missedBeforeStart = streak ? 0 : Math.max(0, days.indexOf(true));
     missing = DAYS_PER_WEEK - missedBeforeStart - count;
@@ -65,15 +76,15 @@ export function streakStatus(logs: Log[], today: string): { streak: number; best
     best = Math.max(best, streak);
     if (week < current && (count === 0 || missing > 0)) streak = 0;
   }
-  const daysLeft = weekDates(current).filter((d) => d >= today && !active.has(d)).length;
+  const daysLeft = weekDates(current).filter((d) => d >= today && !rings.has(d)).length;
   const atRisk = streak > 0 && missing > 0 && missing <= daysLeft && daysLeft - missing <= 1;
   return { streak, best, needed: atRisk ? missing : 0 };
 }
 
-/** The last day the streak lasts without another active day. */
-export function streakEnds(logs: Log[], today: string): string {
+/** The last day the streak lasts without another complete ring. */
+export function streakEnds(rings: Set<string>, today: string): string {
   const start = weekStart(today);
-  return addDays(start, streakStatus(logs, addDays(start, 7)).streak ? 13 : 6);
+  return addDays(start, streakStatus(rings, addDays(start, 7)).streak ? 13 : 6);
 }
 
 export function minutesOn(logs: Log[], date: string, activity?: Activity): number {

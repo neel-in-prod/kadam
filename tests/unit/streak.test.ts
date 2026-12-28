@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  activeDays, addDays, addLog, clock, elapsed, minutesOn, pauseOrResume, removeLatest, streakEnds, streakStatus, timerLog, todayInIndia, weekStart,
+  addDays, addLog, changeGoal, clock, elapsed, minutesOn, pauseOrResume, removeLatest, ringDays, ringsInWeek, streakEnds, streakStatus, timerLog, todayInIndia, weekStart,
 } from "@/lib/streak";
 import type { Activity, Log } from "@/lib/types";
 
@@ -11,7 +11,8 @@ let at = 0;
 const log = (date: string, minutes = 10, activity: Activity = "walk"): Log => ({ at: ++at, activity, date, minutes });
 const days = (start: string, count: number) => Array.from({ length: count }, (_, i) => log(addDays(start, i)));
 
-const dayStreak = (logs: Log[], today: string) => streakStatus(logs, today).streak;
+const rings = (logs: Log[], goal = 10) => ringDays({ logs, goal });
+const dayStreak = (logs: Log[], today: string) => streakStatus(rings(logs), today).streak;
 
 describe("dates", () => {
   it("changes day at midnight in India, not UTC", () => {
@@ -31,7 +32,8 @@ describe("logging", () => {
     const logs = [log(FRI, 2), log(FRI, 5), log(FRI, 9), log(FRI, 20, "yoga"), log(MON, 30)];
     expect(minutesOn(logs, FRI, "walk")).toBe(16);
     expect(minutesOn(logs, FRI)).toBe(36);
-    expect(activeDays(logs, MON)).toBe(2);
+    expect(ringsInWeek(rings(logs), MON)).toBe(2);
+    expect(ringsInWeek(rings(logs, 36), MON)).toBe(1);
   });
 
   it("accepts today and yesterday only", () => {
@@ -48,12 +50,26 @@ describe("logging", () => {
 });
 
 describe("streak", () => {
-  it("starts at zero and counts any activity, however short", () => {
+  it("starts at zero and counts a day only once its ring is complete", () => {
     expect(dayStreak([], FRI)).toBe(0);
-    expect(dayStreak([log(FRI, 5)], FRI)).toBe(1);
+    expect(dayStreak([log(FRI, 9)], FRI)).toBe(0);
+    expect(dayStreak([log(FRI, 0)], FRI)).toBe(0); // marked as done, without minutes
+    expect(dayStreak([log(FRI, 9), log(FRI, 1, "yoga")], FRI)).toBe(1);
   });
 
-  it("counts active days, not entries", () => {
+  it("keeps the days already done when the goal changes, and measures today against the new one", () => {
+    const logs = [...days("2026-12-14", 4), ...days(MON, 5)]; // 10 minutes a day
+    const raised = changeGoal({ logs, goal: 10 }, 90, FRI);
+    const streak = (goals: typeof raised, more: Log[] = []) => streakStatus(ringDays({ logs: [...logs, ...more], ...goals }), FRI).streak;
+    expect(streak(raised)).toBe(8); // today's 10 of 90 minutes aren't a complete ring
+    expect(streak(raised, [log(FRI, 80)])).toBe(9);
+    expect(streak(changeGoal({ logs, ...raised }, 5, FRI))).toBe(9); // changed again on the same day
+    const later = changeGoal({ logs, ...raised }, 20, "2026-12-30");
+    expect(later.oldGoals).toEqual([{ until: "2026-12-24", goal: 10 }, { until: "2026-12-29", goal: 90 }]);
+    expect(streak(later)).toBe(8);
+  });
+
+  it("counts days, not entries", () => {
     expect(dayStreak([log(FRI), log(FRI), log(FRI, 5, "yoga")], FRI)).toBe(1);
   });
 
@@ -86,7 +102,7 @@ describe("streak", () => {
 describe("streak messages", () => {
   const lastWeek = days("2026-12-14", 5);
   const [SAT, SUN] = ["2026-12-26", "2026-12-27"];
-  const needed = (thisWeek: Log[], today: string) => streakStatus([...lastWeek, ...thisWeek], today).needed;
+  const needed = (thisWeek: Log[], today: string) => streakStatus(rings([...lastWeek, ...thisWeek]), today).needed;
 
   it("warns when at most one more rest day is left", () => {
     expect(needed(days(MON, 3), "2026-12-24")).toBe(0); // 4 days left for 1
@@ -98,7 +114,7 @@ describe("streak messages", () => {
   it("stays quiet when the week is safe, already lost, or there is no streak", () => {
     expect(needed(days(MON, 4), SUN)).toBe(0);
     expect(needed(days(MON, 1), SUN)).toBe(0);
-    expect(streakStatus([], SUN).needed).toBe(0);
+    expect(streakStatus(rings([]), SUN).needed).toBe(0);
   });
 
   it("does not count today twice once it is logged", () => {
@@ -107,12 +123,12 @@ describe("streak messages", () => {
   });
 
   it("does not warn someone who started midweek and is safe", () => {
-    expect(streakStatus([log(FRI)], SUN).needed).toBe(0);
+    expect(streakStatus(rings([log(FRI)]), SUN).needed).toBe(0);
   });
 
   it("remembers the best streak after a break", () => {
-    expect(streakStatus([...lastWeek, ...days(MON, 3)], "2026-12-28")).toEqual({ streak: 0, best: 8, needed: 0 });
-    const status = streakStatus([...lastWeek, ...days(MON, 4)], FRI);
+    expect(streakStatus(rings([...lastWeek, ...days(MON, 3)]), "2026-12-28")).toEqual({ streak: 0, best: 8, needed: 0 });
+    const status = streakStatus(rings([...lastWeek, ...days(MON, 4)]), FRI);
     expect(status.best).toBe(status.streak);
   });
 });
@@ -150,14 +166,14 @@ describe("timer", () => {
 });
 
 describe("the last day of a streak", () => {
-  it("is this Sunday until the week has 4 active days, then next Sunday", () => {
-    expect(streakEnds(days(MON, 3), FRI)).toBe("2026-12-27");
-    expect(streakEnds(days(MON, 4), FRI)).toBe("2027-01-03");
+  it("is this Sunday until the week has 4 complete rings, then next Sunday", () => {
+    expect(streakEnds(rings(days(MON, 3)), FRI)).toBe("2026-12-27");
+    expect(streakEnds(rings(days(MON, 4)), FRI)).toBe("2027-01-03");
   });
 
   it("matches the streak the phone would show, day by day", () => {
     for (const logs of [days(MON, 3), days(MON, 4), [log(FRI)], [...days("2026-12-14", 5), log(MON)]]) {
-      const last = streakEnds(logs, FRI);
+      const last = streakEnds(rings(logs), FRI);
       for (let day = FRI; day < "2027-01-20"; day = addDays(day, 1)) expect(dayStreak(logs, day) > 0, day).toBe(day <= last);
     }
   });

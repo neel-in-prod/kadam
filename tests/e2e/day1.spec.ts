@@ -50,8 +50,13 @@ for (const lang of LANGS) {
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(page.getByText(t.noStreak)).toBeVisible();
     await add(page, t, t.activity.walk, 5);
-    await expect(page.getByText(`1 ${t.streak}`)).toBeVisible();
     await expect(page.getByText(t.ring(5, 10))).toBeVisible();
+    await expect(page.getByText(t.noStreak)).toBeVisible(); // half a ring doesn't count
+    await expect(page.getByText(t.streakRule(0))).toBeVisible();
+    await add(page, t, t.activity.walk, 5);
+    await expect(page.getByText(t.ringDone(10))).toBeVisible();
+    await expect(page.getByText(`1 ${t.streak}`)).toBeVisible();
+    await expect(page.getByText(t.streakRule(1))).toBeVisible();
     await page.reload();
     await expect(page.getByText(`1 ${t.streak}`)).toBeVisible();
     await settle(page);
@@ -200,12 +205,24 @@ test("the phone's Back button returns to Home", async ({ page }) => {
   }
 });
 
-test("one tap marks yesterday as done, without minutes", async ({ page }) => {
+/** Adds something for yesterday, on its page. */
+async function addYesterday(page: Page, t: Messages, name: string, minutes: number) {
+  await settle(page);
+  await activity(page, name).tap();
+  await settle(page);
+  await page.getByRole("button", { name: t.minutes(minutes), exact: true }).tap();
+}
+
+test("yesterday asks how many minutes, and counts once its ring is complete", async ({ page }) => {
   const t = await setUp(page);
   await page.getByRole("button", { name: t.forgot }).tap();
   await settle(page);
   await activity(page, t.activity.yoga).tap();
-  await expect(activity(page, t.activity.yoga)).toContainText(t.done);
+  await expect(page.getByRole("heading", { name: `${t.activity.yoga}: ${t.howMany}` })).toBeFocused();
+  await settle(page);
+  await page.getByRole("button", { name: t.back }).tap();
+  await addYesterday(page, t, t.activity.yoga, 15);
+  await expect(activity(page, t.activity.yoga)).toContainText(t.minutes(15));
   await expect(page.getByText(t.lastWeek)).toBeHidden();
   await page.getByRole("button", { name: t.save }).tap();
   await expect(page.getByText(`1 ${t.streak}`)).toBeVisible();
@@ -215,9 +232,49 @@ test("one tap marks yesterday as done, without minutes", async ({ page }) => {
 test("adding Sunday on Monday says it belongs to last week", async ({ page }) => {
   const t = await setUp(page, "en", MONDAY);
   await page.getByRole("button", { name: t.forgot }).tap();
-  await settle(page);
-  await activity(page, t.activity.yoga).tap();
+  await addYesterday(page, t, t.activity.yoga, 10);
   await expect(page.getByText(t.lastWeek)).toBeVisible();
+});
+
+test("a goal above 60 minutes can be typed or stepped, and changes only today's ring", async ({ page }) => {
+  const t = await setUp(page);
+  await page.getByRole("button", { name: t.forgot }).tap();
+  await addYesterday(page, t, t.activity.yoga, 10);
+  await page.getByRole("button", { name: t.save }).tap();
+  await add(page, t, t.activity.walk, 10);
+  await expect(page.getByText(`2 ${t.streak}`)).toBeVisible();
+
+  await page.getByRole("button", { name: t.settings }).tap();
+  const minutes = page.getByRole("textbox", { name: t.goalTitle });
+  await expect(minutes).toHaveCount(0);
+  await page.getByRole("button", { name: t.goalMore }).tap();
+  await expect(minutes).toHaveValue("90");
+  await page.getByRole("button", { name: t.minutes(95) }).tap();
+  await expect(minutes).toHaveValue("95");
+  await minutes.fill("999");
+  await minutes.blur();
+  await expect(minutes).toHaveValue("300");
+  await minutes.fill("20");
+  await minutes.blur();
+  await expect(minutes).toHaveValue("61");
+  await minutes.fill("120");
+  await page.getByRole("button", { name: t.save }).tap();
+  await expect(page.getByText(t.ring(10, 120))).toBeVisible();
+  await expect(page.getByText(`1 ${t.streak}`)).toBeVisible(); // yesterday keeps the goal it had
+});
+
+test("the longest goal fits 320px with 200% text, in the ring and in Settings", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const t = await setUp(page, "kn");
+  await add(page, t, t.activity.walk, 5);
+  await page.getByRole("button", { name: t.settings }).tap();
+  await page.getByRole("button", { name: t.goalMore }).tap();
+  await page.getByRole("textbox", { name: t.goalTitle }).fill("300");
+  await page.addStyleTag({ content: "html { font-size: 250% !important; }" });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole("button", { name: t.save }).tap();
+  const [ring, text] = await page.locator(".ring").evaluate((r) => [r, r.querySelector("text")!].map((e) => e.getBoundingClientRect().width));
+  expect(text).toBeLessThan(ring * 0.75); // inside the line, which is 11% thick on each side
 });
 
 test("settings save at once", async ({ page }) => {

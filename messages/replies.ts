@@ -9,10 +9,11 @@ import { community } from "./community";
 type Sayer = { [K in Say["key"]]: (s: Extract<Say, { key: K }>) => string };
 type Done = Omit<Entry, "note">;
 
-/** The first activity today whose minutes are missing. */
-const unknown = (done: Done[]) => done.find((d) => d.day === "today" && d.minutes === null)?.activity;
+/** The first activity whose minutes are missing. */
+const unknown = (done: Done[]) => done.find((d) => d.minutes === null)?.activity;
 
-const PART: Record<Lang, Record<Part, string>> = {
+/** Also used for the examples on the mic. */
+export const PART: Record<Lang, Record<Part, string>> = {
   en: {
     knees: "your knees", legs: "your legs", hips: "your hips", back: "your back", shoulders: "your shoulders",
     arms: "your arms", stomach: "your stomach", balance: "balance", relaxing: "relaxing",
@@ -71,7 +72,7 @@ const en: Sayer = {
     if (active) return `You were active ${when}, but the minutes were not noted.`;
     return period === "today" ? "Nothing yet today. Even ten minutes is good." : `Nothing is noted ${when}.`;
   },
-  days: ({ week, streak }) => `You were active on ${enDays(week)} this week.${streak ? ` Your streak is ${enDays(streak)}.` : ""}`,
+  days: ({ week, streak }) => `You completed your ring on ${enDays(week)} this week.${streak ? ` Your streak is ${enDays(streak)}.` : ""}`,
   steps: ({ minutes, steps }) =>
     steps
       ? `I counted ${steps} steps today.`
@@ -90,7 +91,7 @@ const en: Sayer = {
         ? "The leaderboard shows the people in your groups. First join a group, or create your own."
         : place
           ? `${community.en.place(place, count)} on the leaderboard.`
-          : "Here is the leaderboard. Do an activity today, and you will get a place.",
+          : "Here is the leaderboard. Complete your ring today, and you will get a place.",
   settingsScreen: () => "Here you can change your name, activities and daily goal.",
   guide: ({ guide }) => `Here is ${guideName(guide, "en")}. Tap Start when you are ready.`,
   try: ({ part }) => `For ${PART.en[part]}, try this. Tap Start when you are ready.`,
@@ -134,7 +135,7 @@ const hi: Sayer = {
     if (active) return `${when} आपने किया था, पर मिनट नहीं लिखे हैं।`;
     return period === "today" ? "आज अभी कुछ नहीं लिखा है। दस मिनट भी काफ़ी हैं।" : `${when} कुछ नहीं लिखा है।`;
   },
-  days: ({ week, streak }) => `इस हफ़्ते आपने ${week} दिन किया है।${streak ? ` आपका सिलसिला ${streak} दिन का है।` : ""}`,
+  days: ({ week, streak }) => `इस हफ़्ते आपने ${week} दिन घेरा पूरा किया है।${streak ? ` आपका सिलसिला ${streak} दिन का है।` : ""}`,
   steps: ({ minutes, steps }) =>
     steps
       ? `आज मैंने आपके ${steps} कदम गिने।`
@@ -153,7 +154,7 @@ const hi: Sayer = {
         ? "लीडरबोर्ड में आपके ग्रुप के लोग दिखते हैं। पहले किसी ग्रुप में जुड़िए या अपना बनाइए।"
         : place
           ? `लीडरबोर्ड में ${count} लोगों में आप ${place} नंबर पर हैं।`
-          : "लीडरबोर्ड यहाँ है। आज कुछ कीजिए, तो आपका भी नंबर आएगा।",
+          : "लीडरबोर्ड यहाँ है। आज का घेरा पूरा कीजिए, तो आपका भी नंबर आएगा।",
   settingsScreen: () => "यहाँ आप अपना नाम, काम और रोज़ का लक्ष्य बदल सकते हैं।",
   guide: ({ guide }) => `${guideName(guide, "hi")} खुल गया है। तैयार हों, तो शुरू करें दबाइए।`,
   try: ({ part }) => `${PART.hi[part]} के लिए यह कीजिए। तैयार हों, तो शुरू करें दबाइए।`,
@@ -197,7 +198,7 @@ const kn: Sayer = {
     if (active) return `${when} ನೀವು ಮಾಡಿದ್ದೀರ, ಆದ್ರೆ ಎಷ್ಟು ನಿಮಿಷ ಅಂತ ಬರೆದಿಲ್ಲ.`;
     return period === "today" ? "ಇವತ್ತು ಇನ್ನೂ ಏನೂ ಬರೆದಿಲ್ಲ. ಹತ್ತು ನಿಮಿಷ ಮಾಡಿದ್ರೂ ಸಾಕು." : `${when} ಏನೂ ಬರೆದಿಲ್ಲ.`;
   },
-  days: ({ week, streak }) => `ಈ ವಾರ ನೀವು ${week} ದಿನ ಮಾಡಿದ್ದೀರ.${streak ? ` ನಿಮ್ಮ ಸರಣಿ ${streak} ದಿನ ಆಗಿದೆ.` : ""}`,
+  days: ({ week, streak }) => `ಈ ವಾರ ನೀವು ${week} ದಿನ ಉಂಗುರ ಪೂರ್ತಿ ಮಾಡಿದ್ದೀರ.${streak ? ` ನಿಮ್ಮ ಸರಣಿ ${streak} ದಿನ ಆಗಿದೆ.` : ""}`,
   steps: ({ minutes, steps }) =>
     steps
       ? `ಇವತ್ತು ನಿಮ್ಮ ${steps} ಹೆಜ್ಜೆ ಎಣಿಸಿದ್ದೀನಿ.`
@@ -216,7 +217,7 @@ const kn: Sayer = {
         ? "ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಗ್ರೂಪ್‌ನವರು ಕಾಣ್ತಾರೆ. ಮೊದಲು ಒಂದು ಗ್ರೂಪ್‌ಗೆ ಸೇರಿ, ಅಥವಾ ನೀವೇ ಮಾಡಿ."
         : place
           ? `ಲೀಡರ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ${count} ಜನರಲ್ಲಿ ನಿಮ್ಮ ಸ್ಥಾನ ${place}.`
-          : "ಲೀಡರ್‌ಬೋರ್ಡ್ ಇಲ್ಲಿದೆ. ಇವತ್ತು ಏನಾದ್ರೂ ಮಾಡಿ, ನಿಮಗೂ ಒಂದು ಸ್ಥಾನ ಸಿಗುತ್ತೆ.",
+          : "ಲೀಡರ್‌ಬೋರ್ಡ್ ಇಲ್ಲಿದೆ. ಇವತ್ತಿನ ಉಂಗುರ ಪೂರ್ತಿ ಮಾಡಿ, ನಿಮಗೂ ಒಂದು ಸ್ಥಾನ ಸಿಗುತ್ತೆ.",
   settingsScreen: () => "ಇಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರು, ಚಟುವಟಿಕೆ, ದಿನದ ಗುರಿ ಬದಲಾಯಿಸಬಹುದು.",
   guide: ({ guide }) => `${guideName(guide, "kn")} ಇಲ್ಲಿದೆ. ರೆಡಿ ಆದ್ಮೇಲೆ, ಶುರು ಮಾಡಿ ಅನ್ನೋದನ್ನ ಒತ್ತಿ.`,
   try: ({ part }) => `${PART.kn[part]} ಇದನ್ನ ಮಾಡಿ ನೋಡಿ. ರೆಡಿ ಆದ್ಮೇಲೆ, ಶುರು ಮಾಡಿ ಅನ್ನೋದನ್ನ ಒತ್ತಿ.`,
@@ -261,7 +262,7 @@ const mr: Sayer = {
     if (active) return `${when} तुम्ही केलं होतं, पण मिनिटं लिहिलेली नाहीत.`;
     return period === "today" ? "आज अजून काही लिहिलेलं नाही. दहा मिनिटंही पुरेशी आहेत." : `${when} काही लिहिलेलं नाही.`;
   },
-  days: ({ week, streak }) => `या आठवड्यात तुम्ही ${week} दिवस केलं आहे.${streak ? ` तुमची साखळी ${streak} दिवसांची आहे.` : ""}`,
+  days: ({ week, streak }) => `या आठवड्यात तुम्ही ${week} दिवस वर्तुळ पूर्ण केलं आहे.${streak ? ` तुमची साखळी ${streak} दिवसांची आहे.` : ""}`,
   steps: ({ minutes, steps }) =>
     steps
       ? `आज मी तुमची ${steps} पावलं मोजली.`
@@ -280,7 +281,7 @@ const mr: Sayer = {
         ? "लीडरबोर्डवर तुमच्या ग्रुपमधले लोक दिसतात. आधी एखाद्या ग्रुपमध्ये सामील व्हा, किंवा स्वतःचा बनवा."
         : place
           ? `लीडरबोर्डवर ${count} जणांमध्ये तुमचं स्थान ${place} आहे.`
-          : "लीडरबोर्ड इथे आहे. आज काहीतरी करा, म्हणजे तुम्हालाही स्थान मिळेल.",
+          : "लीडरबोर्ड इथे आहे. आजचं वर्तुळ पूर्ण करा, म्हणजे तुम्हालाही स्थान मिळेल.",
   settingsScreen: () => "इथे तुम्ही तुमचं नाव, ॲक्टिव्हिटी आणि रोजचं ध्येय बदलू शकता.",
   guide: ({ guide }) => `${guideName(guide, "mr")} इथे आहे. तयार झालात, की सुरू करा दाबा.`,
   try: ({ part }) => `${PART.mr[part]} हे करून पाहा. तयार झालात, की सुरू करा दाबा.`,
@@ -324,7 +325,7 @@ const gu: Sayer = {
     if (active) return `${when} તમે કર્યું હતું, પણ મિનિટ લખી નથી.`;
     return period === "today" ? "આજે હજી કંઈ લખ્યું નથી. દસ મિનિટ પણ પૂરતી છે." : `${when} કંઈ લખ્યું નથી.`;
   },
-  days: ({ week, streak }) => `આ અઠવાડિયે તમે ${week} દિવસ કર્યું છે.${streak ? ` તમારો સિલસિલો ${streak} દિવસનો છે.` : ""}`,
+  days: ({ week, streak }) => `આ અઠવાડિયે તમે ${week} દિવસ વર્તુળ પૂરું કર્યું છે.${streak ? ` તમારો સિલસિલો ${streak} દિવસનો છે.` : ""}`,
   steps: ({ minutes, steps }) =>
     steps
       ? `આજે મેં તમારાં ${steps} પગલાં ગણ્યાં.`
@@ -343,7 +344,7 @@ const gu: Sayer = {
         ? "લીડરબોર્ડમાં તમારા ગ્રુપના લોકો દેખાય છે. પહેલાં કોઈ ગ્રુપમાં જોડાઓ, અથવા તમારું બનાવો."
         : place
           ? `લીડરબોર્ડમાં ${count} લોકોમાં તમારું સ્થાન ${place} છે.`
-          : "લીડરબોર્ડ અહીં છે. આજે કંઈક કરો, તો તમને પણ સ્થાન મળશે.",
+          : "લીડરબોર્ડ અહીં છે. આજનું વર્તુળ પૂરું કરો, તો તમને પણ સ્થાન મળશે.",
   settingsScreen: () => "અહીં તમે તમારું નામ, પ્રવૃત્તિ અને રોજનું લક્ષ્ય બદલી શકો છો.",
   guide: ({ guide }) => `${guideName(guide, "gu")} અહીં છે. તૈયાર થાઓ, એટલે શરૂ કરો દબાવો.`,
   try: ({ part }) => `${PART.gu[part]} આ કરી જુઓ. તૈયાર થાઓ, એટલે શરૂ કરો દબાવો.`,

@@ -8,11 +8,15 @@ import { recordSpeech, speakAloud, stopSpeaking, wakeSound } from "@/lib/sound";
 import { greetOnce, read, update } from "@/lib/store";
 import type { State } from "@/lib/types";
 import type { Messages } from "@/messages";
+import { examples } from "@/messages/examples";
 import { replyText } from "@/messages/replies";
 import { Icon } from "./Icon";
 
 type Phase = "idle" | "listening" | "thinking" | "speaking";
 type Props = { state: State; today: string; t: Messages };
+
+/** Long enough to read an example twice. */
+const EXAMPLE_MS = 7000;
 
 /** The mic: people talk to Kadam, and it adds, starts, finds or answers, then says so aloud. */
 export function Voice({ state, today, t }: Props) {
@@ -21,6 +25,7 @@ export function Voice({ state, today, t }: Props) {
   const [you, setYou] = useState("");
   const [kadam, setKadam] = useState("");
   const [added, setAdded] = useState<number[]>([]);
+  const [example, setExample] = useState(() => Math.floor(Math.random() * examples(lang).length));
   const button = useRef<HTMLButtonElement>(null);
   const history = useRef<{ you: string; kadam: string }[]>([]);
   const lastAdded = useRef<number[]>([]);
@@ -28,6 +33,13 @@ export function Voice({ state, today, t }: Props) {
   const talk = useRef({ cancel: new AbortController(), done: new AbortController() });
 
   useEffect(() => () => talk.current.cancel.abort(), []);
+
+  // Another example every few seconds, except for people who asked their phone for less motion.
+  useEffect(() => {
+    if (phase !== "idle" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => setExample((i) => i + 1), EXAMPLE_MS);
+    return () => clearInterval(timer);
+  }, [phase]);
 
   function tap() {
     if (phase === "thinking") return;
@@ -133,6 +145,8 @@ export function Voice({ state, today, t }: Props) {
     button.current?.focus(); // Undo disappears
   }
 
+  const all = examples(lang);
+
   return (
     <section className="voice">
       <button ref={button} className={`mic ${phase}`} aria-disabled={phase === "thinking"} onClick={tap}>
@@ -141,7 +155,14 @@ export function Voice({ state, today, t }: Props) {
         </span>
         <span className="mic-words">
           {phase === "listening" ? t.listening : phase === "thinking" ? t.thinking : t.speak}
-          <small>{phase === "listening" ? t.tapWhenDone : phase === "thinking" ? "" : t.speakExample}</small>
+          {phase === "listening" || phase === "thinking" ? (
+            <small>{phase === "listening" && t.tapWhenDone}</small>
+          ) : (
+            <small className="examples">
+              {all.map((say) => <i key={say} data-say={t.speakExample(say)} />)}
+              <span>{t.speakExample(all[example % all.length])}</span>
+            </small>
+          )}
         </span>
       </button>
       <div className="talk" role="status">

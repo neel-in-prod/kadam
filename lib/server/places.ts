@@ -47,7 +47,7 @@ export function toPlace({ name, lat, lon, address: a }: Found): Place | null {
   return { area, detail: rest.join(", "), ...place };
 }
 
-/** Too big to be 10 km from. */
+/** Too big to be 20 km from. */
 const TOO_BIG = ["country", "state", "state_district", "county"];
 
 export function toPlaces(found: Found[]): Place[] {

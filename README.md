@@ -31,15 +31,15 @@ Everything for the day is here. Large text and large buttons make it easier to r
 
 | | Part | What it's for |
 | --- | --- | --- |
-| 1 | **Streak** | Counts your active days. Up to 3 rest days a week don't break it |
+| 1 | **Streak** | Counts the days you completed your Move Ring. Completing it 4 days a week keeps the streak going |
 | 2 | **Move Ring** | Shows today's minutes against the daily minutes you chose |
-| 3 | **Your week** | A pair of footprints marks each day you moved |
-| 4 | **Speak** | Tap it and say what you did, or ask for something |
+| 3 | **Your week** | A pair of footprints marks each day you completed the ring |
+| 4 | **Speak** | Tap it and say what you did, or ask for something. The example changes, so you find new things to ask |
 | 5 | **Added today** | Shows what you've done, with Undo for mistakes |
 | 6 | **Tap to start** | Counts 3, 2, 1, Go, then starts a timer for that activity |
 | 7 | **Your last activities** | Lists the last three, with steps and pace for a walk |
-| 8 | **Forgot to add yesterday?** | Adds something you did the day before |
-| 9 | **Community** | Opens your groups, and public ones within 10 km that you can join |
+| 8 | **Forgot to add yesterday?** | Adds something you did the day before, with its minutes |
+| 9 | **Community** | Opens your groups, and public ones within 20 km that you can join |
 | 10 | **Explore** | Opens the guided yoga and exercise videos |
 
 ### A walk
@@ -66,7 +66,7 @@ Nobody needs a group, but company helps. Find one in Community or create your ow
 
 ![Three screens. 1, find a group: the Community page with your groups, and public groups near you with their distance. 2, move together: a request to join, and each member's minutes today. 3, chat together: two messages marked Translated, each with See original](docs/screenshots/community.png)
 
-Public groups are shown only within 10 km. Share your rough location or search for your area, and pick a group's meeting place from the map. The leaderboard then ranks everyone in your groups by streak.
+Public groups are shown only within 20 km. Share your rough location, or type the first letters of your area and tap it in the list, and pick a group's meeting place from the map. The leaderboard then ranks everyone in your groups by streak.
 
 ![Three screens. 1, look nearby: a button to show groups near me, or a search. 2, meet somewhere: searching the map for Jayanagar lists places with their states. 3, keep it up: a leaderboard where Ramesh is first with 9 days, and Meena and you share second with 5](docs/screenshots/nearby.png)
 
@@ -80,11 +80,11 @@ The whole app, its voice and its videos work in Hindi, English, Kannada, Marathi
 
 - **Tap to start a timer** for a usual activity, and tap Finish to add the minutes. Pause any time.
 - **A walk counts your steps** while Kadam is open, and shows your steps and pace at the end. Home lists your last three activities.
-- **A Move Ring** adds up short walks through the day. You choose the daily minutes that complete it.
-- **A streak of active days** leaves room for 3 rest days a week. Any movement counts.
+- **A Move Ring** adds up short walks through the day. You choose the daily minutes that complete it, up to 300.
+- **A streak of complete rings** leaves room for 3 rest days a week. A day counts once its minutes reach your goal.
 - **Talk to Kadam** in English, Hindi, Kannada, Marathi or Gujarati. "I walked 30 minutes and played badminton" adds both. "I am going for a walk" starts the timer, and "I am doing yoga for 10 minutes" counts down from 10. Both begin with 3, 2, 1, Go. "How much did I do this week?" gets an answer.
 - **Kadam replies aloud,** says exactly what it added, and takes "no, 20 minutes" as a correction.
-- **Groups are optional.** Create one, ask to join a public one within 10 km, or open a link from its admin, who accepts each person. Members see each other's minutes for today.
+- **Groups are optional.** Create one, ask to join a public one within 20 km, or open a link from its admin, who accepts each person. Members see each other's minutes for today.
 - **A chat for every language.** Type or speak a message, and each person reads it in the language they use Kadam in. The original is one tap away.
 - **A leaderboard** ranks everyone in your groups by their current streak. Equal streaks share a place, and nobody is shown as last.
 - **Explore** has 15 yoga poses and 6 gentle exercises for older people, each an animated video with a voice in English, Hindi, Kannada, Marathi or Gujarati. Finishing one adds its minutes to your day.
@@ -131,12 +131,12 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. To use the mic, put your [Sarvam](https://dashboard.sarvam.ai) key in `.env.local` as `SARVAM_API_KEY=...`. Everything else works without it, except translation. Places come from [OpenStreetMap](https://www.openstreetmap.org/copyright). Groups are kept in a test database in `.data`. To use [Neon](https://neon.com) instead, set `DATABASE_URL` and run `npm run db:setup` once. Talking to Kadam is limited to 200 questions and 200 spoken replies a day, to protect your Sarvam credits; set `VOICE_PER_DAY` to change that.
+Open http://localhost:3000. To use the mic, put your [Sarvam](https://dashboard.sarvam.ai) key in `.env.local` as `SARVAM_API_KEY=...`. Everything else works without it, except translation. Places come from [OpenStreetMap](https://www.openstreetmap.org/copyright), and some of their names from [Wikidata](https://www.wikidata.org). The list that suggests places while you type, `data/places.tsv.gz`, is made from both by `scripts/places.py` and is under OpenStreetMap's [ODbL licence](https://opendatacommons.org/licenses/odbl/). Groups are kept in a test database in `.data`. To use [Neon](https://neon.com) instead, set `DATABASE_URL` and run `npm run db:setup` once. Talking to Kadam is limited to 200 questions and 200 spoken replies a day, to protect your Sarvam credits; set `VOICE_PER_DAY` to change that.
 
 | Check | Command |
 | --- | --- |
 | Streak and date rules | `npm test` |
-| Understanding 216 sentences (uses Sarvam credits) | `npm run test:voice` |
+| Understanding 366 sentences, including every example on the mic (uses Sarvam credits) | `npm run test:voice` |
 | Types | `npm run typecheck` |
 | Full journeys, using installed Chrome | `npm run test:e2e` |
 

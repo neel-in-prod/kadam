@@ -27,12 +27,17 @@ export type Timer = {
   walk?: { steps: number; seen: number; missed?: true };
 };
 
+/** The longest daily goal, 5 hours. */
+export const MAX_GOAL = 300;
+
 export type State = {
   lang: Lang;
   name: string;
   activities: Activity[];
   /** Minutes a day that complete the Move Ring, chosen at setup. */
   goal: number;
+  /** Goals used before, oldest first, each with the last day it counted for. */
+  oldGoals?: { until: string; goal: number }[];
   logs: Log[];
   timer?: Timer;
   /** The walk just finished, by its `at`, until its result is closed. */

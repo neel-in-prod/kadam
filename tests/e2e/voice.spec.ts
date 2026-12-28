@@ -3,6 +3,7 @@ import type { Heard } from "../../lib/conversation";
 import { LANGS, type Lang, type State } from "../../lib/types";
 import { messages } from "../../messages";
 import { community } from "../../messages/community";
+import { examples } from "../../messages/examples";
 import { replyText } from "../../messages/replies";
 
 // Sarvam is replaced here, so these are free. npm run test:voice checks the real one.
@@ -167,7 +168,7 @@ test("asking for a knee exercise opens the suggested video", async ({ page }) =>
 test("greets on the first tap of the day only", async ({ page }) => {
   const { spoken } = await open(page, [{ ...nothing, text: "How many days?", intent: "days" }, { ...nothing, text: "Bye", intent: "no" }], { greeted: false });
   await speak(page);
-  await expect(page.getByText("You were active on 0 days this week.")).toBeVisible();
+  await expect(page.getByText("You completed your ring on 0 days this week.")).toBeVisible();
   await speak(page);
   await expect(page.getByText(replyText("en", { key: "no" }))).toBeVisible();
   expect(spoken).toEqual(["hello", "days", "no"]);
@@ -259,4 +260,30 @@ test("asking for the leaderboard without a group explains it, and sends nothing 
   await expect(page.getByText(community.en.boardEmpty)).toBeVisible();
   await expect.poll(() => spoken).toEqual(["leaderboard"]);
   expect(asked).toBe(false);
+});
+
+test("the mic suggests one video after another, without moving anything", async ({ page }) => {
+  await page.clock.install();
+  await open(page, [], { lang: "kn" });
+  const shown = page.locator(".examples");
+  const below = async () => (await page.locator(".grid").boundingBox())!.y;
+  const all = examples("kn").map((e) => messages.kn.speakExample(e));
+  const [first, at] = [await shown.innerText(), await below()];
+  expect(all).toContain(first);
+  const seen = new Set([first]);
+  for (let i = 0; i < all.length - 1; i++) {
+    await page.clock.runFor(7000);
+    seen.add(await shown.innerText());
+    expect(await below()).toBe(at);
+  }
+  expect(seen.size).toBe(all.length);
+});
+
+test("the example stays the same for someone who wants less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await open(page, []);
+  const first = await page.locator(".examples").innerText();
+  await page.clock.runFor(30_000);
+  await expect(page.locator(".examples")).toHaveText(first);
 });

@@ -131,7 +131,7 @@ const inviteOf = (link: string) => link.split("=")[1];
 for (const lang of LANGS) {
   test(`${lang}: the leaderboard ranks everyone in my groups by streak`, async ({ browser }) => {
     const w = community[lang];
-    const me = await phone(browser, "Savitri", lang, 5); // a 1 day streak
+    const me = await phone(browser, "Savitri", lang, 20); // a 1 day streak
     const walk = await createGroup(me, "Walkers", { lang });
     const board = me.locator(".rank");
     const openBoard = async () => {

@@ -1,14 +1,15 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { closeScreen, openScreen } from "@/lib/navigation";
 import { update } from "@/lib/store";
 import {
-  activeDays, addDays, addLog, COUNTDOWN_MS, latestLog, minutesOn, recentLogs, removeLatest, streakStatus, weekDates, weekStart,
+  addDays, addLog, COUNTDOWN_MS, latestLog, minutesOn, recentLogs, removeLatest, ringDays, ringsInWeek, streakStatus, weekDates, weekStart,
 } from "@/lib/streak";
 import { ACTIVITIES, type Activity, type State } from "@/lib/types";
 import { allowSteps } from "@/lib/useSteps";
 import { messages, type Messages } from "@/messages";
+import { MinuteButtons } from "./GoalPicker";
 import { Heading } from "./Heading";
 import { Icon } from "./Icon";
 import { MoveRing } from "./MoveRing";
@@ -61,17 +62,40 @@ export function Yesterday({ state, today }: Props) {
   const date = addDays(today, -1);
   const inLastWeek = weekStart(date) !== weekStart(today);
   const added = state.logs.some((l) => l.date === date);
+  const [picked, setPicked] = useState<Activity>();
+  const pickedAt = useRef(0);
 
-  /** Marks it as done. Nobody timed it, so it counts for the streak but adds no minutes. */
-  function add(activity: Activity) {
+  function pick(activity: Activity) {
     if (latestLog(state.logs, activity, date)) return;
-    update((s) => ({ logs: addLog(s.logs, { at: Date.now(), activity, date, minutes: 0 }, today) }));
+    pickedAt.current = Date.now();
+    setPicked(activity);
+  }
+
+  function add(activity: Activity, minutes: number) {
+    if (Date.now() - pickedAt.current < DOUBLE_TAP_MS) return;
+    update((s) => ({ logs: addLog(s.logs, { at: Date.now(), activity, date, minutes }, today) }));
+    setPicked(undefined);
+  }
+
+  // Nobody timed it, so ask. Only minutes can complete that day's ring.
+  if (picked) {
+    return (
+      <main className="screen">
+        <Heading key={picked}>
+          {t.activity[picked]}: {t.howMany}
+        </Heading>
+        <MinuteButtons t={t} label={t.howMany} also={state.goal} onPick={(minutes) => add(picked, minutes)} />
+        <button className="quiet bottom" onClick={() => setPicked(undefined)}>
+          {t.back}
+        </button>
+      </main>
+    );
   }
 
   return (
     <main className="screen">
       <Heading>{t.yesterdayTitle}</Heading>
-      <ActivityGrid state={state} date={date} t={t} onPick={add} />
+      <ActivityGrid state={state} date={date} t={t} onPick={pick} />
       <p role="status">{inLastWeek && added ? t.lastWeek : ""}</p>
       <button className="primary bottom" onClick={closeScreen}>
         {t.save}
@@ -113,7 +137,8 @@ function Recent({ state, today, t }: Props & { t: Messages }) {
 /** The streak and today's ring side by side, then the week. */
 function Progress({ state, today, t }: Props & { t: Messages }) {
   const start = weekStart(today);
-  const { streak, best, needed } = streakStatus(state.logs, today);
+  const rings = ringDays(state);
+  const { streak, best, needed } = streakStatus(rings, today);
 
   return (
     <section className="week">
@@ -128,13 +153,13 @@ function Progress({ state, today, t }: Props & { t: Messages }) {
         {weekDates(start).map((date, i) => (
           <li key={date} className={date === today ? "is-today" : undefined}>
             <span className="step">
-              {state.logs.some((l) => l.date === date) && <Icon name="footprint" size={34} />}
+              {rings.has(date) && <Icon name="footprint" size={34} />}
             </span>
             {t.weekdays[i]}
           </li>
         ))}
       </ol>
-      <p>{needed ? t.streakNeeds(needed) : t.streakRule(activeDays(state.logs, start))}</p>
+      <p>{needed ? t.streakNeeds(needed) : t.streakRule(ringsInWeek(rings, start))}</p>
       {best > streak && <p>{t.best(best)}</p>}
     </section>
   );

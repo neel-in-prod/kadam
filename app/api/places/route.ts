@@ -1,6 +1,7 @@
 import { readPosition } from "@/lib/server/groups";
 import { body, cleanText, handle, Refused } from "@/lib/server/people";
 import { placeAt, searchPlaces } from "@/lib/server/places";
+import { suggestPlaces } from "@/lib/server/suggest";
 import { countVisit } from "@/lib/server/visits";
 import { LANGS, type Lang } from "@/lib/types";
 
@@ -17,6 +18,7 @@ export const POST = (request: Request) =>
     }
     const text = cleanText(data.text, 80);
     if (!text) throw new Refused("invalid", 400);
+    if (data.typing === true) return suggestPlaces(text, lang); // our own list, so it costs nothing
     await countVisit(request, "places");
     return searchPlaces(text, lang);
   });

@@ -46,7 +46,7 @@ for (const [lang, name] of [["en", "Child Pose"], ["hi", "बालासन"], 
     await page.getByRole("button", { name: t.save, exact: true }).tap();
     await settle(page);
     await page.getByRole("button", { name: t.today, exact: true }).tap();
-    await expect(page.getByText(`1 ${t.streak}`)).toBeVisible();
+    await expect(page.getByText(t.noStreak)).toBeVisible(); // 1 of 10 minutes
     await expect(page.locator(".activity.done", { hasText: t.activity.yoga })).toContainText(t.minutes(1));
   });
 }

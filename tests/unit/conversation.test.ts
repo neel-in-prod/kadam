@@ -40,10 +40,24 @@ describe("adding by voice", () => {
     expect(a.change.logs).toEqual([old, log(NOW, "yoga", 30)]);
   });
 
-  test("yesterday goes on yesterday, without a ring message or a question", () => {
-    const a = run(state(), heard("log", { entries: [entry("walk", null, "yesterday")] }));
-    expect(a.change.logs![0]).toMatchObject({ date: "2026-12-25", minutes: 0 });
+  test("yesterday goes on yesterday, without a ring message", () => {
+    const a = run(state(), heard("log", { entries: [entry("walk", 20, "yesterday")] }));
+    expect(a.change.logs![0]).toMatchObject({ date: "2026-12-25", minutes: 20 });
     expect(a).toMatchObject({ say: { left: null }, ask: false });
+  });
+
+  test("asks how long yesterday's activity was, and the answer stays on yesterday", () => {
+    const first = run(state([log(1, "yoga", 5)]), heard("log", { entries: [entry("walk", null, "yesterday")] }));
+    expect(first.ask).toBe(true);
+    expect(replyText("en", first.say)).toBe("I've added walking for yesterday. How many minutes of walking did you do?");
+    const second = answer(state(first.change.logs), heard("correct", { entries: [entry("walk", 20)] }), first.added, TODAY, NOW + 100);
+    expect(second.change.logs!.map((l) => [l.activity, l.date, l.minutes])).toEqual([["yoga", TODAY, 5], ["walk", "2026-12-25", 20]]);
+    expect(second).toMatchObject({ say: { left: null }, ask: false });
+  });
+
+  test("the days in a reply are those with a complete ring", () => {
+    const logs = [log(1, "walk", 5), { ...log(2, "walk", 10), date: "2026-12-25" }];
+    expect(run(state(logs), heard("days")).say).toEqual({ key: "days", week: 1, streak: 1 });
   });
 
   test("keeps the person's words for something else", () => {

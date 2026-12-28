@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { closeScreen } from "@/lib/navigation";
 import { update } from "@/lib/store";
+import { changeGoal, todayInIndia } from "@/lib/streak";
 import type { Activity, State } from "@/lib/types";
 import { messages } from "@/messages";
 import { ActivityPicker } from "./ActivityPicker";
@@ -56,7 +57,7 @@ export function Settings({ state }: { state: State }) {
       </p>
 
       <h2>{t.goalTitle}</h2>
-      <GoalPicker t={t} goal={state.goal} onChange={(goal) => update(() => ({ goal }))} />
+      <GoalPicker t={t} goal={state.goal} onChange={(goal) => update((s) => changeGoal(s, goal, todayInIndia()))} />
 
       <button className="primary" onClick={closeScreen}>
         {t.save}

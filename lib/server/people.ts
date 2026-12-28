@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import type { Problem, Profile } from "@/lib/community";
 import { addDays, todayInIndia } from "@/lib/streak";
-import { LANGS } from "@/lib/types";
+import { LANGS, MAX_GOAL } from "@/lib/types";
 import { query } from "./db";
 
 const COOKIE = "kadam_id";
@@ -62,10 +62,10 @@ export function readProfile(value: unknown): Profile {
   const p = (value ?? {}) as Profile;
   const name = cleanText(p.name, 30);
   const whole = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max;
-  if (!name || !LANGS.includes(p.lang) || !whole(p.goal, 60) || !whole(p.minutes, 100_000) || p.date !== todayInIndia()) {
+  if (!name || !LANGS.includes(p.lang) || !whole(p.goal, MAX_GOAL) || !whole(p.minutes, 100_000) || p.date !== todayInIndia()) {
     throw new Refused("invalid", 400);
   }
-  // No streak can last beyond the end of next week without another active day.
+  // No streak can last beyond the end of next week without another complete ring.
   if (!whole(p.streak, 100_000) || !/^\d{4}-\d\d-\d\d$/.test(p.streakEnds) || p.streakEnds > addDays(p.date, 13)) {
     throw new Refused("invalid", 400);
   }

@@ -4,6 +4,7 @@ type Props = { minutes: number; goal: number; t: Messages };
 
 export function MoveRing({ minutes, goal, t }: Props) {
   const complete = minutes >= goal;
+  const text = complete ? String(minutes) : `${minutes}/${goal}`;
   return (
     <div className="stat">
       <svg className="ring" viewBox="0 0 100 100" aria-hidden="true">
@@ -21,8 +22,8 @@ export function MoveRing({ minutes, goal, t }: Props) {
           />
         )}
         {/* Drawn inside the ring, so it always fits */}
-        <text x="50" y="58">
-          {complete ? minutes : `${minutes}/${goal}`}
+        <text x="50" y={text.length > 5 ? 55 : 58} className={text.length > 5 ? "small" : undefined}>
+          {text}
         </text>
       </svg>
       <p aria-hidden="true">{complete ? t.ringComplete : t.minutesToday}</p>

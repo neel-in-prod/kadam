@@ -1,5 +1,5 @@
 import {
-  activeDays, addDays, addLog, COUNTDOWN_MS, minutesOn, streakStatus, weekDates, weekStart,
+  addDays, addLog, COUNTDOWN_MS, minutesOn, ringDays, ringsInWeek, streakStatus, weekDates, weekStart,
 } from "./streak";
 import { GUIDES, type Guide } from "./guides";
 import { ACTIVITIES, type Activity, type Log, type State } from "./types";
@@ -118,7 +118,11 @@ export function answer(
     case "correct": {
       if (!heard.entries.length) return reply({ key: "help" });
       const kept = heard.intent === "correct" ? withoutCorrected(state.logs, heard.entries, lastAdded) : state.logs;
-      const new_ = heard.entries.map((e, i): Log => ({
+      // "20 minutes", said after adding something for yesterday, is about yesterday.
+      const replaced = state.logs.filter((l) => !kept.includes(l));
+      const wasYesterday = replaced.length > 0 && replaced.every((l) => l.date === yesterday && !l.minutes);
+      const entries = heard.entries.map((e): Entry => (wasYesterday ? { ...e, day: "yesterday" } : e));
+      const new_ = entries.map((e, i): Log => ({
         at: now + i,
         activity: e.activity,
         date: e.day === "today" ? today : yesterday,
@@ -126,14 +130,14 @@ export function answer(
         ...(e.activity === "other" && e.note && { note: e.note }),
       }));
       const logs = new_.reduce((all, log) => addLog(all, log, today), kept);
-      const done = heard.entries.map(({ activity, minutes, day }) => ({ activity, minutes, day }));
+      const done = entries.map(({ activity, minutes, day }) => ({ activity, minutes, day }));
       const forToday = done.filter((d) => d.day === "today");
       return reply(
         { key: "added", done, left: forToday.length ? left(logs) : null },
         {
           change: { logs },
           added: [...lastAdded.filter((at) => heard.intent === "correct" && kept.some((l) => l.at === at)), ...new_.map((l) => l.at)],
-          ask: forToday.some((d) => d.minutes === null),
+          ask: done.some((d) => d.minutes === null),
         },
       );
     }
@@ -157,7 +161,7 @@ export function answer(
       return reply({ key: "time", activity, period, minutes, active: logs.length > 0 });
     }
     case "days":
-      return reply({ key: "days", week: activeDays(state.logs, weekStart(today)), streak: streakStatus(state.logs, today).streak });
+      return reply({ key: "days", week: ringsInWeek(ringDays(state), weekStart(today)), streak: streakStatus(ringDays(state), today).streak });
     case "steps":
       return reply({
         key: "steps",

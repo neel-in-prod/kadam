@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Problem, Profile, Ranked } from "./community";
-import { minutesOn, streakEnds, streakStatus } from "./streak";
+import { minutesOn, ringDays, streakEnds, streakStatus } from "./streak";
 import type { State } from "./types";
 
 /** "offline" is when the server couldn't be reached at all. */
@@ -28,7 +28,7 @@ export async function call<T>(path: string, data?: unknown): Promise<T> {
 
 export const profileOf = (state: State, today: string): Profile => ({
   name: state.name, lang: state.lang, goal: state.goal, minutes: minutesOn(state.logs, today), date: today,
-  streak: streakStatus(state.logs, today).streak, streakEnds: streakEnds(state.logs, today),
+  streak: streakStatus(ringDays(state), today).streak, streakEnds: streakEnds(ringDays(state), today),
 });
 
 /** Loads something now, and again every few seconds while the app is on screen. */

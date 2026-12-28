@@ -67,7 +67,7 @@ function Groups({ state, w }: { state: State; w: Words }) {
   );
 }
 
-/** Public groups within 10 km, once the person shares where they are or searches for their area. */
+/** Public groups within 20 km, once the person shares where they are or searches for their area. */
 function Nearby({ state, w }: { state: State; w: Words }) {
   const near = useNear();
   useEffect(() => void refreshNear(), []);

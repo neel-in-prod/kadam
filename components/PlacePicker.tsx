@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Place, type Position } from "@/lib/community";
 import { call, type Trouble } from "@/lib/communityClient";
 import { locate } from "@/lib/near";
@@ -20,26 +20,48 @@ type Props = {
   invalid?: boolean;
 };
 
-/** Shares the phone's location, or finds a place on the map by name. It searches on a tap, because the map service forbids it while typing. */
+/** Shares the phone's location, or finds a place on the map by name. Suggestions while typing come from our own list. Find asks the map service, which knows every village and landmark, but forbids search while typing. */
 export function PlacePicker({ id, lang, button, onPick, onPosition, invalid }: Props) {
   const [text, setText] = useState("");
   const [places, setPlaces] = useState<Place[]>();
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<Trouble | "off">();
   const input = useRef<HTMLInputElement>(null);
+  /** Counts what was asked for, so a late answer never replaces a newer one. */
+  const latest = useRef(0);
   const w = community[lang];
+
+  // While typing, the keyboard covers half the screen, so the suggestions need the other half.
+  const suggesting = Boolean(places?.length);
+  useEffect(() => {
+    if (suggesting && document.activeElement === input.current) input.current?.labels?.[0].scrollIntoView({ block: "start" });
+  }, [suggesting]);
 
   async function run(work: () => Promise<Place[] | undefined>) {
     if (busy) return;
+    const mine = ++latest.current;
     setBusy(true);
     setTrouble(undefined);
     setPlaces(undefined);
     try {
-      setPlaces(await work());
+      const found = await work();
+      if (mine === latest.current) setPlaces(found);
     } catch (error) {
-      setTrouble(error as Trouble | "off");
+      if (mine === latest.current) setTrouble(error as Trouble | "off");
     }
     setBusy(false);
+  }
+
+  async function type(value: string) {
+    setText(value);
+    setTrouble(undefined);
+    const mine = ++latest.current;
+    if (!value.trim()) return setPlaces(undefined);
+    await new Promise((done) => setTimeout(done, 200)); // until the person stops typing for a moment
+    if (mine !== latest.current) return;
+    const found = await call<Place[]>("places", { text: value, lang, typing: true }).catch(() => []); // Find still works
+    if (mine !== latest.current) return;
+    setPlaces(found.length ? found : undefined);
   }
 
   const share = () =>
@@ -71,7 +93,7 @@ export function PlacePicker({ id, lang, button, onPick, onPosition, invalid }: P
           autoComplete="off"
           enterKeyHint="search"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => void type(e.target.value)}
           onKeyDown={(e) => {
             if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
             e.preventDefault(); // it may be inside a form
