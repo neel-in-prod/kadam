@@ -7,6 +7,7 @@ import { clock, elapsed, minutesOn, pauseOrResume, timerLog } from "@/lib/streak
 import { useSteps } from "@/lib/useSteps";
 import type { Log, State, Timer as RunningTimer } from "@/lib/types";
 import { messages } from "@/messages";
+import { estimated } from "@/messages/progress";
 import { Heading } from "./Heading";
 import { Icon } from "./Icon";
 import { MoveRing } from "./MoveRing";
@@ -24,7 +25,7 @@ export function Timer({ state, timer }: { state: State; timer: RunningTimer }) {
   const over = left !== undefined && left <= 0;
   const steps = useSteps(timer.activity === "walk" && !starting && !paused);
   const awake = !paused && (left !== undefined || timer.walk !== undefined);
-  const { date } = timerLog(timer, now);
+  const { date, steps: counted, pace } = timerLog(timer, now);
 
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -138,6 +139,7 @@ export function Timer({ state, timer }: { state: State; timer: RunningTimer }) {
           {clock(left === undefined ? spent : Math.ceil(left / 1000) * 1000)}
         </p>
         {timer.walk && <p className="live-steps">{t.steps(timer.walk.steps)}</p>}
+        {counted && pace !== undefined && <p>{estimated(state.lang, counted)}</p>}
         <MoveRing minutes={minutesOn(state.logs, date) + Math.max(0, Math.floor(spent / 60_000))} goal={state.goal} t={t} />
         {timer.walk && !paused && <p className="hint">{t.keepOpen}</p>}
         {steps.ask && (

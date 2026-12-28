@@ -1,0 +1,37 @@
+.card {
+  padding: 16px;
+  background: var(--card);
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  color: var(--main);
+}
+.row div {
+  flex: 1 1 9rem;
+}
+.track {
+  display: flex;
+  gap: 5px;
+  margin: 16px 0;
+}
+.track span {
+  flex: 1;
+  height: 9px;
+  border-radius: 8px;
+  background: #e4ebdf;
+}
+.track span[data-grown="true"] {
+  background: var(--main);
+}
+.ask {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+}

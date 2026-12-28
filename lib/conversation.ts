@@ -1,3 +1,4 @@
+import { progress } from "./progress";
 import {
   activeDays, addDays, addLog, COUNTDOWN_MS, minutesOn, streakStatus, weekDates, weekStart,
 } from "./streak";
@@ -6,7 +7,7 @@ import { ACTIVITIES, type Activity, type Log, type State } from "./types";
 
 export const INTENTS = [
   "log", "correct", "undo", "start", "time", "days", "steps", "suggest", "yesterday_screen", "settings_screen",
-  "videos", "groups", "rest", "health", "hello", "no", "help",
+  "videos", "groups", "rest", "health", "hello", "no", "help", "progress",
 ] as const;
 /** What someone wants a guided video for, and the one Kadam suggests. Kept here so the AI can't choose or invent advice. */
 export const PARTS = {
@@ -45,6 +46,7 @@ type Plain =
 
 /** A reply, as facts. messages/replies.ts turns it into a sentence. */
 export type Say =
+  | ({ key: "progress"; period: Heard["period"] } & ReturnType<typeof progress>)
   | { key: Plain }
   | { key: "added"; done: Omit<Entry, "note">[]; left: number | null }
   | { key: "started"; activity: Activity; minutes: number | null }
@@ -156,12 +158,21 @@ export function answer(
     }
     case "days":
       return reply({ key: "days", week: activeDays(state.logs, weekStart(today)), streak: streakStatus(state.logs, today).streak });
-    case "steps":
+    case "progress":
+    case "steps": {
+      const { period } = heard;
+      if (heard.intent === "progress" || period !== "today") {
+        const start = { today, yesterday, week: weekStart(today), all: "" }[period];
+        const end = period === "yesterday" ? yesterday : today;
+        const logs = state.logs.filter(l => l.date >= start && l.date <= end);
+        return reply({ key: "progress", period, ...progress(logs) });
+      }
       return reply({
         key: "steps",
         minutes: minutesOn(state.logs, today),
         steps: state.logs.reduce((sum, l) => sum + (l.date === today ? (l.steps ?? 0) : 0), 0),
       });
+    }
     case "suggest":
       return reply(suggest(state, today), { ask: true });
     case "yesterday_screen":
@@ -208,7 +219,10 @@ export function readSay(json: string): Say | null {
     const s = JSON.parse(json);
     const activity = (a: unknown) => ACTIVITIES.includes(a as Activity);
     const count = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 100_000;
+    const total = (n: number) => Number.isSafeInteger(n) && n >= 0 && n <= 1_000_000_000;
     const ok =
+      (s.key === "progress" && PERIODS.includes(s.period) && total(s.minutes) && total(s.steps) &&
+        count(s.days) && typeof s.complete === "boolean") ||
       PLAIN.includes(s.key) ||
       (s.key === "added" &&
         (s.left === null || count(s.left)) &&

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { update } from "@/lib/store";
 import type { Log, State } from "@/lib/types";
 import { messages } from "@/messages";
+import { estimated, garden } from "@/messages/progress";
 import { Heading } from "./Heading";
 import { Icon } from "./Icon";
 import { DOUBLE_TAP_MS } from "./Today";
@@ -28,13 +29,14 @@ export function WalkResult({ state, log }: { state: State; log: Log }) {
         <p>
           <strong>{log.minutes}</strong> {t.minutesWord(log.minutes)}
         </p>
+        {log.pace !== undefined && <p>{estimated(state.lang, log.steps!)}</p>}
         {log.pace !== undefined && (
           <p>
             <strong>{log.pace}</strong> {t.paceWord}
           </p>
         )}
       </div>
-      {log.pace === undefined && <p>{t.stepsMissing}</p>}
+      <p className="hint">{log.pace === undefined ? t.stepsMissing : garden[state.lang].estimate}</p>
       <button className="primary bottom" onClick={close}>
         {t.done}
       </button>
