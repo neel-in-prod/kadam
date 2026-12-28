@@ -34,7 +34,7 @@ async function addGroup(browser: Browser, name: string, lat: number, lon: number
   expect(made.status()).toBe(200);
 }
 
-for (const [lang, latitude] of [["en", 15.1], ["hi", 16.1], ["kn", 17.1]] as const) {
+for (const [lang, latitude] of [["en", 15.1], ["hi", 16.1], ["kn", 17.1], ["mr", 18.1], ["gu", 19.1]] as const) {
   test(`${lang}: sharing my location shows public groups within 10 km, nearest first`, async ({ browser }) => {
     const w = community[lang];
     const lon = 76.5;

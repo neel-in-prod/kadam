@@ -1,15 +1,17 @@
 import { SarvamAIClient, SarvamAIError } from "sarvamai";
 import { asksForLeaderboard, INTENTS, isDoingNow, PARTS, PERIODS, type Entry, type Heard, type Part } from "./conversation";
 import { GUIDES } from "./guides";
-import { ACTIVITIES, type Activity, type Lang } from "./types";
+import { ACTIVITIES, LANGS, type Activity, type Lang } from "./types";
 
 // Server only. The key must never reach the browser.
 let client: SarvamAIClient | undefined;
 const sarvam = () => (client ??= new SarvamAIClient({ apiSubscriptionKey: process.env.SARVAM_API_KEY }));
 const LIMITS = { timeoutInSeconds: 5, maxRetries: 1 };
 
-const LANGUAGE = { en: "en-IN", hi: "hi-IN", kn: "kn-IN" } as const;
-const VOICE = { en: "aparna_en_companion", hi: "roopa_hi_companion", kn: "suchitra_kn_narration" } as const;
+const LANGUAGE = { en: "en-IN", hi: "hi-IN", kn: "kn-IN", mr: "mr-IN", gu: "gu-IN" } as const;
+const VOICE = {
+  en: "aparna_en_companion", hi: "roopa_hi_companion", kn: "suchitra_kn_narration", mr: "ishita_mr_conversational", gu: "pooja_gu_conversational",
+} as const;
 
 export type Turn = { you: string; kadam: string };
 
@@ -49,7 +51,7 @@ export async function translate(text: string, lang: Lang): Promise<string> {
   return result.translated_text.trim();
 }
 
-const SYSTEM = `You sort one spoken sentence for Kadam, an activity diary app used by older people in India. They speak Hindi, Kannada or English. Never answer them. Reply only with JSON.
+const SYSTEM = `You sort one spoken sentence for Kadam, an activity diary app used by older people in India. They speak Hindi, Kannada, Marathi, Gujarati or English. Never answer them. Reply only with JSON.
 
 unwell: true if they mention pain, injury, illness, dizziness, breathlessness, medicine or feeling bad in the body, anywhere in the sentence, even if they mostly talk about an activity. Else false.
 
@@ -82,7 +84,7 @@ period: for time, today, yesterday, week or all. Use today if they don't say.
 guide: the id of the one guided video below that this sentence names or describes, in any language or by its Sanskrit name, else null. "Let us do Surya Namaskar now" is start with guide sun-salutation. "Show me", "open" or "how to do" a video below, or only its name, is videos with its guide. Marching on the spot in any words is marching-in-place, and lifting the arms or dumbbells is arm-raises. Never guess: null for only yoga, exercise or walking, for a pose or exercise not below, and for "yes". Also null when they only name a part of the body.
 part: what they want a yoga pose or exercise for, else null. One of knees (घुटने, ಮಂಡಿ, ಮೊಣಕಾಲು), legs (पैर, टाँग, ಕಾಲು), hips (कूल्हे, ಸೊಂಟ), back (पीठ, कमर, ಬೆನ್ನು), shoulders (कंधे, ಭುಜ, ಹೆಗಲು), arms (हाथ, बाँह, ಕೈ, ತೋಳು), stomach (पेट, ಹೊಟ್ಟೆ), balance (संतुलन, ಸಮತೋಲನ), relaxing (आराम, नींद, ನಿದ್ದೆ, ನೆಮ್ಮದಿ). "Tell me an exercise for my knees" is suggest with part knees, and unwell is false because they mention no pain. relaxing is also for sleep, stress or a calm mind. stomach is also for gas or digestion. null for any other part of the body.
 Guided videos:
-${GUIDES.map((g) => `- ${g.id}: ${Object.values(g.name).join(", ")}`).join("\n")}`;
+${GUIDES.map((g) => `- ${g.id}: ${[g.name.en, g.name.hi, g.name.kn].join(", ")}`).join("\n")}`;
 
 /** What the model returns. `unwell` is asked separately, because "I walked, and now my chest hurts" is also a log. */
 type Raw = Omit<Heard, "text"> & { unwell: boolean };
@@ -134,9 +136,12 @@ function ask(text: string, history: Turn[]): string {
   return `${before && `Earlier:\n${before}\n`}Sort this sentence: ${text}`;
 }
 
-/** Sarvam-105B misses some Hindi and Kannada video names, but knows the English ones. "10 mins" often breaks its reply, and "10 minutes" doesn't. */
+/** Sarvam-105B misses some Indian video names, but knows the English ones. "10 mins" often breaks its reply, and "10 minutes" doesn't. An exercise for the knees, asked in Gujarati, was taken for knee pain. */
 const clearer = (text: string) =>
-  GUIDES.reduce((said, { name }) => said.replaceAll(name.hi, name.en).replaceAll(name.kn, name.en), text.replace(/\bmins?\b/gi, "minutes"));
+  GUIDES.reduce(
+    (said, { name }) => LANGS.reduce((all, l) => all.replaceAll(name[l], name.en), said),
+    text.replace(/\bmins?\b/gi, "minutes").replace(/ઘ[ૂુ]ંટણ/g, "knees"),
+  );
 
 /** Sarvam-105B: works out what the person meant. `history` lets "no, 20 minutes" make sense. */
 export async function understand(text: string, history: Turn[]): Promise<Heard> {

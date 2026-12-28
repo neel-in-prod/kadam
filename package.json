@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/unit",
     "test:e2e": "playwright test",
-    "test:voice": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/live --maxConcurrency 100"
+    "test:voice": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/live --maxConcurrency 250"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

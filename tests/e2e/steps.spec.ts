@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { todayInIndia } from "../../lib/streak";
-import type { Lang, State } from "../../lib/types";
+import { LANGS, type Lang, type State } from "../../lib/types";
 import { messages } from "../../messages";
 
 /** Opens Kadam with a phone that moves like someone walking two steps a second. */
@@ -20,7 +20,7 @@ async function open(page: Page, more: Partial<State> = {}, { lang = "en" as Lang
 const saved = (page: Page): Promise<State> => page.evaluate(() => JSON.parse(localStorage.getItem("kadam.v2")!));
 const walk = (page: Page) => page.locator(".activity > button:first-child").first();
 
-for (const lang of ["en", "hi", "kn"] as const) {
+for (const lang of LANGS) {
   test(`${lang}: a walk counts steps, then shows them with the pace, and Home lists it`, async ({ page }) => {
     const t = await open(page, {}, { lang });
     await page.waitForTimeout(900);

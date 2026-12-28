@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { GUIDES } from "../../lib/guides";
-import type { Lang } from "../../lib/types";
+import { LANGS, type Lang } from "../../lib/types";
 import { messages } from "../../messages";
 
 async function openGuide(page: Page, lang: Lang, name: string, kind: "yoga" | "exercise" = "yoga") {
@@ -23,7 +23,7 @@ const settle = (page: Page) => page.waitForTimeout(900);
 
 const seconds = (page: Page) => page.locator("video").evaluate((v: HTMLVideoElement) => v.currentTime);
 
-for (const [lang, name] of [["en", "Child Pose"], ["hi", "बालासन"], ["kn", "ಬಾಲಾಸನ"]] as const) {
+for (const [lang, name] of [["en", "Child Pose"], ["hi", "बालासन"], ["kn", "ಬಾಲಾಸನ"], ["mr", "बालासन"], ["gu", "બાલાસન"]] as const) {
   test(`${lang}: a guided video plays, pauses and adds its minutes`, async ({ page }) => {
     const t = await openGuide(page, lang, name);
     await expect(page.locator("video")).toHaveAttribute("src", `/guides/child-pose/${lang}.mp4`);
@@ -103,7 +103,7 @@ test("finishing an exercise video adds it as Exercise", async ({ page }) => {
 
 test("every video in every language plays with sound", async ({ page }) => {
   await page.goto("/");
-  const bad = await page.evaluate(async (ids) => {
+  const bad = await page.evaluate(async ([ids, langs]) => {
     const check = (src: string) =>
       new Promise<string>((done) => {
         const v = document.createElement("video");
@@ -122,8 +122,8 @@ test("every video in every language plays with sound", async ({ page }) => {
         void v.play();
       });
     const found: string[] = [];
-    for (const id of ids) found.push(...(await Promise.all(["en", "hi", "kn"].map((l) => check(`/guides/${id}/${l}.mp4`)))));
+    for (const id of ids) found.push(...(await Promise.all(langs.map((l) => check(`/guides/${id}/${l}.mp4`)))));
     return found.filter(Boolean);
-  }, GUIDES.map((g) => g.id));
+  }, [GUIDES.map((g) => g.id), LANGS] as const);
   expect(bad).toEqual([]);
 });

@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import type { Problem, Profile } from "@/lib/community";
 import { addDays, todayInIndia } from "@/lib/streak";
+import { LANGS } from "@/lib/types";
 import { query } from "./db";
 
 const COOKIE = "kadam_id";
@@ -61,7 +62,7 @@ export function readProfile(value: unknown): Profile {
   const p = (value ?? {}) as Profile;
   const name = cleanText(p.name, 30);
   const whole = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= max;
-  if (!name || !["en", "hi", "kn"].includes(p.lang) || !whole(p.goal, 60) || !whole(p.minutes, 100_000) || p.date !== todayInIndia()) {
+  if (!name || !LANGS.includes(p.lang) || !whole(p.goal, 60) || !whole(p.minutes, 100_000) || p.date !== todayInIndia()) {
     throw new Refused("invalid", 400);
   }
   // No streak can last beyond the end of next week without another active day.

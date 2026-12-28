@@ -1,4 +1,4 @@
-import type { Activity, Lang } from "./types";
+import { LANGS, type Activity, type Lang } from "./types";
 
 // Shared by the phone and the server.
 export const MAX_GROUPS = 5; // that one person can be in or waiting for
@@ -83,12 +83,18 @@ export function rank(people: Fellow[]): Ranked[] {
     .map((p) => (p.streak ? { ...p, place: 1 + people.filter((other) => other.streak > p.streak).length } : p));
 }
 
+const DEVANAGARI = /\p{Script=Devanagari}/u;
+const SCRIPT: Record<Lang, RegExp> = {
+  en: /\p{Script=Latin}/u, hi: DEVANAGARI, kn: /\p{Script=Kannada}/u, mr: DEVANAGARI, gu: /\p{Script=Gujarati}/u,
+};
+
 /** True if the reader may need a translation. Hindi typed in English letters counts, so the sender's language matters. */
 export function isForeign(text: string, sender: Lang, reader: Lang): boolean {
   if (!/\p{L}/u.test(text)) return false; // only numbers or emoji
-  const has = { hi: /\p{Script=Devanagari}/u.test(text), kn: /\p{Script=Kannada}/u.test(text), en: /\p{Script=Latin}/u.test(text) };
-  const others = (["en", "hi", "kn"] as const).filter((l) => l !== reader && has[l]);
-  // A few English words inside a Hindi or Kannada sentence are normal.
-  if (reader !== "en" && has[reader] && others.every((l) => l === "en")) return false;
-  return !(has[reader] && !others.length && (reader !== "en" || sender === "en"));
+  const others = LANGS.filter((l) => SCRIPT[l] !== SCRIPT[reader] && SCRIPT[l].test(text));
+  // Hindi and Marathi share a script, so there the sender's language decides.
+  const mine = SCRIPT[reader].test(text) && (sender === reader || SCRIPT[sender] !== SCRIPT[reader]);
+  // A few English words inside an Indian-language sentence are normal.
+  if (reader !== "en" && mine && others.every((l) => l === "en")) return false;
+  return !(mine && !others.length && (reader !== "en" || sender === "en"));
 }

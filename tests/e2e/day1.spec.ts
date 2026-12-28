@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import type { Lang } from "../../lib/types";
+import { LANGS, type Lang } from "../../lib/types";
 import { messages, type Messages } from "../../messages";
 
 const FRIDAY = new Date("2026-12-25T06:00:00Z");
@@ -44,7 +44,7 @@ const settle = (page: Page) => page.clock.fastForward(1000);
 
 const activity = (page: Page, name: string) => page.locator(".activity > button:first-child", { hasText: name });
 
-for (const lang of ["en", "hi", "kn"] as const) {
+for (const lang of LANGS) {
   test(`${lang}: set up, log, reload and undo`, async ({ page }) => {
     const t = await setUp(page, lang);
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
@@ -109,7 +109,7 @@ test("the timer counts up, fills the ring and survives a reload", async ({ page 
   await expect(page.getByText(`1 ${t.streak}`)).toBeVisible();
 });
 
-for (const lang of ["en", "hi", "kn"] as const) {
+for (const lang of LANGS) {
   test(`${lang}: a card counts 3, 2, 1, Go before the timer starts at zero`, async ({ page }) => {
     const t = await setUp(page, lang);
     const now = await page.evaluate(() => Date.now());

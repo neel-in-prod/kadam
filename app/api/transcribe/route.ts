@@ -1,7 +1,7 @@
 import { hasNews } from "@/lib/server/groups";
 import { handle, needMe, Refused, spend } from "@/lib/server/people";
 import { listen } from "@/lib/sarvam";
-import type { Lang } from "@/lib/types";
+import { LANGS, type Lang } from "@/lib/types";
 
 const MAX_BYTES = 2_000_000; // 25 seconds is far smaller
 
@@ -12,7 +12,7 @@ export const POST = (request: Request) =>
     const form = await request.formData().catch(() => null);
     const audio = form?.get("audio");
     const lang = form?.get("lang") as Lang;
-    if (!(audio instanceof Blob) || !audio.size || audio.size > MAX_BYTES || !["en", "hi", "kn"].includes(lang)) throw new Refused("invalid", 400);
+    if (!(audio instanceof Blob) || !audio.size || audio.size > MAX_BYTES || !LANGS.includes(lang)) throw new Refused("invalid", 400);
     if (!(await hasNews(me)).inGroup) throw new Refused("gone", 404);
     await spend(me, "listen", 50, 1000);
     return { text: await listen(audio, lang) };

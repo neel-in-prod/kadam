@@ -4,7 +4,7 @@ import type { Activity, Lang } from "@/lib/types";
 import { community } from "./community";
 
 // What Kadam says aloud. Everyday speech, so it differs from the labels in index.ts.
-// Drafts. A native speaker of Hindi and of Kannada must review these before launch.
+// Drafts. A native speaker of each language must review these before launch.
 
 type Sayer = { [K in Say["key"]]: (s: Extract<Say, { key: K }>) => string };
 type Done = Omit<Entry, "note">;
@@ -24,6 +24,14 @@ const PART: Record<Lang, Record<Part, string>> = {
   kn: {
     knees: "ಮಂಡಿಗೆ", legs: "ಕಾಲಿಗೆ", hips: "ಸೊಂಟಕ್ಕೆ", back: "ಬೆನ್ನಿಗೆ", shoulders: "ಭುಜಕ್ಕೆ",
     arms: "ತೋಳಿಗೆ", stomach: "ಹೊಟ್ಟೆಗೆ", balance: "ಬ್ಯಾಲೆನ್ಸ್‌ಗೆ", relaxing: "ರಿಲ್ಯಾಕ್ಸ್ ಆಗೋಕೆ",
+  },
+  mr: {
+    knees: "गुडघ्यांसाठी", legs: "पायांसाठी", hips: "खुब्यांसाठी", back: "पाठीसाठी", shoulders: "खांद्यांसाठी",
+    arms: "हातांसाठी", stomach: "पोटासाठी", balance: "तोल सांभाळण्यासाठी", relaxing: "आराम मिळण्यासाठी",
+  },
+  gu: {
+    knees: "ઘૂંટણ માટે", legs: "પગ માટે", hips: "થાપા માટે", back: "પીઠ માટે", shoulders: "ખભા માટે",
+    arms: "હાથ માટે", stomach: "પેટ માટે", balance: "સંતુલન માટે", relaxing: "આરામ માટે",
   },
 };
 
@@ -221,7 +229,134 @@ const kn: Sayer = {
   silence: () => "ಕೇಳಿಸ್ಲಿಲ್ಲ. ಮೈಕ್ ಒತ್ತಿ ಮತ್ತೆ ಹೇಳಿ.",
 };
 
-const sayers: Record<Lang, Sayer> = { en, hi, kn };
+const MR: Record<Activity, string> = {
+  walk: "चालणं", yoga: "योग", badminton: "बॅडमिंटन", table_tennis: "टेबल टेनिस", cycling: "सायकलिंग", exercise: "व्यायाम", other: "तुमचं काम",
+};
+const mrMinutes = (n: number) => `${n} ${n === 1 ? "मिनिट" : "मिनिटं"}`;
+
+const mr: Sayer = {
+  welcome: () => "नमस्कार! पिवळा माइक दाबा, आणि आज तुम्ही काय केलं ते सांगा.",
+  hello: () => "नमस्कार! सांगा, आज तुम्ही काय केलं?",
+  added: ({ done, left }) => {
+    const items = done.map((d) => (d.day === "yesterday" ? "कालचं " : "") + (d.minutes === null ? "" : `${mrMinutes(d.minutes)} `) + MR[d.activity]);
+    const ask = unknown(done);
+    const next = ask
+      ? ` ${MR[ask]} किती मिनिटं केलं?`
+      : left === null
+        ? ""
+        : left
+          ? ` आणखी ${mrMinutes(left)} केलं, की आजचं वर्तुळ पूर्ण होईल.`
+          : " आजचं वर्तुळ पूर्ण झालं, खूप छान! पुढच्या वेळी काही केलं, की पुन्हा सांगा.";
+    return `${items.join(", ").replace(/, ([^,]*)$/, " आणि $1")} जोडलं आहे.${next}`;
+  },
+  started: ({ activity, minutes }) =>
+    minutes
+      ? `ठीक आहे, ${mrMinutes(minutes)} ${MR[activity]}. वेळ सुरू झाली आहे. पूर्ण झाली, की मी सांगेन.`
+      : `ठीक आहे, ${activity === "other" ? "" : `${MR[activity]}, `}टाइमर सुरू केला आहे. झालं, की पूर्ण झालं दाबा.`,
+  timeUp: ({ activity, minutes, left }) => `वेळ पूर्ण झाली. ${mr.added({ key: "added", done: [{ activity, minutes, day: "today" }], left })}`,
+  time: ({ activity, period, minutes, active }) => {
+    const when = { today: "आज", yesterday: "काल", week: "या आठवड्यात", all: "आतापर्यंत एकूण" }[period];
+    const what = activity && activity !== "other" ? ` ${MR[activity]}` : "";
+    if (minutes) return `${when} तुम्ही ${mrMinutes(minutes)}${what} केलं आहे.`;
+    if (active) return `${when} तुम्ही केलं होतं, पण मिनिटं लिहिलेली नाहीत.`;
+    return period === "today" ? "आज अजून काही लिहिलेलं नाही. दहा मिनिटंही पुरेशी आहेत." : `${when} काही लिहिलेलं नाही.`;
+  },
+  days: ({ week, streak }) => `या आठवड्यात तुम्ही ${week} दिवस केलं आहे.${streak ? ` तुमची साखळी ${streak} दिवसांची आहे.` : ""}`,
+  steps: ({ minutes, steps }) =>
+    steps
+      ? `आज मी तुमची ${steps} पावलं मोजली.`
+      : `इथून चालायला सुरुवात केली, की मी पावलं मोजते. आज अजून मोजलेली नाहीत. आज ${mrMinutes(minutes)} झाली आहेत.`,
+  suggest: ({ activity, left }) =>
+    left
+      ? `आज ${MR[activity]} कसं वाटेल? ${mrMinutes(left)} केलं, की वर्तुळ पूर्ण होईल. टाइमर सुरू करू का?`
+      : `आजचं वर्तुळ आधीच पूर्ण झालं आहे. आणखी करावंसं वाटलं, तर ${MR[activity]} चांगलं आहे. टाइमर सुरू करू का?`,
+  undone: () => "ठीक आहे, काढून टाकलं आहे.",
+  nothingToUndo: () => "मी आत्ता काही जोडलेलं नाही. चित्राखाली मागे घ्या दाबू शकता.",
+  yesterdayScreen: () => "काल जे केलं, ते चित्र दाबा.",
+  leaderboard: ({ place, count }) =>
+    count === null || (place && count === 1)
+      ? "लीडरबोर्ड इथे आहे."
+      : !count
+        ? "लीडरबोर्डवर तुमच्या ग्रुपमधले लोक दिसतात. आधी एखाद्या ग्रुपमध्ये सामील व्हा, किंवा स्वतःचा बनवा."
+        : place
+          ? `लीडरबोर्डवर ${count} जणांमध्ये तुमचं स्थान ${place} आहे.`
+          : "लीडरबोर्ड इथे आहे. आज काहीतरी करा, म्हणजे तुम्हालाही स्थान मिळेल.",
+  settingsScreen: () => "इथे तुम्ही तुमचं नाव, ॲक्टिव्हिटी आणि रोजचं ध्येय बदलू शकता.",
+  guide: ({ guide }) => `${guideName(guide, "mr")} इथे आहे. तयार झालात, की सुरू करा दाबा.`,
+  try: ({ part }) => `${PART.mr[part]} हे करून पाहा. तयार झालात, की सुरू करा दाबा.`,
+  videos: () => "व्हिडिओ इथे आहेत. एक दाबा, आणि सोबत करा.",
+  groups: () => "ग्रुप इथे आहेत. एखाद्यात सामील व्हा, किंवा स्वतःचा बनवा.",
+  rest: () => "काही हरकत नाही, विश्रांतीही हवी. उद्या भेटू.",
+  health: () => "आता थांबा आणि विश्रांती घ्या. डॉक्टर किंवा आरोग्य सेविकेशी बोला. छातीत दुखत असेल किंवा श्वास घ्यायला त्रास होत असेल, तर लगेच डॉक्टरांची मदत घ्या.",
+  no: () => "ठीक आहे. गरज लागली, की माइक दाबा.",
+  help: () => "मला समजलं नाही. तुम्ही म्हणू शकता, मी 30 मिनिटं चाललो. किंवा विचारा, आज किती झालं?",
+  silence: () => "मला ऐकू आलं नाही. माइक दाबून पुन्हा बोला.",
+};
+
+const GU: Record<Activity, string> = {
+  walk: "ચાલવાનું", yoga: "યોગ", badminton: "બૅડમિન્ટન", table_tennis: "ટેબલ ટેનિસ", cycling: "સાઇકલિંગ", exercise: "કસરત", other: "તમારું કામ",
+};
+
+const gu: Sayer = {
+  welcome: () => "નમસ્તે! પીળું માઇક દબાવો, અને આજે તમે શું કર્યું તે કહો.",
+  hello: () => "નમસ્તે! કહો, આજે તમે શું કર્યું?",
+  added: ({ done, left }) => {
+    const items = done.map((d) => (d.day === "yesterday" ? "ગઈકાલનું " : "") + (d.minutes === null ? "" : `${d.minutes} મિનિટ `) + GU[d.activity]);
+    const ask = unknown(done);
+    const next = ask
+      ? ` ${GU[ask]} કેટલી મિનિટ થયું?`
+      : left === null
+        ? ""
+        : left
+          ? ` હજી ${left} મિનિટ કરશો, તો આજનું વર્તુળ પૂરું થઈ જશે.`
+          : " આજનું વર્તુળ પૂરું થયું, ખૂબ સરસ! હવે પછી કંઈ કરો, તો ફરી કહેજો.";
+    return `${items.join(", ").replace(/, ([^,]*)$/, " અને $1")} ઉમેરી દીધું છે.${next}`;
+  },
+  started: ({ activity, minutes }) =>
+    minutes
+      ? `બરાબર, ${minutes} મિનિટ ${GU[activity]}. સમય શરૂ થઈ ગયો છે. પૂરો થશે એટલે હું કહીશ.`
+      : `બરાબર, ${activity === "other" ? "" : `${GU[activity]}, `}ટાઇમર શરૂ કરી દીધું છે. થઈ જાય એટલે પૂરું થયું દબાવો.`,
+  timeUp: ({ activity, minutes, left }) => `સમય પૂરો થયો. ${gu.added({ key: "added", done: [{ activity, minutes, day: "today" }], left })}`,
+  time: ({ activity, period, minutes, active }) => {
+    const when = { today: "આજે", yesterday: "ગઈકાલે", week: "આ અઠવાડિયે", all: "અત્યાર સુધી કુલ" }[period];
+    const what = activity && activity !== "other" ? ` ${GU[activity]}` : "";
+    if (minutes) return `${when} તમે ${minutes} મિનિટ${what} કર્યું છે.`;
+    if (active) return `${when} તમે કર્યું હતું, પણ મિનિટ લખી નથી.`;
+    return period === "today" ? "આજે હજી કંઈ લખ્યું નથી. દસ મિનિટ પણ પૂરતી છે." : `${when} કંઈ લખ્યું નથી.`;
+  },
+  days: ({ week, streak }) => `આ અઠવાડિયે તમે ${week} દિવસ કર્યું છે.${streak ? ` તમારો સિલસિલો ${streak} દિવસનો છે.` : ""}`,
+  steps: ({ minutes, steps }) =>
+    steps
+      ? `આજે મેં તમારાં ${steps} પગલાં ગણ્યાં.`
+      : `અહીંથી ચાલવાનું શરૂ કરો, તો હું પગલાં ગણું છું. આજે હજી ગણ્યાં નથી. આજે ${minutes} મિનિટ થઈ છે.`,
+  suggest: ({ activity, left }) =>
+    left
+      ? `આજે ${GU[activity]} કેવું રહેશે? ${left} મિનિટમાં વર્તુળ પૂરું થઈ જશે. ટાઇમર શરૂ કરું?`
+      : `આજનું વર્તુળ પૂરું થઈ ગયું છે. હજી મન હોય, તો ${GU[activity]} સારું રહેશે. ટાઇમર શરૂ કરું?`,
+  undone: () => "બરાબર, કાઢી નાખ્યું છે.",
+  nothingToUndo: () => "મેં હમણાં કંઈ ઉમેર્યું નથી. ચિત્રની નીચે પાછું લો દબાવી શકો છો.",
+  yesterdayScreen: () => "ગઈકાલે જે કર્યું હતું, તે ચિત્ર દબાવો.",
+  leaderboard: ({ place, count }) =>
+    count === null || (place && count === 1)
+      ? "લીડરબોર્ડ અહીં છે."
+      : !count
+        ? "લીડરબોર્ડમાં તમારા ગ્રુપના લોકો દેખાય છે. પહેલાં કોઈ ગ્રુપમાં જોડાઓ, અથવા તમારું બનાવો."
+        : place
+          ? `લીડરબોર્ડમાં ${count} લોકોમાં તમારું સ્થાન ${place} છે.`
+          : "લીડરબોર્ડ અહીં છે. આજે કંઈક કરો, તો તમને પણ સ્થાન મળશે.",
+  settingsScreen: () => "અહીં તમે તમારું નામ, પ્રવૃત્તિ અને રોજનું લક્ષ્ય બદલી શકો છો.",
+  guide: ({ guide }) => `${guideName(guide, "gu")} અહીં છે. તૈયાર થાઓ, એટલે શરૂ કરો દબાવો.`,
+  try: ({ part }) => `${PART.gu[part]} આ કરી જુઓ. તૈયાર થાઓ, એટલે શરૂ કરો દબાવો.`,
+  videos: () => "વીડિયો અહીં છે. એક દબાવો, અને સાથે કરો.",
+  groups: () => "ગ્રુપ અહીં છે. કોઈમાં જોડાઓ, અથવા તમારું બનાવો.",
+  rest: () => "કંઈ વાંધો નહીં, આરામ પણ જરૂરી છે. કાલે મળીશું.",
+  health: () => "હમણાં અટકી જાઓ અને આરામ કરો. ડૉક્ટર કે આરોગ્ય કાર્યકર સાથે વાત કરો. છાતીમાં દુખાવો કે શ્વાસ લેવામાં તકલીફ હોય, તો તરત ડૉક્ટરની મદદ લો.",
+  no: () => "બરાબર. જરૂર પડે ત્યારે માઇક દબાવો.",
+  help: () => "મને સમજાયું નહીં. તમે કહી શકો, હું 30 મિનિટ ચાલ્યો. અથવા પૂછો, આજે કેટલું થયું?",
+  silence: () => "મને સંભળાયું નહીં. માઇક દબાવીને ફરી બોલો.",
+};
+
+const sayers: Record<Lang, Sayer> = { en, hi, kn, mr, gu };
 
 export function replyText(lang: Lang, say: Say): string {
   return (sayers[lang][say.key] as (s: Say) => string)(say);

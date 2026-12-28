@@ -1,11 +1,11 @@
 import { deleteMessage, dismissReport, readMessages, reportMessage, sendMessage } from "@/lib/server/groups";
 import { body, handle, needMe, Refused } from "@/lib/server/people";
-import type { Lang } from "@/lib/types";
+import { LANGS, type Lang } from "@/lib/types";
 
 type Context = { params: Promise<{ key: string }> };
 
 function readLang(value: unknown): Lang {
-  if (!["en", "hi", "kn"].includes(value as Lang)) throw new Refused("invalid", 400);
+  if (!LANGS.includes(value as Lang)) throw new Refused("invalid", 400);
   return value as Lang;
 }
 

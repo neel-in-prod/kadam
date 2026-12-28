@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { answer, asksForLeaderboard, isDoingNow, PARTS, readSay, type Entry, type Heard, type Part, type Say } from "@/lib/conversation";
 import { GUIDES } from "@/lib/guides";
-import type { Log, State } from "@/lib/types";
+import { LANGS, type Log, type State } from "@/lib/types";
 import { replyText } from "@/messages/replies";
 
 const TODAY = "2026-12-26"; // Saturday
@@ -143,7 +143,7 @@ test("every reply reads as a full sentence in every language", () => {
     ...Object.keys(PARTS).map((part): Say => ({ key: "try", part: part as Part })),
     ...GUIDES.map(({ id }): Say => ({ key: "guide", guide: id })),
   ];
-  for (const lang of ["en", "hi", "kn"] as const)
+  for (const lang of LANGS)
     for (const say of says) expect(replyText(lang, say)).not.toMatch(/undefined|null|NaN| {2}/);
   expect(replyText("en", says[0])).toBe(
     "I've added 30 minutes of walking and 1 minute of yoga for yesterday. Today's ring is complete, very good! Tell me again after your next one.",
@@ -165,13 +165,15 @@ describe("the leaderboard by voice", () => {
     expect(said(null, null)).toBe("Here is the leaderboard.");
   });
 
-  test("is recognised in all three languages, and not in other sentences", () => {
+  test("is recognised in every language, and not in other sentences", () => {
     const yes = [
       "Show me the leaderboard", "Open the leader board", "What is my rank?", "What's my position?", "mera rank kya hai",
       "लीडरबोर्ड दिखाओ", "लीडर बोर्ड खोलो", "मेरा रैंक क्या है?", "मेरी रैंक बताओ", "मैं कौन से नंबर पर हूँ?",
       "ಲೀಡರ್‌ಬೋರ್ಡ್ ತೋರಿಸಿ", "ಲೀಡರ್ ಬೋರ್ಡ್ ತೋರಿಸಿ", "ನನ್ನ ಸ್ಥಾನ ಎಷ್ಟು?", "ನನ್ನ ರ‍್ಯಾಂಕ್ ಎಷ್ಟು?", "ನನ್ನ ರ್ಯಾಂಕ್ ಏನು?",
+      "लीडरबोर्ड दाखवा", "माझा नंबर कितवा आहे?", "मी कितव्या क्रमांकावर आहे?", "माझी रँक काय आहे?", "माझी रॅंक सांगा",
+      "લીડરબોર્ડ બતાવો", "મારો નંબર કેટલામો છે?", "મારું સ્થાન કયું છે?", "હું કેટલામા નંબરે છું?", "મારો રેન્ક શું છે?", "મારો રૅન્ક કહો",
     ];
-    const no = ["What is my streak?", "Show me the groups", "Frank and I walked", "एक ही जगह पर मार्च करना है", "ನಿಂತಲ್ಲೇ ನಡಿಗೆ", "इस हफ्ते मैंने कितने दिन किया?"];
+    const no = ["What is my streak?", "Show me the groups", "Frank and I walked", "एक ही जगह पर मार्च करना है", "ನಿಂತಲ್ಲೇ ನಡಿಗೆ", "इस हफ्ते मैंने कितने दिन किया?", "माझी साखळी किती दिवसांची आहे?", "जागेवर चालणे दाखवा", "મારો સિલસિલો કેટલા દિવસનો છે?", "એક જગ્યાએ ચાલવું બતાવો"];
     expect(yes.filter((s) => !asksForLeaderboard(s))).toEqual([]);
     expect(no.filter(asksForLeaderboard)).toEqual([]);
   });

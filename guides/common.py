@@ -26,7 +26,14 @@ COUNTS = {
     "en": "One. Two. Three. Four. Five. Six. Seven. Eight. Nine. Ten.".split(),
     "hi": "एक। दो। तीन। चार। पांच। छह। सात। आठ। नौ। दस।".split(),
     "kn": "ಒಂದು. ಎರಡು. ಮೂರು. ನಾಲ್ಕು. ಐದು. ಆರು. ಏಳು. ಎಂಟು. ಒಂಬತ್ತು. ಹತ್ತು.".split(),
+    "mr": "एक. दोन. तीन. चार. पाच. सहा. सात. आठ. नऊ. दहा.".split(),
+    "gu": "એક. બે. ત્રણ. ચાર. પાંચ. છ. સાત. આઠ. નવ. દસ.".split(),
 }
+
+
+def pick_languages(names):
+    """Splits the command line into languages, or all of them, and poses."""
+    return [n for n in names if n in COUNTS] or list(COUNTS), [n for n in names if n not in COUNTS]
 
 
 def pick(poses, names):

@@ -15,7 +15,7 @@
 html {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-hi), var(--font-kn), sans-serif;
+  font-family: var(--font-hi), var(--font-kn), var(--font-gu), sans-serif;
   font-size: 125%; /* 20px, and still follows the phone's text size setting */
   line-height: 1.6;
   -webkit-tap-highlight-color: transparent;
@@ -28,6 +28,10 @@ body {
 
 [lang="kn"] {
   font-family: var(--font-kn), var(--font-hi), sans-serif;
+}
+
+[lang="gu"] {
+  font-family: var(--font-gu), var(--font-hi), sans-serif;
 }
 
 button,

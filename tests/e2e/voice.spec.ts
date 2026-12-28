@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { Heard } from "../../lib/conversation";
-import type { Lang, State } from "../../lib/types";
+import { LANGS, type Lang, type State } from "../../lib/types";
 import { messages } from "../../messages";
 import { community } from "../../messages/community";
 import { replyText } from "../../messages/replies";
@@ -45,7 +45,7 @@ async function speak(page: Page) {
   await mic(page).tap();
 }
 
-for (const lang of ["en", "hi", "kn"] as const) {
+for (const lang of LANGS) {
   test(`${lang}: saying what you did adds it, completes the ring and can be undone`, async ({ page }) => {
     const { t, spoken } = await open(page, [walked(30)], { lang });
     await speak(page);
@@ -183,7 +183,7 @@ test("when Sarvam is down, it says so and tapping still works", async ({ page })
   await expect(page.getByRole("timer")).toBeVisible();
 });
 
-for (const lang of ["en", "hi", "kn"] as const) {
+for (const lang of LANGS) {
   test(`${lang}: says when today's talking is used up, and tapping still works`, async ({ page }) => {
     const { t } = await open(page, [], { lang });
     await page.route("**/api/voice", (route) => route.fulfill({ status: 429 }));
@@ -233,7 +233,7 @@ test("the server refuses wrong requests and never speaks free text", async ({ re
   expect((await request.post("/api/voice", { multipart: { lang: "en" } })).status()).toBe(400);
 });
 
-for (const lang of ["en", "hi", "kn"] as const) {
+for (const lang of LANGS) {
   test(`${lang}: asking for my rank opens the leaderboard and says it`, async ({ page }) => {
     const { spoken } = await open(page, [{ ...nothing, text: "What is my rank?", intent: "leaderboard" }], { lang });
     const person = (name: string, streak: number, place: number, me = false) => ({ id: name, name, streak, place, me, groups: ["Walkers"] });

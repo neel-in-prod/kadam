@@ -1,4 +1,4 @@
-"""Record scripts.json with Bulbul and check every clip with Saaras: python record.py [pose ...]"""
+"""Record scripts.json with Bulbul and check every clip with Saaras: python record.py [language ...] [pose ...]"""
 import base64
 import difflib
 import hashlib
@@ -8,9 +8,10 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from common import COUNTS, HERE, OUT, client, pick
+from common import COUNTS, HERE, OUT, client, pick, pick_languages
 
-VOICES = {"en": ("en-IN", "aparna_en_companion"), "hi": ("hi-IN", "roopa_hi_companion"), "kn": ("kn-IN", "suchitra_kn_narration")}
+VOICES = {"en": ("en-IN", "aparna_en_companion"), "hi": ("hi-IN", "roopa_hi_companion"), "kn": ("kn-IN", "suchitra_kn_narration"),
+          "mr": ("mr-IN", "ishita_mr_conversational"), "gu": ("gu-IN", "pooja_gu_conversational")}
 # Bulbul reads emotion tags aloud, so each tone becomes voice settings instead.
 TONES = {
     "warm": {"pace": 0.9, "pitch": 0, "temperature": 0.6},
@@ -75,9 +76,10 @@ def record(job):
     return best[:2]
 
 
+languages, names = pick_languages(sys.argv[1:])
 jobs = []
-for p in pick(scripts, sys.argv[1:]):
-    for code in VOICES:
+for p in pick(scripts, names):
+    for code in languages:
         for i, line in enumerate(scripts[p][code], 1):
             if line["tone"] != "count" or line not in [j[3] for j in jobs]:
                 jobs.append((p, code, i, line))

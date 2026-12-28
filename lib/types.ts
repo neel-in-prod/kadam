@@ -1,4 +1,5 @@
-export type Lang = "en" | "hi" | "kn";
+export const LANGS = ["en", "hi", "kn", "mr", "gu"] as const;
+export type Lang = (typeof LANGS)[number];
 
 export const ACTIVITIES = ["walk", "yoga", "badminton", "table_tennis", "cycling", "exercise", "other"] as const;
 export type Activity = (typeof ACTIVITIES)[number];

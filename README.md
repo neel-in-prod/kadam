@@ -9,11 +9,11 @@ Kadam is a free activity diary for moms and pops in India's villages and small t
 Built for the Sarvam Year-End Hackathon, December 2026.
 https://kadam-weld.vercel.app
 
-> **Status:** The personal app is built: one-screen setup in English, Hindi or Kannada, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all three languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. **Community** has groups with a chat that everyone reads in their own language, and a leaderboard ranked by streak.
+> **Status:** The personal app is built: one-screen setup in English, Hindi, Kannada, Marathi or Gujarati, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all five languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. **Community** has groups with a chat that everyone reads in their own language, and a leaderboard ranked by streak.
 
 ## See the app
 
-[Your first day](#your-first-day) · [The home screen](#the-home-screen) · [A walk](#a-walk) · [Talking to Kadam](#talking-to-kadam) · [Guided videos](#guided-videos) · [Groups](#groups) · [Three languages](#three-languages)
+[Your first day](#your-first-day) · [The home screen](#the-home-screen) · [A walk](#a-walk) · [Talking to Kadam](#talking-to-kadam) · [Guided videos](#guided-videos) · [Groups](#groups) · [Five languages](#five-languages)
 
 These are real screens from the app. Savitri and the group members are made-up users with sample entries.
 
@@ -50,7 +50,7 @@ Start a walk and keep Kadam open. It counts your steps, then shows your steps, m
 
 ### Talking to Kadam
 
-Tap the yellow button, speak, and tap again when you're done. Kadam shows what it heard, says what it did, and offers Undo. [See what you can say](https://claude.ai/artifact/6H85TjBvvkqE6tvp9RouTP), in all three languages.
+Tap the yellow button, speak, and tap again when you're done. Kadam shows what it heard, says what it did, and offers Undo. [See what you can say](https://claude.ai/artifact/6H85TjBvvkqE6tvp9RouTP), in all five languages.
 
 ![Three screens. 1, tap and speak: the button says Listening. 2, it writes it down: "I've added 20 minutes of walking. 10 minutes more will complete today's ring." 3, or ask for help: asking for a knee exercise opens Seated Knee Extensions](docs/screenshots/voice.png)
 
@@ -70,9 +70,9 @@ Public groups are shown only within 10 km. Share your rough location or search f
 
 ![Three screens. 1, look nearby: a button to show groups near me, or a search. 2, meet somewhere: searching the map for Jayanagar lists places with their states. 3, keep it up: a leaderboard where Ramesh is first with 9 days, and Meena and you share second with 5](docs/screenshots/nearby.png)
 
-### Three languages
+### Five languages
 
-The whole app, its voice and its videos work in Hindi, English and Kannada. You choose one at setup and can switch later from **Change**.
+The whole app, its voice and its videos work in Hindi, English, Kannada, Marathi and Gujarati. You choose one at setup and can switch later from **Change**.
 
 ![The same home screen in Hindi, English and Kannada](docs/screenshots/languages.png)
 
@@ -82,12 +82,12 @@ The whole app, its voice and its videos work in Hindi, English and Kannada. You 
 - **A walk counts your steps** while Kadam is open, and shows your steps and pace at the end. Home lists your last three activities.
 - **A Move Ring** adds up short walks through the day. You choose the daily minutes that complete it.
 - **A streak of active days** leaves room for 3 rest days a week. Any movement counts.
-- **Talk to Kadam** in English, Hindi or Kannada. "I walked 30 minutes and played badminton" adds both. "I am going for a walk" starts the timer, and "I am doing yoga for 10 minutes" counts down from 10. Both begin with 3, 2, 1, Go. "How much did I do this week?" gets an answer.
+- **Talk to Kadam** in English, Hindi, Kannada, Marathi or Gujarati. "I walked 30 minutes and played badminton" adds both. "I am going for a walk" starts the timer, and "I am doing yoga for 10 minutes" counts down from 10. Both begin with 3, 2, 1, Go. "How much did I do this week?" gets an answer.
 - **Kadam replies aloud,** says exactly what it added, and takes "no, 20 minutes" as a correction.
 - **Groups are optional.** Create one, ask to join a public one within 10 km, or open a link from its admin, who accepts each person. Members see each other's minutes for today.
 - **A chat for every language.** Type or speak a message, and each person reads it in the language they use Kadam in. The original is one tap away.
 - **A leaderboard** ranks everyone in your groups by their current streak. Equal streaks share a place, and nobody is shown as last.
-- **Explore** has 15 yoga poses and 6 gentle exercises for older people, each an animated video with a voice in English, Hindi or Kannada. Finishing one adds its minutes to your day.
+- **Explore** has 15 yoga poses and 6 gentle exercises for older people, each an animated video with a voice in English, Hindi, Kannada, Marathi or Gujarati. Finishing one adds its minutes to your day.
 - **Ask for a guided video.** "Let us do Surya Namaskar now" opens it, and it plays when you tap Start. "Tell me an exercise for my knees" opens a suggestion from a fixed list. If you mention pain, Kadam tells you to rest and see a doctor instead.
 
 ## How it uses Sarvam
@@ -96,7 +96,7 @@ The whole app, its voice and its videos work in Hindi, English and Kannada. You 
 
 | Product | Job |
 | --- | --- |
-| Saaras (speech to text) | Turns speech in English, Hindi or Kannada into text |
+| Saaras (speech to text) | Turns speech in English, Hindi, Kannada, Marathi or Gujarati into text |
 | Sarvam-105B (chat) | Works out what the person meant. Kadam's own code does the sums and picks the reply, so the AI can't invent numbers or health advice |
 | Bulbul (text to speech) | Speaks the replies |
 | Mayura (translation) | Translates group messages into each reader's language |
@@ -106,8 +106,8 @@ The whole app, its voice and its videos work in Hindi, English and Kannada. You 
 | Product | Job |
 | --- | --- |
 | Document AI | Read the yoga manual we started from |
-| Sarvam-105B (chat) | Drafted the Hindi and Kannada scripts from our English steps. We corrected the drafts |
-| Bulbul (text to speech) | Speaks the videos in English, Hindi and Kannada |
+| Sarvam-105B (chat) | Drafted the Hindi, Kannada, Marathi and Gujarati scripts from our English steps. We corrected the drafts |
+| Bulbul (text to speech) | Speaks the videos in all five languages |
 | Saaras (speech to text) | Checked that each recording says what the script says |
 
 Tapping and streaks work on the phone alone, and groups are designed to work even when voice is unavailable.
@@ -136,10 +136,10 @@ Open http://localhost:3000. To use the mic, put your [Sarvam](https://dashboard.
 | Check | Command |
 | --- | --- |
 | Streak and date rules | `npm test` |
-| Understanding 138 sentences (uses Sarvam credits) | `npm run test:voice` |
+| Understanding 216 sentences (uses Sarvam credits) | `npm run test:voice` |
 | Types | `npm run typecheck` |
 | Full journeys, using installed Chrome | `npm run test:e2e` |
 
-Hindi and Kannada wording is a draft until native speakers review it. A yoga teacher and a physiotherapist have not checked the guided videos yet.
+Hindi, Kannada, Marathi and Gujarati wording is a draft until native speakers review it. A yoga teacher and a physiotherapist have not checked the guided videos yet.
 
 Icons are from Google's Material Symbols (Apache License 2.0).

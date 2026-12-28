@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import type { Lang } from "../../lib/types";
+import { LANGS, type Lang } from "../../lib/types";
 import { todayInIndia } from "../../lib/streak";
 import { messages } from "../../messages";
 import { community } from "../../messages/community";
@@ -74,7 +74,7 @@ async function send(page: Page, text: string, lang: Lang = "en") {
   await expect(page.getByLabel(community[lang].write)).toHaveValue("");
 }
 
-for (const lang of ["en", "hi", "kn"] as const) {
+for (const lang of LANGS) {
   test(`${lang}: create a group, ask to join, accept, and chat`, async ({ browser }) => {
     const w = community[lang];
     const name = `Walk ${lang} ${Date.now()}`;
@@ -128,7 +128,7 @@ async function addMember(browser: Browser, admin: Page, id: string, invite: stri
 }
 const inviteOf = (link: string) => link.split("=")[1];
 
-for (const lang of ["en", "hi", "kn"] as const) {
+for (const lang of LANGS) {
   test(`${lang}: the leaderboard ranks everyone in my groups by streak`, async ({ browser }) => {
     const w = community[lang];
     const me = await phone(browser, "Savitri", lang, 5); // a 1 day streak
@@ -421,7 +421,7 @@ test("nothing is sent to the server before someone uses groups", async ({ page }
   expect(calls).toEqual([]);
 });
 
-for (const lang of ["en", "hi", "kn"] as const) {
+for (const lang of LANGS) {
   test(`${lang}: the group screens fit a small phone with large text`, async ({ browser }) => {
     const w = community[lang];
     const page = await phone(browser, "Savitri", lang, 5);
