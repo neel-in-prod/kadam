@@ -6,6 +6,7 @@ import type { Log, State } from "@/lib/types";
 import { messages } from "@/messages";
 import { Heading } from "./Heading";
 import { Icon } from "./Icon";
+import { ShareActivity } from "./ShareActivity";
 import { DOUBLE_TAP_MS } from "./Today";
 
 /** Steps, minutes and pace, after a walk with counted steps. */
@@ -35,7 +36,8 @@ export function WalkResult({ state, log }: { state: State; log: Log }) {
         )}
       </div>
       {log.pace === undefined && <p>{t.stepsMissing}</p>}
-      <button className="primary bottom" onClick={close}>
+      <ShareActivity state={state} log={log} />
+      <button className="primary" onClick={close}>
         {t.done}
       </button>
     </main>

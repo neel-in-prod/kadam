@@ -13,6 +13,7 @@ import { MinuteButtons } from "./GoalPicker";
 import { Heading } from "./Heading";
 import { Icon } from "./Icon";
 import { MoveRing } from "./MoveRing";
+import { ShareActivity } from "./ShareActivity";
 import { Tabs } from "./Tabs";
 import { Voice } from "./Voice";
 
@@ -115,18 +116,21 @@ function Recent({ state, today, t }: Props & { t: Messages }) {
         {logs.map((l) => (
           <li key={l.at}>
             <Icon name={l.activity} size={36} />
-            <p>
-              <b>{l.note || t.activity[l.activity]}</b>
-              <small>
-                {t.day(l.date, today)} · {l.minutes ? t.minutes(l.minutes) : t.done}
-              </small>
-            </p>
-            {l.steps && (
-              <p className="recent-steps">
-                <b>{t.steps(l.steps)}</b>
-                {l.pace !== undefined && <small>{t.pace(l.pace)}</small>}
+            <div>
+              <p>
+                <b>{l.note || t.activity[l.activity]}</b>
+                <small>
+                  {t.day(l.date, today)} · {l.minutes ? t.minutes(l.minutes) : t.done}
+                </small>
               </p>
-            )}
+              {l.steps && (
+                <p className="recent-steps">
+                  <b>{t.steps(l.steps)}</b>
+                  {l.pace !== undefined && <small>{t.pace(l.pace)}</small>}
+                </p>
+              )}
+            </div>
+            <ShareActivity state={state} log={l} small />
           </li>
         ))}
       </ul>

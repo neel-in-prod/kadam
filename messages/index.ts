@@ -12,6 +12,10 @@ function day(date: string, today: string, lang: Lang, words: [today: string, yes
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
+/** "28 December", which stays true after the day is over. */
+const fullDate = (date: string, lang: Lang) =>
+  new Intl.DateTimeFormat(`${lang}-IN`, { timeZone: "UTC", numberingSystem: "latn", day: "numeric", month: "long" }).format(new Date(`${date}T00:00:00Z`));
+
 // Drafts. A native speaker of each language must review these before launch.
 const hi = {
   nameTitle: "आपका नाम क्या है?",
@@ -73,6 +77,8 @@ const hi = {
   number,
   recent: "पिछली गतिविधियाँ",
   day: (date: string, today: string) => day(date, today, "hi", ["आज", "कल"]),
+  fullDate: (date: string) => fullDate(date, "hi"),
+  share: "शेयर कीजिए",
   steps: (steps: number) => `${number(steps)} कदम`,
   pace: (pace: number) => `1 मिनट में ${pace}`,
   stepsWord: (_steps: number) => "कदम", // after a large number, like the next two
@@ -154,6 +160,8 @@ const kn: typeof hi = {
   number,
   recent: "ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆಗಳು",
   day: (date, today) => day(date, today, "kn", ["ಇವತ್ತು", "ನಿನ್ನೆ"]),
+  fullDate: (date) => fullDate(date, "kn"),
+  share: "ಹಂಚಿಕೊಳ್ಳಿ",
   steps: (steps) => `${number(steps)} ಹೆಜ್ಜೆ`,
   pace: (pace) => `ನಿಮಿಷಕ್ಕೆ ${pace}`,
   stepsWord: () => "ಹೆಜ್ಜೆ",
@@ -235,6 +243,8 @@ const en: typeof hi = {
   number,
   recent: "Your last activities",
   day: (date, today) => day(date, today, "en", ["Today", "Yesterday"]),
+  fullDate: (date) => fullDate(date, "en"),
+  share: "Share",
   steps: (steps) => `${number(steps)} ${steps === 1 ? "step" : "steps"}`,
   pace: (pace) => `${pace} a minute`,
   stepsWord: (steps) => (steps === 1 ? "step" : "steps"),
@@ -318,6 +328,8 @@ const mr: typeof hi = {
   number,
   recent: "मागच्या ॲक्टिव्हिटी",
   day: (date, today) => day(date, today, "mr", ["आज", "काल"]),
+  fullDate: (date) => fullDate(date, "mr"),
+  share: "शेअर करा",
   steps: (steps) => `${number(steps)} ${steps === 1 ? "पाऊल" : "पावलं"}`,
   pace: (pace) => `1 मिनिटात ${pace}`,
   stepsWord: (steps) => (steps === 1 ? "पाऊल" : "पावलं"),
@@ -399,6 +411,8 @@ const gu: typeof hi = {
   number,
   recent: "છેલ્લી પ્રવૃત્તિઓ",
   day: (date, today) => day(date, today, "gu", ["આજે", "ગઈકાલે"]),
+  fullDate: (date) => fullDate(date, "gu"),
+  share: "શેર કરો",
   steps: (steps) => `${number(steps)} ${steps === 1 ? "પગલું" : "પગલાં"}`,
   pace: (pace) => `1 મિનિટમાં ${pace}`,
   stepsWord: (steps) => (steps === 1 ? "પગલું" : "પગલાં"),

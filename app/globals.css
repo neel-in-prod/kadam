@@ -1270,9 +1270,8 @@ html {
 
 .recent li {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: 12px;
   padding: 12px 0;
   line-height: 1.35;
 }
@@ -1286,8 +1285,8 @@ html {
   color: var(--main);
 }
 
-.recent p {
-  flex: 1 1 5rem;
+.recent div {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -1298,11 +1297,25 @@ html {
   font-size: 0.85rem;
 }
 
-.recent .recent-steps {
-  flex: 0 1 auto;
-  margin-left: auto;
+.recent-steps {
+  margin-top: 4px;
   color: var(--main);
-  text-align: right;
+}
+
+.share-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 56px;
+  margin-right: -10px;
+}
+
+.quiet.share {
+  align-self: stretch;
+  margin-top: auto;
+  border-color: var(--main);
+  color: var(--main);
+  font-size: 1.1rem;
 }
 
 /* The week's path */

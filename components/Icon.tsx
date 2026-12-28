@@ -27,6 +27,8 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
+export const iconPath = (name: IconName) => paths[name];
+
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   return (
     <svg viewBox="0 -960 960 960" width={size} height={size} fill="currentColor" aria-hidden="true">

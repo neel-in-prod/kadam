@@ -88,6 +88,7 @@ The whole app, its voice and its videos work in Hindi, English, Kannada, Marathi
 
 - **Tap to start a timer** for a usual activity, and tap Finish to add the minutes. Pause any time.
 - **A walk counts your steps** while Kadam is open, and shows your steps and pace at the end. Home lists your last three activities.
+- **Share a finished activity** as a picture in your language, to your WhatsApp status or a friend. Kadam draws it on your phone and doesn't upload it.
 - **A Move Ring** adds up short walks through the day. You choose the daily minutes that complete it, up to 300.
 - **A streak of complete rings** leaves room for 3 rest days a week. A day counts once its minutes reach your goal.
 - **Talk to Kadam** in English, Hindi, Kannada, Marathi or Gujarati. "I walked 30 minutes and played badminton" adds both. "I am going for a walk" starts the timer, and "I am doing yoga for 10 minutes" counts down from 10. Both begin with 3, 2, 1, Go. "How much did I do this week?" gets an answer.
