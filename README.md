@@ -9,7 +9,7 @@ Kadam is a free activity diary for moms and pops in India's villages and small t
 Built for the Sarvam Year-End Hackathon, December 2026.
 https://kadam-weld.vercel.app
 
-> **Status:** The personal app is built: one-screen setup in English, Hindi, Kannada, Marathi or Gujarati, an activity timer, a daily Move Ring, Undo, adding yesterday, and a streak that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all five languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. **Community** has groups with a chat that everyone reads in their own language, and a leaderboard ranked by streak.
+> **Status:** The personal app is built: one-screen setup in English, Hindi, Kannada, Marathi or Gujarati, an activity timer, a daily Move Ring with your own goal, Undo, adding yesterday, and a streak of complete rings that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all five languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. **Community** has groups with a chat that everyone reads in their own language, a search that suggests places as you type, and a leaderboard ranked by streak.
 
 ## See the app
 
@@ -19,7 +19,7 @@ These are real screens from the app. Savitri and the group members are made-up u
 
 ### Your first day
 
-Setup is one screen, with no account or password. After that, one tap starts an activity, with a 3, 2, 1, Go to get ready.
+Setup is one screen, with no account or password. You choose your language, activities and daily minutes. After that, one tap starts an activity, with a 3, 2, 1, Go to get ready.
 
 ![Three steps. 1, set up once: language, name and activities. 2, tap and go: a walk timer at 12:34 with 1,306 steps, Pause and Finish. 3, see it count: the home screen shows 20 of 30 minutes](docs/screenshots/first-day.png)
 
@@ -66,15 +66,15 @@ Nobody needs a group, but company helps. Find one in Community or create your ow
 
 ![Three screens. 1, find a group: the Community page with your groups, and public groups near you with their distance. 2, move together: a request to join, and each member's minutes today. 3, chat together: two messages marked Translated, each with See original](docs/screenshots/community.png)
 
-Public groups are shown only within 20 km. Share your rough location, or type the first letters of your area and tap it in the list, and pick a group's meeting place from the map. The leaderboard then ranks everyone in your groups by streak.
+Public groups are shown only within 20 km. Share your rough location, or type the first letters of your area and tap it in the list, and choose a group's meeting place the same way. **Find** looks further, for villages and landmarks. The leaderboard then ranks everyone in your groups by streak.
 
-![Three screens. 1, look nearby: a button to show groups near me, or a search. 2, meet somewhere: searching the map for Jayanagar lists places with their states. 3, keep it up: a leaderboard where Ramesh is first with 9 days, and Meena and you share second with 5](docs/screenshots/nearby.png)
+![Three screens. 1, look nearby: a button to show groups near me, or a search. 2, meet somewhere: typing "Jaya" lists matching places with their states. 3, keep it up: a leaderboard where Ramesh is first with 9 days, and Meena and you share second with 5](docs/screenshots/nearby.png)
 
 ### Five languages
 
 The whole app, its voice and its videos work in Hindi, English, Kannada, Marathi and Gujarati. You choose one at setup and can switch later from **Change**.
 
-![The same home screen in Hindi, English and Kannada](docs/screenshots/languages.png)
+![The same home screen in Hindi, English, Kannada, Marathi and Gujarati](docs/screenshots/languages.png)
 
 ## What it does, and will do
 
@@ -88,7 +88,7 @@ The whole app, its voice and its videos work in Hindi, English, Kannada, Marathi
 - **A chat for every language.** Type or speak a message, and each person reads it in the language they use Kadam in. The original is one tap away.
 - **A leaderboard** ranks everyone in your groups by their current streak. Equal streaks share a place, and nobody is shown as last.
 - **Explore** has 15 yoga poses and 6 gentle exercises for older people, each an animated video with a voice in English, Hindi, Kannada, Marathi or Gujarati. Finishing one adds its minutes to your day.
-- **Ask for a guided video.** "Let us do Surya Namaskar now" opens it, and it plays when you tap Start. "Tell me an exercise for my knees" opens a suggestion from a fixed list. If you mention pain, Kadam tells you to rest and see a doctor instead.
+- **Ask for a guided video.** "Let us do Surya Namaskar now" opens it, and it plays when you tap Start. "Show some exercise for my knees" opens a suggestion from a fixed list. The mic button suggests a new one to try every few seconds. If you mention pain, Kadam tells you to rest and see a doctor instead.
 
 ## How it uses Sarvam
 
