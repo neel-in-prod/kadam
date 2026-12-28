@@ -11,6 +11,14 @@ https://kadam-weld.vercel.app
 
 > **Status:** The personal app is built: one-screen setup in English, Hindi, Kannada, Marathi or Gujarati, an activity timer, a daily Move Ring with your own goal, Undo, adding yesterday, and a streak of complete rings that allows rest days. Entries stay on the phone. **You can talk to Kadam** in all five languages: it adds what you did, starts the timer, answers questions and opens guided videos. **Explore** has 21 guided yoga and exercise videos. **Community** has groups with a chat that everyone reads in their own language, a search that suggests places as you type, and a leaderboard ranked by streak.
 
+## Watch the demo
+
+[![Watch the product demo: Kadam replying to a walk added by voice, with a play button](docs/screenshots/demo-video.png)](https://github.com/neel-in-prod/kadam/releases/download/demo-video/kadam-product-demo-5min.mp4)
+
+[Watch the demo video](https://github.com/neel-in-prod/kadam/releases/download/demo-video/kadam-product-demo-5min.mp4) (MP4, 4 min 54 s, 35 MB) · [Captions](https://github.com/neel-in-prod/kadam/releases/download/demo-video/kadam-product-demo-5min.srt)
+
+It follows Savitri from setup to an 11-day streak: a walk, talking to Kadam, a guided exercise, joining a group and the leaderboard. The screens and Kadam's replies are real. The people and past days are sample data, and waiting times are shortened.
+
 ## See the app
 
 [Your first day](#your-first-day) · [The home screen](#the-home-screen) · [A walk](#a-walk) · [Talking to Kadam](#talking-to-kadam) · [Guided videos](#guided-videos) · [Groups](#groups) · [Five languages](#five-languages)
