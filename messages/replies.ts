@@ -2,6 +2,7 @@ import type { Entry, Part, Say } from "@/lib/conversation";
 import { GUIDES, type Guide } from "@/lib/guides";
 import type { Activity, Lang } from "@/lib/types";
 import { community } from "./community";
+import { estimated } from "./progress";
 
 // What Kadam says aloud. Everyday speech, so it differs from the labels in index.ts.
 // Drafts. A native speaker of Hindi and of Kannada must review these before launch.
@@ -37,6 +38,12 @@ const enDays = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 const enList = (items: string[]) => items.join(", ").replace(/, ([^,]*)$/, " and $1");
 
 const en: Sayer = {
+  progress: ({ period, minutes, days, steps, complete }) => {
+    const when = { today: "Today", yesterday: "Yesterday", week: "This week", all: "In total" }[period];
+    if (!days) return `${when}, no activity recorded.`;
+    const walk = complete ? `${estimated("en", steps)} walked.` : "I can't estimate walking distance without complete step counts.";
+    return `${when}, ${enMinutes(minutes)} recorded across ${enDays(days)}. I counted ${steps} steps. ${walk}`;
+  },
   welcome: () => "Hello! Tap the yellow microphone and tell me what you did today.",
   hello: () => "Hello! What did you do today?",
   added: ({ done, left }) => {
@@ -100,6 +107,12 @@ const HI: Record<Activity, string> = {
 };
 
 const hi: Sayer = {
+  progress: ({ period, minutes, days, steps, complete }) => {
+    const when = { today: "आज", yesterday: "कल", week: "इस हफ़्ते", all: "कुल मिलाकर" }[period];
+    if (!days) return `${when} कोई गतिविधि दर्ज नहीं है।`;
+    const walk = complete ? `${estimated("hi", steps)} पैदल।` : "कदमों की पूरी गिनती के बिना दूरी का अनुमान नहीं लगा सकती।";
+    return `${when} ${days} दिन में ${minutes} मिनट दर्ज हुए। ${steps} कदम गिने। ${walk}`;
+  },
   welcome: () => "नमस्ते! पीले माइक को दबाइए, और बताइए आज आपने क्या किया।",
   hello: () => "नमस्ते! बताइए, आज आपने क्या किया?",
   added: ({ done, left }) => {
@@ -163,6 +176,12 @@ const KN: Record<Activity, string> = {
 };
 
 const kn: Sayer = {
+  progress: ({ period, minutes, days, steps, complete }) => {
+    const when = { today: "ಇಂದು", yesterday: "ನಿನ್ನೆ", week: "ಈ ವಾರ", all: "ಒಟ್ಟಾಗಿ" }[period];
+    if (!days) return `${when} ಯಾವುದೇ ಚಟುವಟಿಕೆ ದಾಖಲಾಗಿಲ್ಲ.`;
+    const walk = complete ? `${estimated("kn", steps)} ನಡೆದಿದ್ದೀರಿ.` : "ಎಲ್ಲಾ ಹೆಜ್ಜೆಗಳ ಎಣಿಕೆ ಇಲ್ಲದೆ ದೂರ ಅಂದಾಜಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.";
+    return `${when} ${days} ದಿನಗಳಲ್ಲಿ ${minutes} ನಿಮಿಷ ದಾಖಲಾಗಿದೆ. ${steps} ಹೆಜ್ಜೆ ಎಣಿಸಲಾಗಿದೆ. ${walk}`;
+  },
   welcome: () => "ನಮಸ್ಕಾರ! ಹಳದಿ ಮೈಕ್ ಒತ್ತಿ, ಇವತ್ತು ಏನ್ ಮಾಡಿದ್ರಿ ಅಂತ ಹೇಳಿ.",
   hello: () => "ನಮಸ್ಕಾರ! ಇವತ್ತು ಏನ್ ಮಾಡಿದ್ರಿ, ಹೇಳಿ?",
   added: ({ done, left }) => {

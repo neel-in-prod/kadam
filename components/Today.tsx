@@ -14,6 +14,8 @@ import { Icon } from "./Icon";
 import { MoveRing } from "./MoveRing";
 import { Tabs } from "./Tabs";
 import { Voice } from "./Voice";
+import { Plant } from "./Plant";
+import { estimated } from "@/messages/progress";
 
 /** A double tap must not start, add or undo something by accident. */
 export const DOUBLE_TAP_MS = 800;
@@ -48,6 +50,7 @@ export function Today({ state, today }: Props) {
         onPick={start}
       />
       <Recent state={state} today={today} t={t} />
+      <Plant state={state} />
       <button className="link" onClick={() => openScreen("yesterday")}>
         {t.forgot}
       </button>
@@ -100,6 +103,7 @@ function Recent({ state, today, t }: Props & { t: Messages }) {
             {l.steps && (
               <p className="recent-steps">
                 <b>{t.steps(l.steps)}</b>
+                {l.pace !== undefined && <small>{estimated(state.lang, l.steps)}</small>}
                 {l.pace !== undefined && <small>{t.pace(l.pace)}</small>}
               </p>
             )}

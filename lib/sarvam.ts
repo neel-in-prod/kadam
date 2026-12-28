@@ -60,6 +60,7 @@ intent, choose one:
 - start: they are ABOUT to do an activity or want the timer. Also when they agree after Kadam offers to start the timer: "yes" or "okay" is start with the activity Kadam offered. Fill one entry. Its minutes are how long they say they will do it, else null. "I am doing yoga for 10 minutes" is start with 10. "I did yoga for 10 minutes" is log.
 - time: ask how much or how long they have done. Set period, and activity if they name one.
 - days: ask how many days, or about their streak.
+- progress: a question about walking distance, how far they walked, or an activity progress summary. Examples: "How far did I walk this week?", "आज कितनी दूरी चली?", "ಈ ವಾರ ನನ್ನ ಪ್ರಗತಿ ಹೇಗಿದೆ?". No entries. Reporting a completed activity is still log.
 - steps: a question about how many steps they have walked. If they tell you a number of steps they did, that is log with activity walk and minutes null.
 - suggest: ask what they should do or which exercise to do, also for a part of the body.
 - yesterday_screen: want the page for adding yesterday's activity, without saying what they did.
@@ -78,7 +79,7 @@ entries: one per activity, only for log, correct and start, else [].
 - day: yesterday only if they say so, else today.
 - note: for other, two or three words for the activity in their own language, else "".
 activity: for time and suggest, the activity only if this sentence names it, else null.
-period: for time, today, yesterday, week or all. Use today if they don't say.
+period: for time, steps and progress, today, yesterday, week or all. Use today if they don't say.
 guide: the id of the one guided video below that this sentence names or describes, in any language or by its Sanskrit name, else null. "Let us do Surya Namaskar now" is start with guide sun-salutation. "Show me", "open" or "how to do" a video below, or only its name, is videos with its guide. Marching on the spot in any words is marching-in-place, and lifting the arms or dumbbells is arm-raises. Never guess: null for only yoga, exercise or walking, for a pose or exercise not below, and for "yes". Also null when they only name a part of the body.
 part: what they want a yoga pose or exercise for, else null. One of knees (घुटने, ಮಂಡಿ, ಮೊಣಕಾಲು), legs (पैर, टाँग, ಕಾಲು), hips (कूल्हे, ಸೊಂಟ), back (पीठ, कमर, ಬೆನ್ನು), shoulders (कंधे, ಭುಜ, ಹೆಗಲು), arms (हाथ, बाँह, ಕೈ, ತೋಳು), stomach (पेट, ಹೊಟ್ಟೆ), balance (संतुलन, ಸಮತೋಲನ), relaxing (आराम, नींद, ನಿದ್ದೆ, ನೆಮ್ಮದಿ). "Tell me an exercise for my knees" is suggest with part knees, and unwell is false because they mention no pain. relaxing is also for sleep, stress or a calm mind. stomach is also for gas or digestion. null for any other part of the body.
 Guided videos:
