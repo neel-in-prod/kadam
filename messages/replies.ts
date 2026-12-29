@@ -36,6 +36,9 @@ export const PART: Record<Lang, Record<Part, string>> = {
   },
 };
 
+/** Someone may type "Savitri ji" as their name, and the greeting adds it too. */
+const plain = (name: string) => name.replace(/\s+(ji|जी|જી|ಅವರೇ?)$/i, "");
+
 const guideName = (id: Guide["id"], lang: Lang) => GUIDES.find((g) => g.id === id)!.name[lang];
 
 const EN: Record<Activity, string> = {
@@ -46,8 +49,8 @@ const enDays = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 const enList = (items: string[]) => items.join(", ").replace(/, ([^,]*)$/, " and $1");
 
 const en: Sayer = {
-  welcome: () => "Hello! Tap the yellow microphone and tell me what you did today.",
-  hello: () => "Hello! What did you do today?",
+  welcome: ({ name }) => `Hello${name ? ` ${name}` : ""}! Tap the yellow microphone and tell me what you did today.`,
+  hello: ({ name }) => `Hello${name ? ` ${name}` : ""}! What did you do today?`,
   added: ({ done, left }) => {
     const items = done.map((d) => (d.minutes === null ? "" : `${enMinutes(d.minutes)} of `) + EN[d.activity] + (d.day === "yesterday" ? " for yesterday" : ""));
     const ask = unknown(done);
@@ -109,8 +112,8 @@ const HI: Record<Activity, string> = {
 };
 
 const hi: Sayer = {
-  welcome: () => "नमस्ते! पीले माइक को दबाइए, और बताइए आज आपने क्या किया।",
-  hello: () => "नमस्ते! बताइए, आज आपने क्या किया?",
+  welcome: ({ name }) => `नमस्ते${name ? ` ${plain(name)} जी` : ""}! पीले माइक को दबाइए, और बताइए आज आपने क्या किया।`,
+  hello: ({ name }) => `नमस्ते${name ? ` ${plain(name)} जी` : ""}! बताइए, आज आपने क्या किया?`,
   added: ({ done, left }) => {
     const items = done.map((d) => (d.day === "yesterday" ? "कल का " : "") + (d.minutes === null ? "" : `${d.minutes} मिनट `) + HI[d.activity]);
     const ask = unknown(done);
@@ -172,8 +175,8 @@ const KN: Record<Activity, string> = {
 };
 
 const kn: Sayer = {
-  welcome: () => "ನಮಸ್ಕಾರ! ಹಳದಿ ಮೈಕ್ ಒತ್ತಿ, ಇವತ್ತು ಏನ್ ಮಾಡಿದ್ರಿ ಅಂತ ಹೇಳಿ.",
-  hello: () => "ನಮಸ್ಕಾರ! ಇವತ್ತು ಏನ್ ಮಾಡಿದ್ರಿ, ಹೇಳಿ?",
+  welcome: ({ name }) => `ನಮಸ್ಕಾರ${name ? ` ${plain(name)} ಅವರೇ` : ""}! ಹಳದಿ ಮೈಕ್ ಒತ್ತಿ, ಇವತ್ತು ಏನ್ ಮಾಡಿದ್ರಿ ಅಂತ ಹೇಳಿ.`,
+  hello: ({ name }) => `ನಮಸ್ಕಾರ${name ? ` ${plain(name)} ಅವರೇ` : ""}! ಇವತ್ತು ಏನ್ ಮಾಡಿದ್ರಿ, ಹೇಳಿ?`,
   added: ({ done, left }) => {
     const items = done.map((d) => (d.day === "yesterday" ? "ನಿನ್ನೆದು " : "") + (d.minutes === null ? "" : `${d.minutes} ನಿಮಿಷ `) + KN[d.activity]);
     const ask = unknown(done);
@@ -236,8 +239,8 @@ const MR: Record<Activity, string> = {
 const mrMinutes = (n: number) => `${n} ${n === 1 ? "मिनिट" : "मिनिटं"}`;
 
 const mr: Sayer = {
-  welcome: () => "नमस्कार! पिवळा माइक दाबा, आणि आज तुम्ही काय केलं ते सांगा.",
-  hello: () => "नमस्कार! सांगा, आज तुम्ही काय केलं?",
+  welcome: ({ name }) => `नमस्कार${name ? ` ${name}` : ""}! पिवळा माइक दाबा, आणि आज तुम्ही काय केलं ते सांगा.`,
+  hello: ({ name }) => `नमस्कार${name ? ` ${name}` : ""}! सांगा, आज तुम्ही काय केलं?`,
   added: ({ done, left }) => {
     const items = done.map((d) => (d.day === "yesterday" ? "कालचं " : "") + (d.minutes === null ? "" : `${mrMinutes(d.minutes)} `) + MR[d.activity]);
     const ask = unknown(done);
@@ -299,8 +302,8 @@ const GU: Record<Activity, string> = {
 };
 
 const gu: Sayer = {
-  welcome: () => "નમસ્તે! પીળું માઇક દબાવો, અને આજે તમે શું કર્યું તે કહો.",
-  hello: () => "નમસ્તે! કહો, આજે તમે શું કર્યું?",
+  welcome: ({ name }) => `નમસ્તે${name ? ` ${plain(name)} જી` : ""}! પીળું માઇક દબાવો, અને આજે તમે શું કર્યું તે કહો.`,
+  hello: ({ name }) => `નમસ્તે${name ? ` ${plain(name)} જી` : ""}! કહો, આજે તમે શું કર્યું?`,
   added: ({ done, left }) => {
     const items = done.map((d) => (d.day === "yesterday" ? "ગઈકાલનું " : "") + (d.minutes === null ? "" : `${d.minutes} મિનિટ `) + GU[d.activity]);
     const ask = unknown(done);

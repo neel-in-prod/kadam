@@ -6,8 +6,11 @@ import { LANGS, type Lang } from "@/lib/types";
 import { replyText } from "@/messages/replies";
 
 /** Speaks one of Kadam's own replies. It takes facts, not text, so it can't be made to say anything else. */
-export async function GET(request: Request) {
-  const query = new URL(request.url).searchParams;
+export const GET = (request: Request) => reply(request, new URL(request.url).searchParams);
+/** For greetings, which have the person's name. */
+export const POST = async (request: Request) => reply(request, new URLSearchParams(await request.text()));
+
+async function reply(request: Request, query: URLSearchParams) {
   const lang = query.get("lang") as Lang;
   const say = readSay(query.get("say") ?? "");
   if (!say || !LANGS.includes(lang)) return new Response(null, { status: 400 });

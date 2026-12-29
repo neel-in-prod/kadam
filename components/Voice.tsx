@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { loadLeaderboard } from "@/lib/communityClient";
-import { answer, type Heard, type Say, type Standing } from "@/lib/conversation";
+import { answer, greet, type Heard, type Say, type Standing } from "@/lib/conversation";
 import { openScreen } from "@/lib/navigation";
 import { recordSpeech, speakAloud, stopSpeaking, wakeSound } from "@/lib/sound";
 import { greetOnce, read, update } from "@/lib/store";
@@ -55,7 +55,9 @@ export function Voice({ state, today, t }: Props) {
     const cancelled = () => cancel.signal.aborted;
 
     /** Shows and speaks a reply. */
-    async function say(what: Say) {
+    async function say(reply: Say) {
+      // Added only here, so the name stays out of `history`, which goes to Sarvam-105B.
+      const what = reply.key === "hello" ? greet("hello", read()!.name) : reply;
       setKadam(replyText(lang, what));
       setPhase("speaking");
       await speakAloud(lang, what);

@@ -39,13 +39,15 @@ export type Heard = {
   part?: Part | null;
 };
 
+type Greeting = "welcome" | "hello";
 type Plain =
   | "welcome" | "hello" | "undone" | "nothingToUndo" | "yesterdayScreen" | "settingsScreen"
   | "videos" | "groups" | "rest" | "health" | "no" | "help" | "silence";
 
 /** A reply, as facts. messages/replies.ts turns it into a sentence. */
 export type Say =
-  | { key: Plain }
+  | { key: Exclude<Plain, Greeting> }
+  | { key: Greeting; name?: string }
   | { key: "added"; done: Omit<Entry, "note">[]; left: number | null }
   | { key: "started"; activity: Activity; minutes: number | null }
   | { key: "timeUp"; activity: Activity; minutes: number; left: number }
@@ -208,6 +210,13 @@ const PLAIN: Plain[] = [
   "videos", "groups", "rest", "health", "no", "help", "silence",
 ];
 
+/** A greeting with the person's name, unless it has more than letters. The name is the only free text Kadam can be made to speak. */
+export function greet(key: Greeting, name: string): Say {
+  return sayable(name) ? { key, name } : { key };
+}
+
+const sayable = (name: unknown) => typeof name === "string" && /^\p{L}[\p{L}\p{M}\u200c\u200d .'’-]{0,29}$/u.test(name);
+
 /** Checks a reply sent to the server, so nobody can make it speak other text. */
 export function readSay(json: string): Say | null {
   try {
@@ -215,7 +224,7 @@ export function readSay(json: string): Say | null {
     const activity = (a: unknown) => ACTIVITIES.includes(a as Activity);
     const count = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 100_000;
     const ok =
-      PLAIN.includes(s.key) ||
+      (PLAIN.includes(s.key) && (s.name === undefined || sayable(s.name))) ||
       (s.key === "added" &&
         (s.left === null || count(s.left)) &&
         s.done.length > 0 &&

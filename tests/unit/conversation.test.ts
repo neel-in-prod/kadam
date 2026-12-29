@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { answer, asksForLeaderboard, isDoingNow, PARTS, readSay, type Entry, type Heard, type Part, type Say } from "@/lib/conversation";
+import { answer, asksForLeaderboard, greet, isDoingNow, PARTS, readSay, type Entry, type Heard, type Part, type Say } from "@/lib/conversation";
 import { GUIDES } from "@/lib/guides";
 import { LANGS, type Log, type State } from "@/lib/types";
 import { replyText } from "@/messages/replies";
@@ -136,14 +136,26 @@ test("a part of the body gets Kadam's own suggestion, never when they are unwell
 test("only Kadam's own replies can be spoken", () => {
   const good: Say[] = [
     { key: "hello" },
+    { key: "hello", name: "ಸಾವಿತ್ರಿ" },
     { key: "added", done: [{ activity: "walk", minutes: null, day: "today" }], left: 5 },
     { key: "time", activity: null, period: "week", minutes: 0, active: true },
     { key: "guide", guide: "leg-lifts" },
     { key: "try", part: "knees" },
   ];
   for (const say of good) expect(readSay(JSON.stringify(say))).toEqual(say);
-  const bad = ['{"key":"constructor"}', '{"key":"guide","guide":"say this"}', '{"key":"try","part":"constructor"}', '{"key":"started","activity":"say this"}', '{"key":"added","done":[],"left":1}', '{"key":"steps","minutes":"9 lakh"}', "nonsense"];
+  const bad = ['{"key":"constructor"}', '{"key":"guide","guide":"say this"}', '{"key":"try","part":"constructor"}', '{"key":"started","activity":"say this"}', '{"key":"added","done":[],"left":1}', '{"key":"steps","minutes":"9 lakh"}', '{"key":"hello","name":"<happy>"}', '{"key":"hello","name":"Call 98450"}', `{"key":"hello","name":"${"a".repeat(31)}"}`, '{"key":"hello","name":5}', "nonsense"];
   for (const json of bad) expect(readSay(json)).toBeNull();
+});
+
+test("greets by name in every language, and without it if it can't be spoken", () => {
+  const hello = (name: string) => LANGS.map((lang) => replyText(lang, greet("hello", name)).split("!")[0]);
+  const names = ["Savitri", "सावित्री", "ಸಾವಿತ್ರಿ", "સાવિત્રી", "D'Souza", "M. K. Rao"];
+  for (const name of names) {
+    expect(hello(name)).toEqual([`Hello ${name}`, `नमस्ते ${name} जी`, `ನಮಸ್ಕಾರ ${name} ಅವರೇ`, `नमस्कार ${name}`, `નમસ્તે ${name} જી`]);
+    for (const lang of LANGS) expect(replyText(lang, greet("welcome", name))).toContain(name);
+  }
+  expect(replyText("hi", greet("hello", "सावित्री जी"))).toBe("नमस्ते सावित्री जी! बताइए, आज आपने क्या किया?");
+  expect(hello("Savitri 🌸")).toEqual(["Hello", "नमस्ते", "ನಮಸ್ಕಾರ", "नमस्कार", "નમસ્તે"]);
 });
 
 test("every reply reads as a full sentence in every language", () => {

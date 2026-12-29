@@ -17,8 +17,9 @@ const walked = (minutes: number | null): Heard => ({
 async function open(page: Page, answers: Heard[], { lang = "en" as Lang, greeted = true, logs = [] as State["logs"] } = {}) {
   const spoken: string[] = [];
   const histories: string[] = [];
-  await page.route("**/api/speak?*", (route) => {
-    spoken.push(JSON.parse(new URL(route.request().url()).searchParams.get("say")!).key);
+  await page.route(/\/api\/speak/, (route) => {
+    const { key, name } = JSON.parse((new URL(route.request().url()).searchParams.get("say") ?? new URLSearchParams(route.request().postData()!).get("say"))!);
+    spoken.push(name ? `${key} ${name}` : key);
     return route.fulfill({ status: 502 });
   });
   await page.route("**/api/voice", (route) => {
@@ -165,13 +166,14 @@ test("asking for a knee exercise opens the suggested video", async ({ page }) =>
   await expect.poll(() => spoken).toEqual(["try"]);
 });
 
-test("greets on the first tap of the day only", async ({ page }) => {
-  const { spoken } = await open(page, [{ ...nothing, text: "How many days?", intent: "days" }, { ...nothing, text: "Bye", intent: "no" }], { greeted: false });
+test("greets by name on the first tap of the day only", async ({ page }) => {
+  const { spoken, histories } = await open(page, [{ ...nothing, text: "How many days?", intent: "days" }, { ...nothing, text: "Bye", intent: "no" }], { greeted: false });
   await speak(page);
   await expect(page.getByText("You completed your ring on 0 days this week.")).toBeVisible();
   await speak(page);
   await expect(page.getByText(replyText("en", { key: "no" }))).toBeVisible();
-  expect(spoken).toEqual(["hello", "days", "no"]);
+  expect(spoken).toEqual(["hello Savitri", "days", "no"]);
+  expect(histories.join()).not.toContain("Savitri");
 });
 
 test("when Sarvam is down, it says so and tapping still works", async ({ page }) => {
@@ -231,6 +233,9 @@ test("a long reply fits at 320px with 200% text", async ({ page }) => {
 test("the server refuses wrong requests and never speaks free text", async ({ request }) => {
   expect((await request.get(`/api/speak?lang=en&say=${encodeURIComponent('{"key":"hello","text":"Buy now"}')}`)).status()).toBe(502); // no key in tests
   expect((await request.get("/api/speak?lang=en&say=Buy+now")).status()).toBe(400);
+  const greeting = async (name: string) => (await request.post("/api/speak", { form: { lang: "en", say: JSON.stringify({ key: "hello", name }) } })).status();
+  expect(await greeting("Savitri")).toBe(502); // accepted, but no key in tests
+  expect(await greeting("Buy now at 9845012345")).toBe(400);
   expect((await request.post("/api/voice", { multipart: { lang: "en" } })).status()).toBe(400);
 });
 

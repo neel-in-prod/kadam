@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { greet } from "@/lib/conversation";
 import { speakAloud, wakeSound } from "@/lib/sound";
 import { clearDraft, greetOnce, readDraft, save, saveDraft, type Draft } from "@/lib/store";
 import { todayInIndia } from "@/lib/streak";
@@ -44,7 +45,7 @@ export function Setup() {
     clearDraft();
     greetOnce(todayInIndia());
     wakeSound();
-    void speakAloud(lang, { key: "welcome" });
+    void speakAloud(lang, greet("welcome", name.trim()));
   }
 
   return (

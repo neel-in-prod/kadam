@@ -31,7 +31,9 @@ export async function speakAloud(lang: Lang, say: Say): Promise<void> {
   const mine = turn;
   try {
     const query = new URLSearchParams({ lang, say: JSON.stringify(say) });
-    const response = await fetch(`/api/speak?${query}`, { signal: AbortSignal.timeout(10_000) });
+    const signal = AbortSignal.timeout(10_000);
+    // Addresses are kept in server logs, so a name goes in the body.
+    const response = await ("name" in say ? fetch("/api/speak", { method: "POST", body: query, signal }) : fetch(`/api/speak?${query}`, { signal }));
     if (!response.ok || !context) return;
     const source = context.createBufferSource();
     source.buffer = await context.decodeAudioData(await response.arrayBuffer());
